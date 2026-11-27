@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#143a3e">
+<title>Onboard inventory · Inishmore OS</title>
+<link rel="stylesheet" href="inventory/inventory.css">
+<script defer src="columns.js"></script>
+<script defer src="inventory/inventory.js"></script>
+<link rel="stylesheet" href="shell.css">
+<script defer src="shell.js"></script>
+</head>
+<body>
+<header class="app-shell">
+  <a class="app-skip" href="#app-main">Skip to content</a>
+  <div class="app-shell-inner">
+    <a class="app-brand" href="../Inishmore-OS.html"><span class="app-flag" aria-hidden="true"></span>Inishmore OS</a>
+    <span class="app-ship">Isle of Inishmore</span>
+  </div>
+</header>
+<main id="app-main" tabindex="-1" class="wrap">
+<div class="page-head"><div><h1>Onboard inventory</h1><p>Stock by item and location.</p></div><button class="primary" id="add" type="button" disabled><span class="plus" aria-hidden="true">+</span> Add item</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="surface">
+<nav class="categories" id="categories" aria-label="Inventory categories"></nav>
+<section class="controls" aria-label="Inventory filters">
+  <label class="search"><span class="field-label">Search inventory</span><span class="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"></circle><path d="m15 15 5 5"></path></svg><input type="search" id="search" placeholder="Name, code, colour or brand…" autocomplete="off"></span></label>
+  <label><span class="field-label">Location</span><select id="location"><option value="">All locations</option></select></label>
+  <label><span class="field-label">Stock</span><select id="stock-filter"><option value="">Any quantity</option><option value="positive">In stock</option><option value="zero">Zero stock</option><option value="unknown">Needs a count</option><option value="low">Below vessel minimum</option></select></label>
+  <div class="columnhost" id="column-control"></div>
+</section>
+<section aria-labelledby="table-title" id="stock-table">
+<div class="table-head"><div class="title-row"><h2 id="table-title">Stock register</h2><span class="summary" id="result-count" aria-live="polite"></span></div><button class="quiet" type="button" id="reload"><span aria-hidden="true">↻</span> Refresh</button></div>
+<div class="scroll"><table><thead><tr>
+<th scope="col" data-col="name">Item</th><th scope="col" data-col="category">Category</th><th scope="col" data-col="colour">Colour</th><th scope="col" data-col="brand">Brand</th><th scope="col" data-col="code">Code</th><th scope="col" data-col="stock" id="qty-head">Onboard</th><th scope="col" data-col="unit">Unit</th><th scope="col" data-col="locations">Locations</th><th scope="col" data-col="price">Unit price</th><th scope="col" data-col="minimum">Vessel minimum</th><th scope="col" data-col="notes">Notes</th>
+</tr></thead><tbody id="items"></tbody></table></div>
+<div id="empty" class="empty">Loading inventory…</div>
+</section>
+</div>
+<details id="sources"><summary>Workbook reference</summary><div id="source-notes"></div></details>
+</main>
+<dialog id="editor" aria-labelledby="edit-title">
+<form id="form">
+<div class="dlg-head"><div><p class="context" id="edit-context"></p><h2 id="edit-title">Edit item</h2></div><button type="button" id="close" class="square" aria-label="Close editor">×</button></div>
+<div class="dlg-body">
+<div class="fields">
+  <label class="wide"><span class="field-label">Item name</span><input type="text" id="name" required autocomplete="off"></label>
+  <label><span class="field-label">Category</span><input id="category" required type="text" list="category-options" autocomplete="off"></label>
+  <label><span class="field-label">Brand</span><input id="brand" type="text" list="brand-options" autocomplete="off"></label>
+  <label><span class="field-label">Code</span><input id="code" type="text" autocomplete="off"></label>
+  <label><span class="field-label">Colour name or shade code</span><input id="colour" type="text" autocomplete="off"></label>
+  <div><span class="field-label" id="swatch-label">Colour swatch</span><div class="swatch-pick"><label class="check"><input type="checkbox" id="use-swatch"> Show swatch</label><input id="swatch" type="color" aria-label="Swatch colour" value="#008000"></div></div>
+  <label><span class="field-label">Stock unit</span><input type="text" id="unit" list="unit-options" autocomplete="off" placeholder="e.g. L, kg, each"></label>
+  <label><span class="field-label">Unit price</span><input type="number" id="unitPrice" min="0" step="any" placeholder="Unpriced"></label>
+  <label><span class="field-label">Currency</span><input id="currency" type="text" list="currency-options" maxlength="3" autocomplete="off" placeholder="e.g. EUR"></label>
+  <label><span class="field-label">Vessel minimum</span><input id="minimum" type="number" min="0" step="any" placeholder="Optional"></label>
+</div>
+<fieldset class="stocks"><legend>Onboard quantities</legend><p>Enter the current count at each location. Use 0 for a confirmed empty location or leave the quantity blank until counted.</p><div id="locations-edit"></div><button id="add-location" type="button" class="secondary">+ Add location</button></fieldset>
+<label class="notes-field"><span class="field-label">Notes</span><textarea id="notes" rows="2"></textarea></label>
+<p class="reference" id="item-source"></p>
+</div>
+<div class="dlg-foot">
+<div class="error" id="edit-error" role="alert" hidden></div>
+<div class="conflict" id="conflict" hidden><p id="conflict-message"></p><div class="conflict-buttons"><button type="button" id="rebase">Review my edits on latest stock</button><button type="button" id="take-latest">Use saved version</button></div></div>
+<div class="actionbar"><button type="button" id="remove" class="remove">Remove item</button><div class="right"><button type="button" id="cancel">Cancel</button><button type="submit" id="save" class="primary">Save item</button></div></div>
+</div>
+</form></dialog>
+<datalist id="category-options"></datalist><datalist id="brand-options"></datalist><datalist id="location-options"></datalist><datalist id="unit-options"></datalist>
+<datalist id="currency-options"><option value="EUR"></option><option value="GBP"></option><option value="USD"></option></datalist>
+</body></html>

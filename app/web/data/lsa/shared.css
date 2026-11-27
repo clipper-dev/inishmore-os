@@ -1,0 +1,18 @@
+.lsa-workbook-panel{margin-top:16px;padding:18px 20px}
+.lsa-workbook-panel h3{font-size:1.05rem}
+.lsa-workbook-heading,.lsa-workbook-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.lsa-workbook-heading{justify-content:space-between;align-items:start}
+.lsa-workbook-heading>div{flex:1 1 240px}
+.lsa-workbook-actions{margin-top:12px}
+.lsa-workbook-actions a.btn{text-decoration:none}
+.lsa-workbook-actions .inline-btn{font-size:.88rem}
+.lsa-formula-note{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#shared-notice:empty,#shared-record-notice:empty{display:none}
+.lsa-record-fields{display:grid;gap:13px;padding:19px 22px}
+.lsa-record-fields>label{font-size:.88rem;font-weight:600}
+.lsa-record-fields select,.lsa-record-fields input[type=date]{display:block;margin-top:4px;font:inherit;color:var(--ink)}
+.lsa-record-fields input[type=date]{width:100%;padding:8px 10px;border-radius:5px;border:1px solid #bacbc2}
+.lsa-record-check{display:flex;align-items:center;gap:8px}
+.lsa-record-check input{width:1.1rem;height:1.1rem;accent-color:var(--green)}
+.lsa-record-fields .note{margin-top:0}
+#shared-record-dialog{max-width:min(480px,calc(100vw - 24px))}

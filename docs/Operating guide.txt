@@ -1,0 +1,204 @@
+﻿INISHMORE OS
+Deck operations • Windows host setup
+
+1  START ON ONE HOST PC
+
+Keep Start-Inishmore.cmd, app/, runtime/ and scripts/ together on the host PC.
+You can keep the previous application folder for rollback.
+
+For an existing installation, make a database backup as shown in section 5
+before the first start of this release. Stop the old host first.
+Double-click Start-Inishmore.cmd. A clean Git checkout with an update
+offers Yes to install it and No to open the installed version. Extracted
+folders and unavailable remotes open the installed version. Update checks
+use the portable git.exe next to Start-Inishmore.cmd. Keep its required
+runtime files with it.
+
+The animated host window shows the software version, addresses and port.
+Use Minimize to tray to hide it in the Windows notification area while
+the tools are in use. Double-click the tray icon to restore the window.
+Use Stop host when the tools are no longer needed. For a terminal
+window, run Start-Inishmore.cmd --console and press Q or Ctrl+C to stop.
+
+The included runtime/node.exe runs directly on Windows x64. All JavaScript,
+fonts and PDF tools are included.
+
+2  OPEN ON THE SHIP
+
+On the host PC the launcher opens http://localhost:3000 by default.
+On another onboard PC use the host’s usual LAN address on port 3000. The
+host window displays the available LAN addresses at startup. Other PCs only
+need their browser. Use the server address to work with shared records.
+
+Anyone who can reach this service can read and edit shipboard records,
+including the crew roster, log and attachments. Use the trusted onboard LAN.
+
+3  KEEP A DAILY LOG
+
+Use a workbook for a continuing log and tabs for ongoing areas of work.
+Give each entry its working date. Add a to-do or planned job, select priority
+and progress, enter notes, and drop photos or files into the entry editor.
+There is a 25 MiB limit per file. Save the entry and check its attachment list.
+For outstanding work from earlier days, select All dates, then Filters and
+All unfinished under Progress. Search also matches attachment filenames.
+
+Set the desired tab or workbook scope and filters before opening the print/PDF
+report. The report uses the selected entries. Photos can appear on the report;
+other attachments are listed by filename and remain downloadable in the log.
+
+4  DATABASE AND EXISTING INSTALLATIONS
+
+New Windows hosts use %LOCALAPPDATA%\InishmoreOS\data\inishmore.db. If this
+database has not been created and C:\InishmoreOS\data\inishmore.db exists,
+the host uses the existing file. The launcher window prints the active path.
+Existing app_data records and the previous /api/data/{key} interface are
+supported. Log entries and attachments, current inventory, the crew directory,
+shared changeovers, the LSA workbook, mooring ropes, weekly inspections and
+the ship equipment and location directory all live in this database.
+Fire-door work and display preferences use the existing browser storage.
+Open the app on the same browser and address each time to keep accessing
+those records. Use the fire-door export to back up those inspections.
+
+If your existing database uses a different path, set it before startup.
+
+$env:INISHMORE_DB_PATH = 'C:\path\to\your\existing\inishmore.db'
+.\Start-Inishmore.cmd
+
+Use a disk local to the Node host for the database. Crew access it through
+the server URL. Keep the database outside the public web files. For additional
+pages from a previous installation, put the pages in app/web/public/ or set
+INISHMORE_PUBLIC_DIR to the absolute path of the existing public directory.
+
+$env:INISHMORE_PUBLIC_DIR = 'C:\path\to\previous\public'
+
+The bundled home and data/ tools take precedence at their own URLs. Additional
+public pages can be opened by their previous URLs. PORT defaults to 3000;
+HOST defaults to 0.0.0.0. Set either environment variable before startup
+if you need to retain a different listening address or port.
+
+5  MAKE A BACKUP
+
+Open a second PowerShell in the project folder. Use the same INISHMORE_DB_PATH
+setting as the server. Supply a new backup filename.
+
+.\Start-Inishmore.cmd --backup 'D:\Inishmore-backups\inishmore-2026-11-24.db'
+
+The command takes a consistent SQLite snapshot of shared records, attachments and app_data
+while the server is running. Use a fresh filename for each backup. To open a
+backup for recovery, stop the server, copy that backup to a local working
+folder, set INISHMORE_DB_PATH to the copy, and start the server again.
+
+6  ONBOARD INVENTORY
+
+Open Inventory, select Lashing gear, Paint & thinners or Chemicals, or search
+across the register. Select an item name to edit it. Use Add item to enter
+another product or category. Record quantity separately at each location.
+Keep the stock unit consistent across locations. Enter 0 when counted empty.
+When a location is uncounted, leave it blank. For prices, enter the price for
+one stock unit and its currency.
+
+The first start seeds 88 lines from the three supplied spreadsheets. The lashing
+workbook gives six item totals and the location breakdown. Star Hypo has a
+25 L closing balance on the May 2025 Tech 22 sheet. Paint has opening balances
+but no closing count. The September Tech 22 sheet is empty. Opening or older
+figures appear separately as references. Use Stock > Needs a count to work
+through the items, then enter fresh quantities. Existing edits survive updates.
+Paint swatches use the workbook colours where available. Enter missing prices
+and colours as they become available.
+
+7  CREW CHANGEOVER
+
+Open Crew changeover > Crew roster. The supplied 17 November worksheet has
+28 named entries but gives no numbered shift membership. Allocate them to the
+four shifts, enter any missing crew, name and colour each shift and save the
+roster. Two QM entries use the same first name in the source. Keep or correct
+them after confirming their identity. The supplied working sheet remains
+available from Roster file.
+
+Under Plan changeover, select the date and each shift's duties before and
+after. The starting example is Shift 1 Night to Day, Shift 2 Day to Home,
+Shift 3 Home to Night, and Shift 4 remaining Home. Review Working-hour
+patterns and Individual duty changes, then choose Build working roster. Edit
+a person's hours directly on the sheet. Use Add extra joiner under On signers
+for a one-off addition. Use Print or Download PDF for the relief team.
+Use Save shared changeover for another workstation to open that date's plan
+and working sheet. Local drafts and editable file exports remain available.
+
+8  LSA EQUIPMENT AND THE WORKING EXCEL REGISTER
+
+Open LSA launch planner > Equipment register. The supplied XLSX can be opened
+for details. To start a shared working register, upload the latest Excel file,
+or confirm the supplied copy after checking it. Every bridge PC using the
+shared source reads the workbook from the Node host. Recording a completed
+exercise updates the actual date in that workbook and refreshes the planner.
+Select additional exercises only when they were actually carried out.
+
+Use the Excel link or download the working workbook for its full detail. For
+other edits, change the downloaded file in Excel, save it, and upload it as
+the replacement. A separately linked workbook on a PC or shared drive remains
+a separate file. Use its linked-workbook controls to open that original.
+In the supplied Excel file the next-date formulas add 30 or 91 days. The
+planner uses the configured intervals, 28 and 84 days by default.
+
+9  DISPLAY COLUMNS
+
+Use Columns on the relevant table or view. The selection is kept in the
+browser for this page. Restore defaults brings the original fields back.
+Some identifying fields stay visible. Show tools on the home page manages
+the tool cards for that browser.
+
+10  MOORING ROPES AND WEEKLY INSPECTIONS
+
+On the home page, open Mooring ropes. Use Add rope for each identifiable line,
+including spares. Record its tag, station and available particulars.
+Colour, product code, price and currency, certificate reference and certified
+breaking force in kN are optional. Use Columns to show the fields you need. An
+assigned line occupies one of the positions from the ship's blank inspection
+form. Its diary follows the line through changes of station and withdrawal.
+Open a rope by name to record end-for-end work, maintenance or a note. Its
+equipment record is available to jobs in the Chief Officer's diary.
+
+In Weekly inspections choose Open dated sheet. A new sheet starts with the
+known lines and tags. Enter the eye and rope conditions, remarks, Bosun,
+spare count and additional work. Save a draft to continue later or record
+the weekly inspection when complete. A saved sheet retains that week's line
+assignments if the crew later moves or replaces a rope. Print blank sheet
+produces a paper form. Open a dated sheet and choose Print / PDF for the
+completed record. In the browser print window select Save as PDF to save a file.
+
+11  GENERAL ARRANGEMENT AND JOB PINS
+
+Open Ship plans to browse Decks 1-11, both ship-side profiles, the bow and
+the double-bottom arrangement. Select the drawing, then zoom to read the
+labels. Open original PDF gives access to the full four-sheet drawing.
+
+Select a point on a drawing and use New location here to name it. For
+keyboard placement, focus the drawing, press Enter and adjust with the arrow
+keys. Use New equipment to link a fitting to a named location. You can also
+edit an existing location to place its pin. The directory starts with 276
+equipment records and 56 locations drawn from the ship's existing registers
+and general arrangement. Where only a deck, side or area was known, the
+initial entry carries that information and leaves the precise position open.
+
+When editing a job, select the equipment and/or location. A job can use a
+linked location's pin or have its own point on a drawing. Show > Jobs with
+pins in Ship plans displays jobs on that drawing; Open job returns to the
+diary entry. Creating locations and equipment is also available in the job
+editor. The Node host shares the directory and pins with other workstations.
+
+12  DIARY WORKSPACES, CHECKLISTS AND REPORTS
+
+In the Chief Officer's log choose Manage workbook to create or rename a
+workbook or tab. Organise workbooks and tabs lets you change the order and
+archive or restore them. Archived work can be brought back for review.
+
+In an entry, Additional description holds a fuller job brief. In Checklist,
+use Add step, type the first task and press Enter for the next one. Tick a
+step in the editor or job list when finished. The job's overall progress
+is set separately, so completed steps can be reviewed before closing a job.
+
+Choose a workbook/tab scope, day or date range and any search or filters.
+Statistics shows entries by progress, priority and type, plus checklist
+completion. Print / PDF uses that same selection. Choose the detailed report
+for a handover, or the compact job list for a work party. Both formats support
+printing and downloading as PDF.

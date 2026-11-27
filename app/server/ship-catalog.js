@@ -1,0 +1,120 @@
+'use strict';
+
+const sections = new Set(require('../web/data/plans/sections').map(section => section.id));
+const seed = require('./ship-seed.json');
+const isSectionId = id => sections.has(id);
+const fail = (status,message) => Object.assign(new Error(message),{status});
+function singleLine(value, max, label) {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > max || /[\u0000-\u001f\u007f]/.test(value))
+    throw fail(400,'Enter a valid '+label+' (up to '+max+' characters).');
+  return value.trim().normalize('NFC');
+}
+function createShipCatalog(db, {stations=[], listPlanPins=()=>[]}={}) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS ios_ship_locations (
+      id INTEGER PRIMARY KEY, source_key TEXT UNIQUE, name TEXT NOT NULL, section_id TEXT,
+      x REAL, y REAL, revision INTEGER NOT NULL DEFAULT 1
+    );
+    CREATE TABLE IF NOT EXISTS ios_ship_equipment (
+      id INTEGER PRIMARY KEY, source_key TEXT UNIQUE, name TEXT NOT NULL, category TEXT NOT NULL,
+      location_id INTEGER REFERENCES ios_ship_locations(id), revision INTEGER NOT NULL DEFAULT 1,
+      active INTEGER NOT NULL DEFAULT 1, source_state TEXT
+    );
+    CREATE INDEX IF NOT EXISTS ios_ship_names ON ios_ship_equipment(name COLLATE NOCASE);
+  `);
+  const addLoc=db.prepare('INSERT INTO ios_ship_locations(source_key,name,section_id,x,y) VALUES(?,?,?,?,?) ON CONFLICT(source_key) DO NOTHING');
+  const addEq=db.prepare('INSERT INTO ios_ship_equipment(source_key,name,category,location_id) VALUES(?,?,?,?) ON CONFLICT(source_key) DO NOTHING');
+  const allLocations=db.prepare('SELECT id,name,section_id AS sectionId,x,y,revision FROM ios_ship_locations ORDER BY name COLLATE NOCASE,id');
+  const eqFields='id,name,category,location_id AS locationId,active,revision';
+  const allEquipment=db.prepare('SELECT '+eqFields+' FROM ios_ship_equipment ORDER BY active DESC,category COLLATE NOCASE,name COLLATE NOCASE,id');
+  const location=db.prepare('SELECT id,name,section_id AS sectionId,x,y,revision FROM ios_ship_locations WHERE id=?');
+  const gear=db.prepare('SELECT '+eqFields+' FROM ios_ship_equipment WHERE id=?');
+  const keyLocation=db.prepare('SELECT id FROM ios_ship_locations WHERE source_key=?');
+  const ropeByKey=db.prepare('SELECT id,source_state FROM ios_ship_equipment WHERE source_key=?');
+  const toGear=r=>r && {...r,active:!!r.active};
+  function transaction(fn) {
+    db.exec('BEGIN IMMEDIATE');
+    try {const result=fn(); db.exec('COMMIT'); return result;}
+    catch(e){db.exec('ROLLBACK');throw e;}
+  }
+  function stationLocation(id) {
+    if (!id) return null;
+    const number=Number(id);
+    const key=(id.startsWith('extra-fwd-') || (number>=1 && number<=6))?'forecastle':
+      (id.startsWith('extra-aft-') || (number>=7 && number<=10))?'aft-mooring':null;
+    return key ? keyLocation.get(key)?.id ?? null : null;
+  }
+  transaction(()=>{
+    for(const row of seed.locations) {
+      if(row.sectionId && !isSectionId(row.sectionId))throw Error('Unknown location drawing '+row.sectionId);
+      addLoc.run(row.key,row.name,row.sectionId,null,null);
+    }
+    for(const row of seed.equipment)
+      addEq.run(row.key,row.name,row.category,row.locationKey?keyLocation.get(row.locationKey).id:null);
+    for(const station of stations.filter(s=>/^\d+$/.test(s.id)))
+      addEq.run('winch-'+station.id,'Winch '+station.name,'Mooring winches',stationLocation(station.id));
+  });
+
+  // Called inside the mooring transaction, so a new or reassigned rope is immediately linkable.
+  function syncEquipment(rope) {
+    const key='rope-'+rope.id, previous=ropeByKey.get(key);
+    const name=rope.name+(rope.tag && rope.tag!==rope.name?' · '+rope.tag:'');
+    const state={name,stationId:rope.stationId || '',active:rope.status!=='withdrawn'};
+    const json=JSON.stringify(state);
+    if (previous?.source_state===json) return;
+    if (!previous) {
+      db.prepare('INSERT INTO ios_ship_equipment(source_key,name,category,location_id,active,source_state) VALUES(?,?,?,?,?,?)')
+        .run(key,name,'Mooring ropes',stationLocation(state.stationId),+state.active,json);
+      return;
+    }
+    const old=JSON.parse(previous.source_state), current=gear.get(previous.id);
+    db.prepare('UPDATE ios_ship_equipment SET name=?,location_id=?,active=?,source_state=?,revision=revision+1 WHERE id=?')
+      .run(old.name===state.name?current.name:state.name,old.stationId===state.stationId?current.locationId:stationLocation(state.stationId),+state.active,json,previous.id);
+  }
+  function save(kind,id,body) {
+    if(!body || typeof body!=='object' || Array.isArray(body))throw fail(400,'Send the record fields.');
+    const loc=kind==='locations',allowed=loc?['name','sectionId','x','y']:['name','category','locationId'];
+    for(const field of Object.keys(body)) if(!allowed.includes(field) && !(id && field==='revision'))throw fail(400,'Unknown catalogue field '+field+'.');
+    return transaction(()=>{
+      const current=id?(loc?location:gear).get(id):null;
+      if(id && !current)throw fail(404,'The selected record could not be found.');
+      if(id && current.revision!==body.revision)throw fail(409,'A colleague has updated this record. Reopen it to see their changes.');
+      const model={...current,...body},name=singleLine(model.name,350,'name');
+      if(loc) {
+        const section=model.sectionId||null, x=model.x??null, y=model.y??null;
+        if(section!==null && !isSectionId(section))throw fail(400,'Select a section from the general arrangement.');
+        if((x!==null || y!==null) && (!section || ![x,y].every(n=>Number.isFinite(n) && n>=0 && n<=1)))
+          throw fail(400,'Place the pin inside the selected drawing.');
+        const duplicate=db.prepare('SELECT id FROM ios_ship_locations WHERE name=? COLLATE NOCASE AND section_id IS ? AND id<>?').get(name,section,id||0);
+        if(duplicate)throw fail(409,'A location with this name already exists on this drawing.');
+        if(id) db.prepare('UPDATE ios_ship_locations SET name=?,section_id=?,x=?,y=?,revision=revision+1 WHERE id=?').run(name,section,x,y,id);
+        else id=Number(addLoc.run(null,name,section,x,y).lastInsertRowid);
+        return {location:location.get(id)};
+      }
+      const category=singleLine(model.category||'General equipment',120,'category'),locId=model.locationId??null;
+      if(locId!==null && (!Number.isSafeInteger(locId)||locId<1||!location.get(locId)))throw fail(400,'Choose an existing location.');
+      const duplicate=db.prepare('SELECT id FROM ios_ship_equipment WHERE name=? COLLATE NOCASE AND category=? COLLATE NOCASE AND location_id IS ? AND id<>?').get(name,category,locId,id||0);
+      if(duplicate)throw fail(409,'This equipment already exists in this location.');
+      if(id) db.prepare('UPDATE ios_ship_equipment SET name=?,category=?,location_id=?,revision=revision+1 WHERE id=?').run(name,category,locId,id);
+      else id=Number(addEq.run(null,name,category,locId).lastInsertRowid);
+      return {equipment:toGear(gear.get(id))};
+    });
+  }
+  async function handle(req,res,url,{readJson,sendJson}) {
+    if(!url.pathname.startsWith('/api/ship/'))return false;
+    if(url.pathname==='/api/ship/catalog' && req.method==='GET'){
+      const locations=allLocations.all(),equipment=allEquipment.all().map(toGear);
+      sendJson(res,200,{locations,equipment}); return true;
+    }
+    if(url.pathname==='/api/ship/pins' && req.method==='GET'){sendJson(res,200,{pins:listPlanPins()});return true;}
+    const path=/^\/api\/ship\/(equipment|locations)(?:\/([1-9]\d*))?$/.exec(url.pathname);
+    if(!path) return false;
+    const id=path[2]?Number(path[2]):null;
+    if(id!==null && !Number.isSafeInteger(id))throw fail(400,'Invalid catalogue ID.');
+    if(req.method!==(id?'PATCH':'POST'))throw fail(405,'Choose a supported catalogue action.');
+    const row=save(path[1],id,await readJson(req));
+    sendJson(res,id?200:201,row);return true;
+  }
+  return {handle,syncEquipment};
+}
+module.exports={createShipCatalog,isSectionId};

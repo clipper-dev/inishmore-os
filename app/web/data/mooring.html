@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mooring ropes · Inishmore OS</title>
+<link rel="stylesheet" href="inventory/inventory.css"><link rel="stylesheet" href="mooring/mooring.css">
+<script defer src="columns.js"></script><script defer src="mooring/mooring.js"></script>
+<link rel="stylesheet" href="shell.css">
+<script defer src="shell.js"></script>
+</head>
+<body>
+<header class="app-shell">
+  <a class="app-skip" href="#app-main">Skip to content</a>
+  <div class="app-shell-inner">
+    <a class="app-brand" href="../Inishmore-OS.html"><span class="app-flag" aria-hidden="true"></span>Inishmore OS</a>
+    <span class="app-ship">Isle of Inishmore</span>
+  </div>
+</header>
+<main id="app-main" tabindex="-1" class="wrap">
+<div class="page-head"><div><h1>Mooring ropes</h1><p>Line assignments, maintenance and weekly inspections.</p></div><button id="refresh-data" class="quiet" type="button">Refresh</button></div>
+<div id="status" role="status" aria-live="polite">Loading mooring records…</div>
+<div class="surface">
+<nav class="categories" aria-label="Mooring views"><button type="button" id="go-register" class="category-tab" aria-pressed="true">Rope register</button><button type="button" id="go-inspections" class="category-tab" aria-pressed="false">Weekly inspections</button></nav>
+<section id="register" aria-label="Rope register">
+<div class="controls"><label class="search"><span class="field-label">Search ropes</span><input id="search" type="search" placeholder="Name, tag, code or station"></label><label><span class="field-label">Status</span><select id="state-filter"><option value="">All statuses</option><option value="in-service">In service</option><option value="spare">Spare</option><option value="withdrawn">Withdrawn</option></select></label><div class="columnhost" id="rope-columns"></div></div>
+<div class="table-head"><div class="title-row"><h2>Rope register</h2><span class="summary" id="count"></span></div><div class="actions"><button id="print-register" type="button" disabled>Print / PDF</button><button type="button" id="new-rope" class="primary" disabled>+ Add rope</button></div></div>
+<div class="scroll"><table id="rope-table"><thead><tr></tr></thead><tbody></tbody></table></div><p id="no-ropes" class="empty" hidden></p>
+</section>
+<section id="inspections" aria-label="Weekly inspections" hidden>
+<div class="table-head"><div><h2>Weekly inspections</h2><p class="note" id="last-sheet"></p><p id="sheet-load-status" class="note" role="status" aria-live="polite" hidden></p></div><div class="actions"><div id="diary-columns"></div><button id="blank-print" type="button" disabled>Print blank sheet</button><button id="new-sheet" type="button" class="primary" disabled>Open dated sheet</button></div></div>
+<div class="scroll"><table id="diary-table"><thead><tr></tr></thead><tbody></tbody></table></div><p id="no-sheets" class="empty" hidden>No weekly inspection sheets have been saved.</p>
+</section>
+</div>
+<section id="sheet-panel" class="surface panel" aria-labelledby="sheet-title" hidden>
+<div class="table-head"><div><p id="sheet-state" class="context"></p><h2 id="sheet-title">Weekly inspection</h2></div><div class="actions"><div id="sheet-columns"></div><button type="button" id="sheet-print">Print / PDF</button><button type="button" id="sheet-close">Close sheet</button></div></div>
+<p class="hint">Record the eye and rope condition at each inspected position. To mark the sheet as recorded, enter the Bosun’s name and choose a status for each position.</p>
+<details class="reference-box"><summary>Inspection guidance from the supplied form</summary><div id="guide"></div></details>
+<form id="sheet-form">
+<div class="scroll"><table id="sheet-table" class="sheet-table"><thead><tr></tr></thead><tbody></tbody></table></div>
+<div class="sheet-fields"><label><span class="field-label">Bosun</span><input id="sheet-bosun" maxlength="180"></label><label><span class="field-label">Number of spares</span><input id="sheet-spares" type="number" min="0" step="1" placeholder="Unknown"></label><label><span class="field-label">Sheet status</span><select id="sheet-status"><option value="draft">Draft</option><option value="recorded">Recorded</option></select></label><label class="full"><span class="field-label">Additional work done during the week</span><textarea id="sheet-work" maxlength="6000" rows="3"></textarea></label></div>
+<div class="pane-foot"><p role="status" id="sheet-feedback"></p><button type="submit" class="primary" id="save-sheet">Save sheet</button></div></form>
+</section>
+</main>
+<dialog id="rope-dialog" aria-labelledby="rope-title"><form id="rope-form"><div class="dlg-head"><h2 id="rope-title">Add rope</h2><button type="button" data-close="rope-dialog" class="square" aria-label="Close rope editor">×</button></div>
+<div class="dlg-body"><div class="fields">
+<label class="wide"><span class="field-label">Rope name or identifier</span><input id="r-name" required maxlength="180" placeholder="Enter the line’s onboard identifier"></label>
+<label><span class="field-label">Tag / serial number</span><input id="r-tag" maxlength="120"></label>
+<label><span class="field-label">Status</span><select id="r-status"><option value="in-service">In service</option><option value="spare">Spare</option><option value="withdrawn">Withdrawn</option></select></label>
+<label><span class="field-label">Winch / position</span><select id="r-stationId"></select></label>
+<label><span class="field-label">Storage or other location</span><input id="r-location" maxlength="200"></label>
+<label><span class="field-label">Manufacturer</span><input id="r-brand" maxlength="150"></label>
+<label><span class="field-label">Product code</span><input id="r-code" maxlength="180"></label>
+<label><span class="field-label">Colour / marking</span><input id="r-colour" maxlength="150"></label>
+<div><span class="field-label">Colour swatch</span><div class="swatch-pick"><label class="check"><input type="checkbox" id="r-use-swatch"> Show swatch</label><input type="color" aria-label="Rope colour swatch" id="r-swatch" value="#25594c"></div></div>
+<label><span class="field-label">Price per rope</span><input type="number" id="r-unitPrice" min="0" step="any" placeholder="Unpriced"></label>
+<label><span class="field-label">Currency</span><input id="r-currency" maxlength="3" list="rope-currencies" placeholder="e.g. EUR"></label>
+<label><span class="field-label">Certificate reference</span><input id="r-certificate" maxlength="200"></label>
+<label><span class="field-label">Certified breaking force (kN)</span><input id="r-breakingForce" type="number" min="0" step="any"></label>
+<label><span class="field-label">Material / construction</span><input id="r-material" maxlength="180"></label>
+<label><span class="field-label">Diameter (mm)</span><input id="r-diameter" type="number" min="0" step="any"></label>
+<label><span class="field-label">Length (m)</span><input id="r-length" type="number" min="0" step="any"></label>
+<label><span class="field-label">Put into service</span><input id="r-inService" type="date"></label>
+<label><span class="field-label">Last end-for-end</span><input id="r-endForEnd" type="date"></label>
+<label class="wide"><span class="field-label">Rope notes</span><textarea id="r-notes" maxlength="6000" rows="2"></textarea></label>
+<label><span class="field-label">Diary entry date</span><input id="r-date" type="date" required></label>
+<label><span class="field-label">Reason for change</span><input id="r-reason" maxlength="3000"></label>
+</div></div><div class="dlg-foot"><p class="error" id="rope-error" role="alert" hidden></p><div class="actions rightalign"><button type="button" data-close="rope-dialog">Cancel</button><button type="submit" id="save-rope" class="primary">Save rope</button></div></div></form></dialog>
+<dialog id="history-dialog" aria-labelledby="history-title"><div class="dlg-head"><div><p class="context">Rope diary</p><h2 id="history-title"></h2></div><button type="button" data-close="history-dialog" class="square" aria-label="Close rope diary">×</button></div><div class="dlg-body"><p id="history-sub" class="note"></p><div class="actions"><button type="button" id="edit-rope">Edit rope</button><button type="button" id="open-event">Add diary entry</button></div>
+<form id="event-form" class="event-form" hidden><div class="fields"><label><span class="field-label">Date</span><input type="date" id="event-day" required></label><label><span class="field-label">Activity</span><select id="event-kind"><option>Maintenance</option><option>End-for-end</option><option>Note</option></select></label><label class="wide"><span class="field-label">Work or observation</span><textarea id="event-note" rows="3" maxlength="4000" required></textarea></label></div><div class="actions rightalign"><button type="button" id="cancel-event">Cancel entry</button><button type="submit" id="save-event" class="primary">Save entry</button></div></form>
+<p role="status" id="history-feedback"></p><div id="event-list"></div></div></dialog>
+<dialog id="date-dialog" aria-labelledby="date-title"><form id="date-form"><div class="dlg-head"><h2 id="date-title">Open a weekly sheet</h2></div><div class="dlg-body"><label><span class="field-label">Inspection date</span><input id="open-day" type="date" required></label><p class="note">Opening an existing date loads its saved sheet.</p></div><div class="dlg-foot actions rightalign"><button type="button" data-close="date-dialog">Cancel</button><button class="primary">Open sheet</button></div></form></dialog>
+<datalist id="rope-currencies"><option value="EUR"></option><option value="GBP"></option><option value="USD"></option></datalist>
+<article id="printout" aria-hidden="true"></article>
+</body></html>

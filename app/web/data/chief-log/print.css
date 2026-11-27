@@ -1,0 +1,81 @@
+#chief-report-dialog {
+  box-sizing: border-box; width: min(940px, calc(100vw - 28px)); max-width: none;
+  height: min(90vh, 980px); max-height: 94vh; padding: 0; color: #173038;
+  border: 1px solid #bfcfce; border-radius: 10px; background: #eef3f2;
+}
+#chief-report-dialog[open] { display: flex; flex-direction: column; }
+#chief-report-dialog::backdrop { background: rgb(11 32 35 / .57); }
+#chief-report-dialog .report-toolbar {
+  flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 16px 20px;
+  border-bottom: 1px solid #cbd8d7; background: #fff;
+}
+#chief-report-dialog .report-toolbar h2 { font: 650 1.16rem/1.3 system-ui,sans-serif; margin: 0 auto 0 0; }
+#chief-report-dialog .report-toolbar label { display:flex; align-items:center; gap:6px; margin:0 6px; font: 500 .91rem/1.3 system-ui,sans-serif; }
+#chief-report-dialog .report-toolbar label[hidden] { display:none; }
+#chief-report-dialog .report-toolbar input { width: 17px; height: 17px; margin:0; accent-color: #186359; }
+#chief-report-dialog .report-toolbar button { border: 1px solid #a6bdbc; border-radius: 5px; padding: 7px 11px; background: white; color: #174744; font: 600 .92rem/1.35 system-ui,sans-serif; cursor: pointer; }
+#chief-report-dialog .report-toolbar .report-download { background:#185e54; border-color:#185e54; color:white; }
+#chief-report-dialog .report-toolbar button:disabled { opacity:.5; cursor:wait; }
+#chief-report-dialog :focus-visible { outline: 3px solid #368b82; outline-offset:2px; }
+#chief-report-dialog .report-announce { background:white; color:#315252; font-size:.9rem; margin:0; padding:0 20px 8px; }
+#chief-report-dialog .report-announce:empty { display:none; }
+.report-body { overflow-y:auto; padding:20px; }
+.chief-report-page { box-sizing: border-box; max-width: 770px; margin: auto; background: white; color:#183038; padding:36px 40px; font: 15px/1.48 Arial,sans-serif; overflow-wrap:anywhere; }
+.chief-report-page .report-vessel { font-size:11px; letter-spacing:.14em; font-weight:bold; color:#25615a; }
+.chief-report-page h1 { color:#183038; font-size:30px; line-height:1.2; font-weight:700; margin:5px 0 9px; letter-spacing:-.02em; }
+.chief-report-page p { margin:0; }
+.chief-report-page .report-place { font-weight:bold; }
+.chief-report-page .report-scope, .chief-report-page .report-meta, .chief-report-page .report-files { color:#445c60; }
+.chief-report-page .report-count { margin-top:4px; color:#445c60; }
+.chief-report-page h2 { font-size:17px; color:#1b5c54; padding:6px 10px; background:#e8f2f0; border-left:3px solid #27816e; margin:22px 0 0; }
+.chief-report-page article { border-bottom:1px solid #cbd9d8; padding:10px 0 11px; }
+.chief-report-page h3 { margin:0 0 3px; font-size:16px; line-height:1.3; letter-spacing:0; }
+.chief-report-page .report-meta { font-size:13px; }
+.chief-report-page .report-notes { margin-top:5px; white-space:pre-wrap; }
+.chief-report-page .report-files { font-size:13px; margin-top:8px; font-weight:bold; }
+.chief-report-page ul { padding-left:18px; margin:0; }
+.chief-report-page li { font-size:13px; padding-top:2px; }
+.chief-report-page figure { display:inline-block; max-width:100%; margin:8px 12px 3px 0; vertical-align:top; }
+.chief-report-page figure img { display:block; max-width:100%; max-height:200px; height:auto; width:auto; object-fit:contain; }
+.chief-report-page figcaption { font-size:12px; color:#445c60; max-width:260px; padding-top:3px; overflow-wrap:anywhere; }
+#chief-native-report { display: none; }
+@media (max-width:680px) {
+  #chief-report-dialog .report-toolbar { padding:12px; gap:7px; }
+  #chief-report-dialog .report-toolbar h2 { flex:1 0 55%; }
+  .report-body { padding:8px; } .chief-report-page { padding:16px; }
+}
+@media print {
+  @page { size:A4 portrait; margin:14mm 15mm; }
+  html, body { margin:0!important; padding:0!important; height:auto!important; overflow:visible!important; background:white!important; }
+  body > :not(#chief-native-report) { display:none!important; }
+  dialog::backdrop { display:none!important; }
+  #chief-native-report { display:block!important; position:static!important; }
+  #chief-native-report .chief-report-page { max-width:none; margin:0; padding:0; font-size:10pt; }
+  #chief-native-report h1 { font-size:20pt; }
+  #chief-native-report h2 { break-after:avoid; font-size:12pt; padding:2mm 0; border-left:0; border-bottom:1pt solid #376e65; margin:4mm 0 0; }
+  #chief-native-report h3, #chief-native-report .report-meta, #chief-native-report .report-files { break-after:avoid; }
+  #chief-native-report h3 { font-size:11.5pt; } #chief-native-report article { padding:2.5mm 0; }
+  #chief-native-report .report-files, #chief-native-report .report-meta, #chief-native-report li, #chief-native-report figcaption {font-size:9pt; }
+  #chief-native-report .report-notes { orphans:3; widows:3; }
+  #chief-native-report figure { display:block; break-inside:avoid; margin:3mm 0; }
+  #chief-native-report img { max-width:155mm; max-height:62mm; }
+  #chief-native-report figcaption { max-width:none; }
+}
+
+#chief-report-dialog .report-toolbar select { width:auto; padding:6px 8px; color:#174744; border:1px solid #a6bdbc; border-radius:5px; background:#fff; font:inherit; }
+.chief-report-page .report-reference { font-size:.92em; color:#42585a; margin:2px 0; }
+.chief-report-page .report-steps { list-style:none; margin:3px 0 0; padding:0; }
+.chief-report-page .report-steps li { display:flex; align-items:baseline; gap:7px; white-space:pre-wrap; }
+.chief-report-page .report-steps .step-state { display:inline-block; min-width:22px; flex:none; color:#42675f; font:600 .9em ui-monospace,monospace; }
+.chief-report-page .report-steps s { color:#50635f; }
+.chief-report-page.report-job-list article { display:flex; align-items:baseline; gap:9px; padding:6px 1px; }
+.chief-report-page.report-job-list h3 { font-size:14px; margin:0; }
+.chief-report-page.report-job-list .report-meta { font-size:12px; }
+.chief-report-page .job-mark { flex:none; width:11px; height:11px; text-align:center; line-height:10px; border:1px solid #56736b; border-radius:1px; color:#234b40; font-size:11px; }
+@media print {
+  #chief-native-report .report-job-list article { padding:1.5mm 0; }
+  #chief-native-report .report-job-list h3 { font-size:10.5pt; }
+  #chief-native-report .report-job-list .report-meta { font-size:8.5pt; }
+  #chief-native-report .report-steps li { display:block; padding-left:7mm; text-indent:-7mm; }
+  #chief-native-report .report-steps .step-state { min-width:7mm; text-indent:0; }
+}

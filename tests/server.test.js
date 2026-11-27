@@ -1,0 +1,255 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const {execFile} = require('node:child_process');
+const {once} = require('node:events');
+const {access, mkdtemp, rm, writeFile} = require('node:fs/promises');
+const {tmpdir} = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+const {promisify} = require('node:util');
+const {createApp, backup} = require('../app/server');
+const {layout} = require('../app/server/lsa-workbook');
+const sections = require('../app/web/data/plans/sections');
+
+async function start(options = {}) {
+  const app = createApp({dbPath: ':memory:', ...options});
+  app.server.listen(0, '127.0.0.1');
+  try {
+    await once(app.server, 'listening');
+  } catch (error) {
+    await app.close();
+    throw error;
+  }
+  const address = `http://127.0.0.1:${app.server.address().port}`;
+
+  async function request(route, expected, options) {
+    const response = await fetch(address + route, options);
+    if (response.status !== expected) {
+      assert.equal(response.status, expected, `${options?.method ?? 'GET'} ${route}: ${await response.text()}`);
+    }
+    return response;
+  }
+
+  async function json(route, expected, {method = 'GET', body, headers} = {}) {
+    const response = await request(route, expected, {
+      method,
+      headers: body === undefined ? headers : {'Content-Type': 'application/json', ...headers},
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    return response.json();
+  }
+
+  return {request, json, close: app.close, port: app.server.address().port};
+}
+
+test('relaunch reuses the running host and a port collision leaves other database paths untouched', async t => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'inishmore-launch-test-'));
+  const dbPath = path.join(directory, 'running.db');
+  const otherDb = path.join(directory, 'other.db');
+  let running;
+  t.after(async () => {
+    await running?.close();
+    await rm(directory, {recursive: true, force: true});
+  });
+  running = await start({dbPath});
+  const launch = db => promisify(execFile)(process.execPath, [path.resolve(__dirname, '../app/server.js'), '--open'], {
+    env: {
+      ...process.env, HOST: '127.0.0.1', PORT: String(running.port),
+      INISHMORE_DB_PATH: db, INISHMORE_NO_BROWSER: '1'
+    },
+    timeout: 5000
+  });
+
+  assert.match((await launch(dbPath)).stdout, /Inishmore OS is already running/);
+  await assert.rejects(launch(otherDb), {code: 1, stderr: /Port \d+ is already in use/});
+  await assert.rejects(access(otherDb), {code: 'ENOENT'});
+});
+
+test('the host serves the health check, all tool pages and bundled resources', async t => {
+  const {request, json, close} = await start();
+  t.after(close);
+  assert.deepEqual(await json('/api/health', 200), {status: 'ok', app: 'inishmore-os'});
+
+  const pages = ['/', '/index.html', '/Inishmore-OS.html', ...[
+    'chief-log', 'changeover', 'Inishmore-LSA-Planner', 'fire-doors', 'inventory', 'mooring', 'ship-plans'
+  ].map(name => `/data/${name}.html`)];
+  const assets = new Set(sections.map(section => '/data/' + section.src));
+  for (const page of pages) {
+    const response = await request(page, 200);
+    assert.match(response.headers.get('content-type'), /^text\/html/);
+    const html = await response.text();
+    assert.match(html, /<title>[^<]+<\/title>/);
+    for (const [, reference] of html.matchAll(/<(?:a|script|link|img)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi)) {
+      const url = new URL(reference, 'http://localhost' + page);
+      if (url.origin === 'http://localhost') assets.add(url.pathname);
+    }
+  }
+  for (const asset of assets) {
+    const response = await request(asset, 200, {method: 'HEAD'});
+    assert.ok(Number(response.headers.get('content-length')) > 0, asset);
+  }
+  await request('/api/unknown', 404);
+  await request('/server.js', 404);
+});
+
+test('log entries, attachments and legacy settings survive an online backup and reopen', async t => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'inishmore-test-'));
+  const dbPath = path.join(directory, 'working.db');
+  const backupPath = path.join(directory, 'backup.db');
+  let running;
+  let restored;
+  t.after(async () => {
+    await restored?.close();
+    await running?.close();
+    await rm(directory, {recursive: true, force: true});
+  });
+
+  await writeFile(path.join(directory, 'legacy-test.html'), '<title>Legacy tool</title>');
+  running = await start({dbPath, publicDir: directory});
+  const {json, request} = running;
+  const legacyPage = await request('/legacy-test.html', 200);
+  assert.match(await legacyPage.text(), /Legacy tool/);
+  await request('/working.db', 404);
+
+  const shares = await json('/api/workbooks', 200);
+  const tabId = shares.workbooks[0].tabs[0].id;
+  const logBody = {
+    tabId, date: '2026-06-15', type: 'job', title: 'Review test log',
+    checklist: [{id: 'test-step', text: 'Read the sheet', done: false}]
+  };
+  const logOptions = {method: 'POST', body: logBody, headers: {'Idempotency-Key': 'log-test-create'}};
+  const {entry} = await json('/api/entries', 201, logOptions);
+  assert.equal((await json('/api/entries', 200, logOptions)).entry.id, entry.id);
+
+  const logUrl = `/api/entries/${entry.id}`;
+  const updated = await json(logUrl, 200, {method: 'PATCH', body: {
+    revision: entry.revision, checklist: [{...entry.checklist[0], done: true}]
+  }});
+  const conflict = await json(logUrl, 409, {method: 'PATCH', body: {revision: entry.revision, title: 'Stale title'}});
+  assert.deepEqual(conflict.current, updated.entry);
+
+  const attachment = Buffer.from('Temporary inspection notes\n');
+  const uploadOptions = {method: 'POST', body: attachment, headers: {'Idempotency-Key': 'test-attachment'}};
+  const attachUrl = `${logUrl}/attachments?name=inspection-notes.txt`;
+  const file = await (await request(attachUrl, 201, uploadOptions)).json();
+  assert.equal((await (await request(attachUrl, 200, uploadOptions)).json()).id, file.id);
+
+  const legacy = {selectedTool: 'log'};
+  await json('/api/data/test-preferences', 200, {method: 'PUT', body: legacy});
+  backup(dbPath, backupPath);
+  assert.throws(() => backup(dbPath, backupPath), /already exists/i);
+
+  restored = await start({dbPath: backupPath});
+  const afterBackup = await restored.json(logUrl, 200);
+  assert.equal(afterBackup.entry.checklist[0].done, true);
+  assert.equal(afterBackup.entry.attachments[0].id, file.id);
+  const downloaded = await restored.request(file.downloadUrl, 200);
+  assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), attachment);
+  assert.deepEqual(await restored.json('/api/data/test-preferences', 200), legacy);
+});
+
+test('inventory keeps zero counts and rejects stale changes', async t => {
+  const {json, close} = await start();
+  t.after(close);
+  const seed = await json('/api/inventory', 200);
+  assert.equal(seed.items.length, 88);
+  const body = {name: 'Test spare', stock: [{location: 'Locker A', quantity: 0}, {location: 'Locker B', quantity: null}]};
+  const {item} = await json('/api/inventory/items', 201, {method: 'POST', body});
+  assert.deepEqual(item.stock, body.stock);
+  const route = `/api/inventory/items/${item.id}`;
+  const changed = await json(route, 200, {method: 'PATCH', body: {revision: item.revision, name: 'Updated spare'}});
+  const conflict = await json(route, 409, {method: 'PATCH', body: {revision: item.revision, name: 'Stale spare'}});
+  assert.deepEqual(conflict.current, changed.item);
+  assert.deepEqual((await json(route, 200)).item.stock, body.stock);
+});
+
+test('mooring inspections retain assignments and ropes can link to job pins', async t => {
+  const {json, close} = await start();
+  t.after(close);
+  const {stations} = await json('/api/mooring', 200);
+  const stationId = stations[0].id;
+  const date = '2026-06-15';
+  const rope = {
+    name: 'Test rope', tag: 'R-1', status: 'in-service', stationId, location: '', brand: '', material: '',
+    diameter: null, length: null, inService: '', endForEnd: '', notes: ''
+  };
+  const ropeUrl = '/api/mooring/ropes/test-rope';
+  const created = await json(ropeUrl, 201, {method: 'PUT', body: {revision: 0, rope, eventDate: date}});
+  await json('/api/mooring/ropes/test-rope-duplicate', 409, {method: 'PUT', body: {revision: 0, rope, eventDate: date}});
+
+  const catalog = await json('/api/ship/catalog', 200);
+  const equipment = catalog.equipment.find(item => item.category === 'Mooring ropes' && item.name.includes(rope.name));
+  assert.ok(equipment?.locationId);
+  const pin = {sectionId: 'deck-1', x: 0.4, y: 0.5};
+  const {location} = await json('/api/ship/locations', 201, {method: 'POST', body: {name: 'Test point', ...pin}});
+  const {workbooks} = await json('/api/workbooks', 200);
+  const {entry} = await json('/api/entries', 201, {method: 'POST', body: {
+    tabId: workbooks[0].tabs[0].id, date, title: 'Inspect test rope', type: 'job', equipmentId: equipment.id, locationId: location.id
+  }});
+  const {pins} = await json('/api/ship/pins', 200);
+  const jobPin = pins.find(record => record.entryId === entry.id);
+  assert.deepEqual({sectionId: jobPin.sectionId, x: jobPin.x, y: jobPin.y}, pin);
+
+  const rows = stations.map(({id}) => ({
+    stationId: id, ropeId: '', name: '', tag: '', state: 'Not in use', eye: '', line: '', endToEnd: '', remarks: ''
+  }));
+  Object.assign(rows[0], {ropeId: created.id, name: rope.name, tag: rope.tag, state: 'Inspected', eye: 'Sound', line: 'Sound'});
+  const sheet = {status: 'recorded', bosun: 'Test bosun', spares: 0, work: '', rows};
+  const sheetUrl = `/api/mooring/inspections/${date}`;
+  await json(sheetUrl, 200, {method: 'PUT', body: {revision: 0, sheet}});
+  await json(ropeUrl, 200, {method: 'PUT', body: {revision: created.revision, rope: {...rope, stationId: ''}, eventDate: date}});
+  assert.deepEqual((await json(sheetUrl, 200)).sheet.rows[0], rows[0]);
+  assert.equal((await json('/api/mooring', 200)).ropes[0].lastInspection, date);
+  const {events} = await json(`${ropeUrl}/history`, 200);
+  assert.ok(events.some(event => event.kind === 'Weekly inspection' && event.inspectionDate === date));
+});
+
+test('crew and LSA shared records enforce their saved revisions', async t => {
+  const {request, json, close} = await start();
+  t.after(close);
+  const roster = {
+    shifts: ['1', '2', '3', '4'].map(id => ({id, name: `Shift ${id}`, color: '#336699'})),
+    crew: [{id: 'test-deckhand', shiftId: '1', name: 'Test Deckhand', position: 'Deckhand', note: '', officer: false}]
+  };
+  const rosterOptions = {method: 'PUT', body: {revision: 0, roster}};
+  const savedRoster = await json('/api/crew-roster', 200, rosterOptions);
+  assert.equal(savedRoster.revision, 1);
+  assert.deepEqual((await json('/api/crew-roster', 409, rosterOptions)).roster, roster);
+
+  const route = '/api/crew-changeovers/2026-06-15';
+  const assignments = Object.fromEntries(roster.shifts.map(({id}) => [id, {from: 'home', to: 'day'}]));
+  const changeover = {plan: {assignments, peopleOverrides: {}, watch: 'DAY'}, patterns: {}, report: null};
+  const changeOptions = {method: 'PUT', body: {revision: 0, changeover}};
+  const savedChange = await json(route, 200, changeOptions);
+  assert.equal(savedChange.revision, 1);
+  assert.deepEqual((await json(route, 409, changeOptions)).changeover, changeover);
+  assert.deepEqual((await json(route, 200)).changeover, changeover);
+
+  const lsa = '/api/lsa/workbook';
+  const seed = await json(lsa, 200);
+  assert.equal(seed.confirmed, false);
+  const seedData = Buffer.from(await (await request(`${lsa}/download`, 200)).arrayBuffer());
+  const original = await layout(seedData);
+  const confirm = {method: 'PATCH', headers: {'If-Match': `"${seed.revision}"`}, body: {action: 'confirm'}};
+  const shared = await json(lsa, 200, confirm);
+  assert.equal(shared.confirmed, true);
+  assert.equal(shared.revision, seed.revision + 1);
+  await json(lsa, 409, confirm);
+  const date = new Date();
+  const today = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map(value => String(value).padStart(2, '0')).join('-');
+  const recorded = await json(lsa, 200, {
+    method: 'PATCH', headers: {'If-Match': `"${shared.revision}"`},
+    body: {action: 'record', boat: 'LB5', kind: 'launch', date: today, swing: true, companion: true}
+  });
+  const download = await request(`${lsa}/download`, 200);
+  assert.equal(download.headers.get('x-lsa-revision'), String(recorded.revision));
+  const workbook = await layout(Buffer.from(await download.arrayBuffer()));
+  const base = workbook.use1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
+  const serial = String((Date.parse(`${today}T00:00:00Z`) - base) / 86_400_000);
+  assert.equal(workbook.mapped.LB5.cells.get(workbook.launchCol).text, serial);
+  assert.equal(workbook.mapped.LB5.cells.get(workbook.swingCol).text, serial);
+  assert.equal(workbook.mapped.RC.cells.get(workbook.launchCol).text, serial);
+  assert.equal(workbook.mapped.FRC.cells.get(workbook.launchCol).text, original.mapped.FRC.cells.get(original.launchCol).text);
+});

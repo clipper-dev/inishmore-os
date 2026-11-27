@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#143a3e"><title>Ship plans · Inishmore OS</title>
+<link rel="stylesheet" href="plans/plans.css"><script defer src="columns.js"></script>
+<script defer src="plans/sections.js"></script><script defer src="plans/picker.js"></script><script defer src="plans/atlas.js"></script>
+<link rel="stylesheet" href="shell.css">
+<script defer src="shell.js"></script>
+</head>
+<body class="ship-atlas">
+<header class="app-shell">
+  <a class="app-skip" href="#app-main">Skip to content</a>
+  <div class="app-shell-inner">
+    <a class="app-brand" href="../Inishmore-OS.html"><span class="app-flag" aria-hidden="true"></span>Inishmore OS</a>
+    <span class="app-ship">Isle of Inishmore</span>
+  </div>
+</header>
+<main id="app-main" tabindex="-1" class="atlas-wrap">
+  <div class="atlas-title"><div><h1>Ship plans</h1><p>General arrangement, equipment and job locations.</p></div><a class="ship-btn" href="plans/assets/general-arrangement.pdf" target="_blank" rel="noopener">Open original PDF</a></div>
+  <section class="atlas-board" aria-label="General arrangement viewer">
+    <div id="drawing"></div>
+    <div class="atlas-map-foot"><div class="atlas-legend" aria-label="Map key"><span><i class="ship-location">L</i>Location</span><span><i class="ship-equipment">E</i>Equipment</span><span><i class="ship-job">J</i>Job</span></div><div class="ship-actions"><button type="button" class="ship-btn" id="new-location">New location</button><button type="button" class="ship-btn" id="new-equipment">New equipment</button></div></div>
+  </section>
+  <div id="selected-point" class="atlas-selection" hidden aria-live="polite"></div>
+  <section class="atlas-board" aria-labelledby="directory-title">
+    <div class="atlas-sectionhead"><h2 id="directory-title">Ship directory</h2><div class="ship-actions"><span id="directory-columns"></span><button type="button" id="reload-directory" class="ship-btn">Refresh</button></div></div>
+    <div class="atlas-filters">
+      <label class="ship-label"><span>Search</span><input type="search" id="search" placeholder="Name, equipment or location"></label>
+      <label class="ship-label"><span>Show</span><select id="record-type"><option value="">All records</option><option value="equipment">Equipment</option><option value="location">Locations</option><option value="job">Jobs with pins</option></select></label>
+      <label class="ship-label"><span>Scope</span><select id="scope"><option value="section">Selected drawing</option><option value="all">All drawings and unassigned</option><option value="unassigned">Without a drawing</option></select></label>
+    </div>
+    <p class="ship-status" id="connection" role="status"></p>
+    <div id="atlas-rows"></div>
+    <div class="atlas-pages"><span id="match-count" aria-live="polite"></span><div class="ship-actions"><button class="ship-btn" id="previous" type="button">Previous</button><button class="ship-btn" id="next" type="button">Next</button></div></div>
+  </section>
+</main>
+</body></html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew changeover · Inishmore OS</title>
+<style>
+  :root{color-scheme:light;--ink:#172e36;--muted:#50646b;--line:#d6dfdf;--green:#086d61;--dark:#103e36;--bg:#f4f7f5;--white:#fff;font-family:"Segoe UI",Arial,sans-serif}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
+  a,button,input,select,textarea,summary{font-family:inherit}a{color:var(--green)}button,input,select,textarea{font-size:inherit;color:inherit}
+  button,summary{cursor:pointer}button{padding:9px 15px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:600;line-height:1.38}button:hover{background:#edf4f1;border-color:#a4bcb4}button:disabled{opacity:.55;cursor:wait}
+  :focus-visible{outline:3px solid #54a7ac;outline-offset:2px}.bar{background:#fff;border-bottom:1px solid var(--line)}.bar-inner{display:flex;align-items:center;gap:15px;min-height:56px;max-width:1370px;padding:0 clamp(16px,4vw,52px);margin:auto}
+  .home{display:inline-flex;gap:8px;align-items:center;text-decoration:none;font-size:14px;font-weight:650}.home svg{width:16px;height:16px}.crumb{padding-left:15px;border-left:1px solid var(--line);font-size:13px;color:var(--muted)}
+  main{max-width:1370px;margin:auto;padding:clamp(26px,4vw,46px) clamp(16px,4vw,52px) 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.045em;font-weight:675}h2{font-size:24px;line-height:1.2;letter-spacing:-.03em}
+  .source{font-size:14px;color:var(--muted);margin-top:8px}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.accent{background:var(--green);color:white;border-color:var(--green)}.accent:hover{background:var(--dark);border-color:var(--dark)}
+  .menu{position:relative}.menu summary,.details-title{list-style:none}.menu summary::-webkit-details-marker,.details-title::-webkit-details-marker{display:none}.menu summary{background:#fff;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-size:inherit;font-weight:600;line-height:1.38}.menu summary::after{content:"▾";padding-left:10px;color:var(--muted)}
+  .menu-box{z-index:5;position:absolute;top:calc(100% + 4px);right:0;min-width:193px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 18px #21362e14}.menu-box button{display:block;text-align:left;padding:9px 10px;width:100%;border:0;background:#fff;font-size:14px}.menu-box button:hover{background:#eff4f1}.menu-box hr{border:0;border-top:1px solid var(--line);margin:4px}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:12px}.details{margin-bottom:16px}.details-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 19px;flex-wrap:wrap}.details-title b{font-size:15px}.details-title .detail-sum{color:var(--muted);font-size:14px;flex:auto}.details-title::after{content:"▾";font-size:15px;color:var(--muted)}details[open]>.details-title::after{transform:rotate(180deg)}.settings-grid{padding:14px 19px 18px;display:grid;grid-template-columns:1.25fr 1fr .8fr 1fr 1fr;gap:12px;border-top:1px solid var(--line)}
+  label>span.field-name,.filter label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 0 4px}.settings-grid input,.settings-grid select,.filter select{border:1px solid #b9cac6;border-radius:5px;background:#fff;padding:8px;width:100%;min-width:0;font:inherit}
+  .source-review{margin:0 0 14px;color:#775220;background:#fcf5e8;border-left:3px solid #d29c45;padding:9px 13px;font-size:13px}.board-head{padding:17px 19px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.count,.save-state,.help{color:var(--muted);font-size:13px}.count{margin-top:3px}.filter select{font-size:13px}.filter{min-width:160px}
+  .wrap{overflow-x:auto;border-top:1px solid var(--line);border-radius:0 0 12px 12px}.roster{width:100%;border-collapse:collapse;table-layout:fixed;min-width:790px}.roster th,.roster td{text-align:left;vertical-align:middle}
+  .roster thead th{background:#e9efed;padding:10px 6px;font-size:12px;font-weight:650;color:#344d53;line-height:1.3}.roster thead th:first-child{padding-left:16px}.roster thead .main-date{background:#dcece6;color:#164e43}
+  .roster td{border-top:1px solid #e5ebe8;padding:2px}.roster td:first-child{padding-left:9px}.roster .edit-row:nth-of-type(odd) td{background:#fafcfb}.roster td:focus-within{background:#f1f7f4}.cell-edit{display:block;border:1px solid transparent;border-radius:4px;width:100%;max-width:100%;height:31px;min-height:31px;line-height:18px;font:14px/1.3 "Segoe UI",Arial,sans-serif;background:transparent;padding:5px 4px;word-break:break-word;overflow:hidden;resize:none}.cell-edit:hover,.cell-edit:focus{background:#fff;border-color:#b6cac4}.cell-edit:focus{outline:2px solid #6ca89a;outline-offset:-1px}
+  td select.cell-edit{height:30px;padding:2px;font-size:12px}.section-head th{background:#e3eeea;color:#214f43;padding:6px 12px}.section-flex{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}.add{padding:3px 9px;color:#245d4d;background:#f7fbf9;border-color:#b4cfc4;font-size:12px}.delete{border:0;min-width:25px;height:25px;padding:0;background:transparent;color:#5e7174;font-size:18px;font-weight:400;line-height:1}.delete:hover{color:#9d2c2c;background:#f9eeee}
+  .empty td{padding:13px 16px!important;color:var(--muted);font-size:13px}.foot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}.err{color:#9a3417}.feedback{font-size:14px;margin:0 0 12px}.feedback:empty{display:none}.print-doc{display:none}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media(max-width:850px){.settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bar-inner{min-height:47px}}
+  @media(max-width:580px){.settings-grid{grid-template-columns:1fr 1fr}.settings-grid label:first-child{grid-column:span 2}.top{gap:13px}.board-head{padding:15px 12px}.board-head h2{font-size:20px}.filter{min-width:0}.details-title{padding:12px}.details-title .detail-sum{flex-basis:65%;font-size:12px}.menu-box{right:auto;left:0}.actions{font-size:14px}.roster{min-width:860px}}
+  @page{size:A4 landscape;margin:8mm 9mm}
+  @media print{body{background:#fff;color:#111;font:9pt/1.12 Arial,sans-serif}.screen,.bar,main{display:none!important}.print-doc{display:block}.print-doc h1{font:700 17pt/1.1 Arial,sans-serif;letter-spacing:0;margin:0}.p-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1.7pt solid #216953;padding-bottom:2mm}.p-head p{font-size:8pt}.p-meta{display:flex;gap:8mm;margin:2mm 0 2.5mm;font-size:8.3pt}.p-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt;line-height:1.08}.p-table thead{display:table-header-group}.p-table th,.p-table td{text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;border:0.45pt solid #adbfba;padding:.72mm 1.35mm}.p-table tr{break-inside:avoid}.p-table thead th{background:#d9e9e2;font-size:8pt}.p-section th{background:#e8f1ec;font-size:8pt;break-after:avoid}.p-section{break-after:avoid}.p-table,.p-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}.p-empty{font-style:italic;color:#636d68}}
+</style>
+<link rel="stylesheet" href="crew-shifts.css">
+<link rel="stylesheet" href="shell.css">
+<script defer src="shell.js"></script>
+</head>
+<body>
+<header class="app-shell">
+  <a class="app-skip" href="#app-main">Skip to content</a>
+  <div class="app-shell-inner">
+    <a class="app-brand" href="../Inishmore-OS.html"><span class="app-flag" aria-hidden="true"></span>Inishmore OS</a>
+    <span class="app-ship">Isle of Inishmore</span>
+  </div>
+</header>
+<main id="app-main" tabindex="-1" class="screen">
+  <div class="top"><div><h1>Crew changeover</h1><p class="source" id="source"></p></div><div class="actions" id="report-actions">
+    <details class="menu" id="file-menu"><summary>Roster file</summary><div class="menu-box"><button id="report-share-open" type="button">Open shared changeover</button><button id="report-share-save" type="button">Save shared changeover</button><hr id="report-share-separator"><button id="new">New blank roster</button><button id="open-excel">Open Excel roster…</button><button id="open-draft">Open editable copy…</button><button id="save-draft">Save editable copy</button><hr><button id="reload">Load supplied roster</button></div></details>
+    <button id="print">Print</button><button class="accent" id="pdf">Download PDF</button>
+    <input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <input id="draft-file" type="file" accept=".json,application/json" hidden>
+  </div></div>
+  <nav class="crew-tabs" aria-label="Crew changeover views">
+    <button type="button" data-view="report" aria-current="page">Working roster</button>
+    <button type="button" data-view="plan">Plan changeover</button>
+    <button type="button" data-view="directory">Crew roster</button>
+  </nav>
+  <section id="view-report" aria-label="Working roster">
+  <p id="feedback" class="feedback" role="status"></p>
+  <details class="details panel" id="roster-details"><summary class="details-title"><b>Roster details</b><span class="detail-sum" id="detail-sum"></span></summary>
+    <div class="settings-grid">
+      <label><span class="field-name">Report title</span><input id="title" maxlength="180"></label>
+      <label><span class="field-name">Changeover date</span><input id="date" type="date" min="0001-01-02" max="9999-12-30" required></label>
+      <label><span class="field-name">Changeover watch</span><select id="watch"><option value="">Unspecified</option><option value="DAY">Day</option><option value="NIGHT">Night</option></select></label>
+      <label><span class="field-name">Day shift hours</span><input id="dayHours" maxlength="180" placeholder="e.g. 05:30–17:30"></label>
+      <label><span class="field-name">Night shift hours</span><input id="nightHours" maxlength="180" placeholder="e.g. 17:30–05:30"></label>
+    </div>
+  </details>
+  <p class="source-review" id="source-review" hidden></p>
+  <details class="crew-review" id="report-review" hidden><summary>Planning notes</summary><ul id="report-review-list"></ul></details>
+  <section class="board panel" aria-labelledby="roster-head">
+    <div class="board-head"><div><h2 id="roster-head">Working roster</h2><p class="count" id="count"></p></div><div class="actions"><div id="report-columns"></div><div class="filter"><label for="filter">Show section</label><select id="filter"></select></div></div></div>
+    <div class="wrap"><table class="roster" aria-label="Editable crew change working hours"><colgroup><col data-col="position" style="width:12%"><col data-col="name" style="width:22%"><col data-col="duty" style="width:9%"><col data-col="sign" style="width:12%"><col data-col="before" style="width:14%"><col data-col="day" style="width:14%"><col data-col="after" style="width:14%"><col style="width:3%"></colgroup><thead id="head"></thead><tbody id="crew"></tbody></table></div>
+  </section>
+  <div class="foot"><span class="help">Select a cell to edit. The PDF includes all four sections.</span><span class="save-state" id="saved" role="status"></span></div>
+  </section>
+  <section id="view-plan" hidden aria-labelledby="plan-heading" class="crew-pane">
+    <div class="crew-heading"><div><h2 id="plan-heading">Plan a changeover</h2><p>Choose each shift’s duties on either side of the changeover.</p></div><div class="actions"><label class="stacked">Changeover watch<select id="plan-watch"><option value="DAY">Day</option><option value="NIGHT">Night</option><option value="">Unspecified</option></select></label><label class="stacked">Changeover date<input id="plan-date" type="date" required min="0001-01-02" max="9999-12-30"></label></div></div>
+    <div class="panel"><div class="board-head"><h3>Shift movements</h3><div id="movement-columns"></div></div><div class="crew-scroll" id="movement-root"><table class="crew-table"><thead><tr><th data-col="shift">Shift</th><th data-col="total">Crew</th><th data-col="from">Before changeover</th><th data-col="to">After changeover</th></tr></thead><tbody id="movements"></tbody></table></div></div>
+    <details class="panel crew-details"><summary>Working-hour patterns</summary><div class="crew-detail-body"><p>Defaults follow the supplied November worksheet. Enter times for movements without a workbook example. Officer and petty officer hours can be set individually on the working roster.</p><div class="crew-utils" id="pattern-columns"></div><div class="crew-scroll" id="pattern-root"><table class="crew-table"><thead><tr><th data-col="movement">Movement</th><th data-col="prior">Previous day</th><th data-col="day">Changeover day</th><th data-col="after">Following day</th></tr></thead><tbody id="patterns"></tbody></table></div></div></details>
+    <details class="panel crew-details"><summary>Individual duty changes <span id="exceptions-count"></span></summary><div class="crew-detail-body"><p>Choose an exception for this date, including crew who will sit out this changeover.</p><div class="actions"><select id="exception-member" aria-label="Crew member for an individual duty change"></select><button type="button" id="add-exception">Add exception</button><div id="exception-columns"></div></div><div class="crew-scroll" id="exceptions-root"><table class="crew-table"><thead><tr><th data-col="name">Crew member</th><th data-col="from">Before changeover</th><th data-col="to">After changeover</th><th data-col="hours">Individual hours</th><th data-col="include">Include</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="exceptions"></tbody></table></div></div></details>
+    <label class="keep-edits"><input type="checkbox" id="keep-individual-edits" checked> Keep individual edits, extra rows and removed entries when rebuilding this date</label>
+    <div class="crew-share" id="plan-share-actions"><div class="actions"><button type="button" id="plan-share-open">Open shared changeover</button><button type="button" id="plan-share-save">Save shared changeover</button></div><p>Open or save this date’s plan and working roster on the ship’s server.</p></div>
+    <div class="crew-summary"><div><span id="plan-summary"></span><p id="plan-summary-note"></p></div><button id="generate-roster" class="accent" type="button" disabled>Build working roster</button></div>
+    <details class="crew-review" id="plan-review" hidden><summary>Planning notes</summary><ul id="plan-review-list"></ul></details>
+    <p class="feedback" id="plan-status" role="status"></p>
+  </section>
+  <section id="view-directory" hidden aria-labelledby="directory-heading" class="crew-pane">
+    <div class="crew-heading"><div><h2 id="directory-heading">Crew roster</h2><p>Assign each crew member to one of the four shifts.</p></div><div class="actions"><button type="button" id="directory-reload">Reload roster</button><button type="button" id="directory-save" class="accent" disabled>Save roster</button></div></div>
+    <p id="directory-status" class="feedback" role="status"></p>
+    <details class="panel crew-details"><summary>Shift names and colours</summary><div class="crew-detail-body shift-config" id="shift-settings"></div></details>
+    <div class="panel"><div class="board-head"><h3>People by shift</h3><div class="actions"><button id="import-people" type="button">Add names from working roster</button><div id="directory-columns"></div></div></div>
+    <div id="directory-root" class="crew-scroll"><table class="crew-table"><thead><tr><th data-col="name">Name</th><th data-col="position">Position</th><th data-col="shift">Shift</th><th data-col="section">Report section</th><th data-col="note">Roster note</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="directory-people"></tbody></table></div></div>
+  </section>
+</main>
+<div class="print-doc" id="print-doc"></div>
+<script type="application/json" id="sample">{"title":"Crew change","date":"2026-11-17","watch":"DAY","dayHours":"05:30 - 17:30","nightHours":"17:30 - 05:30","source":"Changeover - 17.11.2026.xlsx","groups":[{"name":"Off signers","rows":[["AB","PERJU Constantin","DAY","OFF","17:30-05:30","03:00-13:00",""],["AB","KHOMENKO Ilia","DAY","OFF","05:30-17:00","03:00-13:00",""],["AB","PARKHOMENKO Oleksandr","DAY","OFF","05:30-17:00","03:00-13:00",""],["AB","TSANKOV Tsvetan NEW","DAY","OFF","05:30-17:00","03:00-13:00",""],["AB","PANAYOTOV Veselin","DAY","OFF","05:30-17:00","03:00-13:00",""],["AB","KYRYLENKO Maksym","DAY","OFF","05:30-17:00","03:00-13:00",""]]},{"name":"Changes","rows":[["AB","TILIBS Ainars","DAY","CHANGE","17:00-03:00","13:00-20:00",""],["AB","Wojciech Kaczmarek","DAY","CHANGE","17:00-03:00","13:00-20:00",""],["AB","","DAY","CHANGE","17:00-03:00","13:00-20:00",""],["AB","GARDELEV Dimitar","DAY","CHANGE","17:00-03:00","13:00-20:00",""],["AB","Bily Oleg","DAY","CHANGE","17:00-03:00","13:00-20:00",""],["AB","BM WAWRZKIEWICZ Piotr","NIGHT","NO CHANGE","1730 - 0530","1730 - 0530",""],["AB","Bosun DORU Sebe Cristian","DAY","NO CHANGE","05:30-17:30","05:30-17:30",""]]},{"name":"On signers","rows":[["OS","PILAGS Davis","NIGHT","ON","","20:00-05:30",""],["OS","NIKOLOV Stavri","NIGHT","ON","","20:00-05:30",""],["OS","TSVETANOV Tsvetoslav","NIGHT","ON","","20:00-05:30",""],["OS","Kowalski Filip","","","Joining late","",""],["OS","PAKIET Weronika","NIGHT","ON","","20:00-05:30",""],["OS","MATUSIAK Bartosz","NIGHT","ON","","20:00-05:30",""]]},{"name":"Officers and petty officers","rows":[["QM","Darko","DAY","OFF","","06:00-14:30",""],["QM","Aleksandra","NIGHT","OFF","","00:00-06:00",""],["QM","Marek","NIGHT","ON","","14:30-20:00",""],["QM","Marek","DAY","ON","","20:00-06:00",""],["C/O Michal","","DAY","NO CHANGE","","11:00-20:00","06:00-18:00"],["3/O Kinga","","DAY","NO CHANGE","","09:00-21:00","06:00-1800"],["2/O Oisin","","NIGHT","NO CHANGE","","18:00-06:00","18:00-06:00"],["C/O Eric","","","","","OFF","18:00-06:00"],["QM Adrian","Covers 1 night as 3/O","NIGHT","ON","","20:00-06:00",""],["2/O Stamat","","DAY","OFF","","06:00-13:00",""]]}]}</script>
+<script src="changeover-lib/jszip.min.js"></script>
+<script src="changeover-excel.js"></script>
+<script src="changeover-lib/pdf-lib.min.js"></script>
+<script src="changeover-lib/crew-font.js"></script>
+<script src="changeover-pdf.js"></script>
+<script src="columns.js"></script>
+<script src="crew-shifts-engine.js"></script>
+<script src="crew-shift-draft.js"></script>
+<script src="crew-shifts.js"></script>
+<script>
+(() => {
+  "use strict";
+  const byId = key => document.getElementById(key);
+  const sample = JSON.parse(byId("sample").textContent);
+  sample.sourceHeading="CREW CHANGE 13/10";sample.sourceDate=sample.date;sample.offsets=[-1,0,1];
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const groupNames = sample.groups.map(g => g.name);
+  const fields = ["title","date","watch","dayHours","nightHours"];
+  const names = ["Position","Name","Day/night","Sign on/off"];
+  const watches = ["","DAY","NIGHT"];
+  const signs = ["","OFF","ON","CHANGE","NO CHANGE"];
+  const key = "inishmore-os:crew-changeover:v1:" + location.pathname;
+  const schema = "inishmore-os/crew-changeover";
+  const reportKeys = ["position","name","duty","sign","before","day","after"];
+  const reportColumns=window.IOSColumns?.mount({host:byId("report-columns"),root:byId("view-report"),key:"crew-working-roster",columns:[["position","Position"],["name","Name",true],["duty","Day/night"],["sign","Sign on/off"],["before","Previous day"],["day","Changeover day"],["after","Following day"]],onChange:shown=>{
+    byId("crew").querySelectorAll(".section-head th,.empty td").forEach(c=>c.colSpan=shown.length+1);
+    requestAnimationFrame(resizeCells);
+  }});
+  let roster = clone(sample);
+  let savedMessage = "Supplied roster";
+  let filter = "all";
+  const cell = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  const iso = d => d.toISOString().slice(0,10);
+  const localDate = () => {
+    const d = new Date();
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  };
+  const parseDay = value => new Date(value+"T12:00:00Z");
+  function validDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value<"0001-01-02" || value>"9999-12-30") return false;
+    const d = parseDay(value);
+    return Number.isFinite(d.getTime()) && iso(d)===value;
+  }
+  function dates() {
+    const d = parseDay(roster.date);
+    return roster.offsets.map(offset => iso(new Date(d.getTime()+offset*86400000)));
+  }
+  const formatDay = (value, options) => parseDay(value).toLocaleDateString("en-GB",{...options,timeZone:"UTC"});
+  const dayLabel = value => formatDay(value,{weekday:"short",day:"numeric",month:"short"});
+  const fullDay = value => formatDay(value,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  function validDraft(envelope) {
+    const invalid = () => {throw new Error("Choose an editable copy saved by the Crew changeover tool.");};
+    if (!envelope || envelope.format!==schema || envelope.version!==1) invalid();
+    const data = envelope.roster;
+    if (!data || !fields.every(k => typeof data[k]==="string") || !validDate(data.date) || !watches.includes(data.watch) ||
+        !Array.isArray(data.groups) || data.groups.length!==4) invalid();
+    const textFields = ["title","dayHours","nightHours"];
+    if (textFields.some(k => data[k].length>180)) invalid();
+    const offsets=data.offsets??[-1,0,1];
+    if (!Array.isArray(offsets) || offsets.length!==3 || !offsets.every(Number.isSafeInteger) || offsets[1]!==0 || offsets[0]>=0 || offsets[2]<=0 ||
+        !offsets.every(n=>{const yr=new Date(parseDay(data.date).getTime()+n*86400000).getUTCFullYear();return yr>=1 && yr<=9999;})) invalid();
+    const source=typeof data.source==="string"?data.source:"";
+    const sourceDate=data.sourceDate??(source===sample.source?sample.date:"");
+    const sourceHeading=data.sourceHeading??(source===sample.source?sample.sourceHeading:"");
+    if ((sourceDate && !validDate(sourceDate)) || typeof sourceHeading!=="string") invalid();
+    const groups = groupNames.map((name,i) => {
+      const g=data.groups[i];
+      if (g?.name!==name || !Array.isArray(g.rows)) invalid();
+      const rows=g.rows.map(row => {
+        if (!Array.isArray(row) || row.length!==7 || row.some(v => typeof v!=="string")) invalid();
+        return [...row];
+      });
+      return {name,rows,...(window.CrewShiftDraft?.validOrigins(g,rows.length)?{memberIds:[...g.memberIds]}:{})};
+    });
+    return Object.fromEntries([...fields.map(k => [k,data[k]]),["source",source],["sourceDate",sourceDate],["sourceHeading",sourceHeading],["offsets",offsets],["groups",groups],...(window.CrewShiftDraft?.valid(data.generation,groups)?[["generation",data.generation]]:[])]);
+  }
+  function feedback(text,error=false) {
+    byId("feedback").textContent=text;
+    byId("feedback").classList.toggle("err",error);
+  }
+  try {
+    const raw=localStorage.getItem(key);
+    if(raw) {roster=validDraft(JSON.parse(raw));savedMessage="Draft restored from this browser";}
+  } catch {
+    savedMessage="Could not load a local draft";
+    feedback("The supplied roster is open. You can restore an editable copy from Roster file.",true);
+  }
+  function save() {
+    try {localStorage.setItem(key,JSON.stringify({format:schema,version:1,roster}));savedMessage="Saved in this browser";}
+    catch {savedMessage="Session only · save an editable copy to keep changes";}
+    byId("saved").textContent=savedMessage;
+  }
+  function summarize() {
+    const n=roster.groups.reduce((total,g)=>total+g.rows.length,0);
+    byId("count").textContent=n+" "+(n===1?"entry":"entries")+" across four sections";
+    byId("source").textContent=roster.source?"Source workbook · "+roster.source:"Isle of Inishmore · Crew working hours";
+    byId("detail-sum").textContent=fullDay(roster.date)+(roster.watch?" · "+(roster.watch==="DAY"?"Day":"Night")+" changeover":"");
+    const review=byId("report-review"),notes=roster.generation?.warnings||[];
+    review.hidden=!notes.length;byId("report-review-list").replaceChildren(...notes.map(n=>cell("li",n)));
+    const note=byId("source-review");
+    const heading=roster.sourceHeading||"", mismatch=headingMismatch(heading,roster.sourceDate);
+    note.hidden=!roster.source || roster.date!==roster.sourceDate || !mismatch;
+    note.textContent=note.hidden?"":"The workbook heading reads “"+heading+"”. Its dated columns place the changeover on "+fullDay(roster.sourceDate)+", which this report uses.";
+    byId("saved").textContent=savedMessage;
+  }
+  function headingMismatch(heading,expected) {
+    if(!expected)return false;
+    const parts=expected.split("-").map(Number);
+    const iso=heading.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+    if(iso)return Number(iso[1])!==parts[0] || Number(iso[2])!==parts[1] || Number(iso[3])!==parts[2];
+    const dm=heading.match(/\b(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?\b/);
+    return !!dm && (Number(dm[1])!==parts[2] || Number(dm[2])!==parts[1] ||
+      (dm[3] && Number(dm[3])!==(dm[3].length===2?parts[0]%100:parts[0])));
+  }
+  function updateHeader() {
+    const tr=cell("tr");
+    [...names,...dates().map(dayLabel),"Row actions"].forEach((label,i)=>{
+      const th=cell("th");th.scope="col";
+      if(i<7) th.dataset.col=reportKeys[i];
+      if(i===7) th.append(cell("span",label,"sr"));
+      else th.textContent=label;
+      if(i===5) th.className="main-date";
+      tr.append(th);
+    });
+    byId("head").replaceChildren(tr);
+  }
+  function sizeInput(node) {
+    if(node.tagName!=="TEXTAREA") return;
+    node.style.height="1px";
+    node.style.height=Math.max(31,node.scrollHeight+2)+"px";
+  }
+  function resizeCells() {
+    byId("crew").querySelectorAll("textarea").forEach(sizeInput);
+  }
+  function selectCell(options,value) {
+    const control=cell("select");
+    for(const v of options.includes(value)?options:[...options,value]) {const option=cell("option",v||"—");option.value=v;control.append(option);}
+    control.value=value;
+    return control;
+  }
+  function renderRows() {
+    const content=document.createDocumentFragment();
+    for(const [g,group] of roster.groups.entries()) {
+      if(filter!=="all" && Number(filter)!==g) continue;
+      const tr=cell("tr",undefined,"section-head"), th=cell("th"), block=cell("div",undefined,"section-flex");
+      th.colSpan=(reportColumns?.visibleKeys().length ?? 7)+1;th.scope="colgroup";
+      const add=cell("button",g===2?"Add extra joiner":"Add row","add");
+      add.type="button";add.dataset.action="add";add.dataset.g=g;add.setAttribute("aria-label","Add row to "+group.name);
+      block.append(cell("span",group.name),add);th.append(block);tr.append(th);content.append(tr);
+      if(!group.rows.length) {const empty=cell("tr",undefined,"empty"), hint=cell("td","No crew entered.");hint.colSpan=(reportColumns?.visibleKeys().length ?? 7)+1;empty.append(hint);content.append(empty);}
+      group.rows.forEach((values,r)=>{
+        const tr=cell("tr",undefined,"edit-row");
+        values.forEach((v,c)=>{
+          const td=cell("td");td.dataset.col=reportKeys[c];
+          const control=c===2?selectCell(watches,v):c===3?selectCell(signs,v):cell("textarea");
+          if(control.tagName==="TEXTAREA") {control.rows=1;control.value=v;control.spellcheck=false;}
+          control.dataset.g=g;control.dataset.r=r;control.dataset.c=c;control.className="cell-edit";
+          const label=c<4?names[c]:["Previous day hours","Changeover day hours","Following day hours"][c-4];
+          control.setAttribute("aria-label",label+" · "+group.name+" · row "+(r+1));
+          td.append(control);tr.append(td);
+        });
+        const td=cell("td"), remove=cell("button","×","delete");
+        remove.type="button";remove.dataset.action="remove";remove.dataset.g=g;remove.dataset.r=r;
+        remove.title="Remove row";remove.setAttribute("aria-label","Remove row "+(r+1)+" from "+group.name);
+        td.append(remove);tr.append(td);content.append(tr);
+      });
+    }
+    byId("crew").replaceChildren(content);
+    requestAnimationFrame(resizeCells);
+  }
+  function redraw() {
+    fields.forEach(k=>byId(k).value=roster[k]);byId("filter").value=filter;
+    summarize();updateHeader();renderRows();byId("date").setCustomValidity("");
+  }
+  function forOutput() {
+    if(!validDate(byId("date").value) || byId("date").value!==roster.date) {
+      byId("roster-details").open=true;byId("date").reportValidity();return null;
+    }
+    return {...roster,title:roster.title.trim()||"Crew change",dates:dates(),visibleColumns:reportKeys.map((_,i)=>i).filter(i=>!reportColumns || reportColumns.visible(reportKeys[i]))};
+  }
+  function nativePrintContent() {
+    const data=forOutput();
+    const print=byId("print-doc");print.replaceChildren();
+    if(!data) {print.append(cell("p","Set a valid changeover date in Roster details before printing."));return;}
+    const header=cell("div",undefined,"p-head");
+    header.append(cell("h1",data.title),cell("p","ISLE OF INISHMORE"));
+    const meta=cell("div",undefined,"p-meta");
+    [fullDay(data.date)+(data.watch?" · "+data.watch:""),"Day shift  "+(data.dayHours||"—"),"Night shift  "+(data.nightHours||"—")].forEach(value=>meta.append(cell("span",value)));
+    const table=cell("table",undefined,"p-table"), colgroup=cell("colgroup");
+    const weights=[13,23,9,12,14,15,14],shown=data.visibleColumns,total=shown.reduce((v,i)=>v+weights[i],0);
+    shown.map(i=>weights[i]*100/total).forEach(w=>{const col=cell("col");col.style.width=w+"%";colgroup.append(col);});table.append(colgroup);
+    const thead=cell("thead"), tr=cell("tr");
+    shown.map(i=>[...names,...data.dates.map(dayLabel)][i]).forEach(label=>tr.append(cell("th",label)));thead.append(tr);table.append(thead);
+    for(const group of data.groups) {
+      const body=cell("tbody"), marker=cell("tr",undefined,"p-section"), md=cell("th",group.name);md.colSpan=shown.length;marker.append(md);body.append(marker);
+      if(!group.rows.length) {const blank=cell("tr");const td=cell("td","No crew entered.","p-empty");td.colSpan=shown.length;blank.append(td);body.append(blank);}
+      for(const row of group.rows){const item=cell("tr");shown.forEach(i=>item.append(cell("td",row[i])));body.append(item);}
+      table.append(body);
+    }
+    print.append(header,meta,table);
+  }
+  function draftBlob() {
+    const copy={format:schema,version:1,roster};
+    return new Blob([JSON.stringify(copy,null,2)],{type:"application/json"});
+  }
+  function downloadBlob(blob,filename) {
+    const url=URL.createObjectURL(blob),a=cell("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  function canReplace() {
+    return window.confirm("Replace the current roster in this browser? Save an editable copy first if you want to keep it.");
+  }
+  function replace(next) {
+    pendingImport++;roster=next;filter="all";byId("roster-details").open=true;save();redraw();feedback("");
+  }
+  for(const [i,label] of ["All sections",...groupNames].entries()) {
+    const opt=cell("option",label);opt.value=i?String(i-1):"all";byId("filter").append(opt);
+  }
+  byId("filter").addEventListener("change",event=>{filter=event.target.value;renderRows();});
+  for(const k of fields) byId(k).addEventListener("input",event=>{
+    const value=event.target.value;
+    if(k==="date") {
+      if (!validDate(value) || !roster.offsets.every(n=>{const yr=new Date(parseDay(value).getTime()+n*86400000).getUTCFullYear();return yr>=1 && yr<=9999;})) {byId(k).setCustomValidity("Enter a complete changeover date.");byId("saved").textContent="Enter a complete changeover date";return;}
+      byId(k).setCustomValidity("");
+    }
+    roster[k]=value;save();summarize();if(k==="date") updateHeader();
+  });
+  byId("crew").addEventListener("input",event=>{
+    const t=event.target;
+    if(!t.matches(".cell-edit")) return;
+    roster.groups[Number(t.dataset.g)].rows[Number(t.dataset.r)][Number(t.dataset.c)]=t.value;
+    sizeInput(t);save();
+  });
+  byId("crew").addEventListener("click",event=>{
+    const b=event.target.closest("button[data-action]");if(!b) return;
+    const g=Number(b.dataset.g),group=roster.groups[g];
+    if(b.dataset.action==="add") {
+      const newIndex=group.rows.length;
+      const row=Array(7).fill("");row[3]=g===0?"OFF":g===2?"ON":"";group.rows.push(row);group.memberIds?.push(null);save();summarize();renderRows();
+      const first=reportColumns?reportKeys.findIndex(k=>reportColumns.visible(k)):0;
+      byId("crew").querySelector('[data-g="'+g+'"][data-r="'+newIndex+'"][data-c="'+first+'"]').focus();
+    } else {
+      const index=Number(b.dataset.r),row=group.rows[index];
+      const who=row[1]||row[0]||"this row";
+      if(row.some(Boolean) && !window.confirm("Remove "+who+" from "+group.name+"?")) return;
+      if(roster.generation && group.memberIds?.[index]) roster.generation.omitted.push(group.memberIds[index]);
+      group.rows.splice(index,1);group.memberIds?.splice(index,1);save();summarize();renderRows();
+    }
+  });
+  document.addEventListener("click",event=>{if(!byId("file-menu").contains(event.target))byId("file-menu").open=false;});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape" && byId("file-menu").open){byId("file-menu").open=false;byId("file-menu").querySelector("summary").focus();}});
+  byId("file-menu").addEventListener("click",event=>{if(event.target.closest("button"))byId("file-menu").open=false;});
+  byId("save-draft").addEventListener("click",()=>{
+    if(!forOutput()) return;
+    downloadBlob(draftBlob(),"Inishmore-Crew-Change-"+roster.date+".json");feedback("Editable copy saved to downloads.");
+  });
+  byId("open-excel").addEventListener("click",()=>{byId("excel-file").value="";byId("excel-file").click();});
+  let pendingImport=0;
+  byId("excel-file").addEventListener("change",async event=>{
+    const file=event.target.files[0];if(!file)return;
+    const turn=++pendingImport;
+    try{
+      if(!window.CrewExcel)throw new Error("The Excel reader could not be loaded. Extract the complete Inishmore OS folder.");
+      const parsed=await window.CrewExcel.read(file);
+      const next=validDraft({format:schema,version:1,roster:parsed});
+      if(turn!==pendingImport || !canReplace())return;
+      replace(next);feedback("Opened "+file.name+".");
+    } catch(error){if(turn===pendingImport)feedback(error.message||"The Excel roster could not be read.",true);}
+  });
+  byId("open-draft").addEventListener("click",()=>{byId("draft-file").value="";byId("draft-file").click();});
+  byId("draft-file").addEventListener("change",async event=>{
+    const file=event.target.files[0];if(!file) return;
+    try{
+      const next=validDraft(JSON.parse(await file.text()));
+      if(!canReplace())return;
+      replace(next);feedback("Opened "+file.name+".");
+    } catch(error){feedback(error instanceof SyntaxError?"This file is not a changeover draft. Choose a JSON editable copy.":error.message,true);}
+  });
+  byId("reload").addEventListener("click",()=>{if(canReplace()){replace(clone(sample));feedback("Loaded the supplied November 2026 roster.");}});
+  byId("new").addEventListener("click",()=>{
+    if(!canReplace())return;
+    const blank=clone(sample);blank.source="";blank.sourceDate="";blank.sourceHeading="";blank.date=localDate();blank.watch="";blank.groups=groupNames.map(name=>({name,rows:[]}));
+    replace(blank);byId("date").focus();
+  });
+  byId("print").addEventListener("click",()=>{if(forOutput()){nativePrintContent();window.print();}});
+  window.addEventListener("beforeprint",nativePrintContent);
+  byId("pdf").addEventListener("click",async()=>{
+    const data=forOutput();if(!data)return;
+    const button=byId("pdf");button.disabled=true;button.textContent="Preparing PDF…";
+    try{
+      if(!window.CrewPDF)throw new Error("The PDF files could not be loaded. Extract the full Inishmore OS folder, or use Print and choose Save as PDF.");
+      await window.CrewPDF.download(data);feedback("PDF prepared for download.");
+    } catch(error){feedback(error.message||"The PDF could not be prepared. Use Print and choose Save as PDF.",true);}
+    finally{button.disabled=false;button.textContent="Download PDF";}
+  });
+  let resizeQueued=false;
+  window.addEventListener("resize",()=>{if(!resizeQueued){resizeQueued=true;requestAnimationFrame(()=>{resizeCells();resizeQueued=false;});}});
+  redraw();
+  window.CrewShiftUI?.start({sample:clone(sample),getReport:()=>clone(roster),validateReport:data=>validDraft({format:schema,version:1,roster:data}),replace,validDate,localDate,feedback,canReplace,resizeCells});
+})();
+</script></body></html>

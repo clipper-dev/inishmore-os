@@ -1,0 +1,1882 @@
+{
+ "locations": [
+  {
+   "key": "deck-1",
+   "name": "Deck 1",
+   "sectionId": "deck-1"
+  },
+  {
+   "key": "deck-2",
+   "name": "Deck 2",
+   "sectionId": "deck-2"
+  },
+  {
+   "key": "deck-3",
+   "name": "Deck 3",
+   "sectionId": "deck-3"
+  },
+  {
+   "key": "deck-4",
+   "name": "Deck 4",
+   "sectionId": "deck-4"
+  },
+  {
+   "key": "deck-5",
+   "name": "Deck 5",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "deck-6",
+   "name": "Deck 6",
+   "sectionId": "deck-6"
+  },
+  {
+   "key": "deck-7",
+   "name": "Deck 7",
+   "sectionId": "deck-7"
+  },
+  {
+   "key": "deck-8",
+   "name": "Deck 8",
+   "sectionId": "deck-8"
+  },
+  {
+   "key": "deck-9",
+   "name": "Deck 9",
+   "sectionId": "deck-9"
+  },
+  {
+   "key": "deck-10",
+   "name": "Deck 10",
+   "sectionId": "deck-10"
+  },
+  {
+   "key": "deck-11",
+   "name": "Deck 11",
+   "sectionId": "deck-11"
+  },
+  {
+   "key": "double-bottom",
+   "name": "Double bottom",
+   "sectionId": "double-bottom"
+  },
+  {
+   "key": "port",
+   "name": "Port side",
+   "sectionId": "profile-port"
+  },
+  {
+   "key": "starboard",
+   "name": "Starboard side",
+   "sectionId": "profile-starboard"
+  },
+  {
+   "key": "forecastle",
+   "name": "Forward mooring station / forecastle",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "aft-mooring",
+   "name": "Aft mooring station",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "dog-kennels",
+   "name": "Dog kennels",
+   "sectionId": null
+  },
+  {
+   "key": "dk5-chem",
+   "name": "Chemical locker · Deck 5",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "dk6-chem",
+   "name": "Chemical locker · Deck 6",
+   "sectionId": "deck-6"
+  },
+  {
+   "key": "dk5-fresh",
+   "name": "Fresh water locker · Deck 5",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "bridge",
+   "name": "Navigation bridge",
+   "sectionId": null
+  },
+  {
+   "key": "ga-1-pump-room",
+   "name": "Pump room · Deck 1",
+   "sectionId": "deck-1"
+  },
+  {
+   "key": "ga-1-aft-engine-room",
+   "name": "Aft engine room · Deck 1",
+   "sectionId": "deck-1"
+  },
+  {
+   "key": "ga-1-forward-engine-room",
+   "name": "Forward engine room · Deck 1",
+   "sectionId": "deck-1"
+  },
+  {
+   "key": "ga-2-e-r-workshop",
+   "name": "E.R. workshop · Deck 2",
+   "sectionId": "deck-2"
+  },
+  {
+   "key": "ga-2-e-r-store",
+   "name": "E.R. store · Deck 2",
+   "sectionId": "deck-2"
+  },
+  {
+   "key": "ga-2-engine-control-room-e-c-r",
+   "name": "Engine control room (E.C.R.) · Deck 2",
+   "sectionId": "deck-2"
+  },
+  {
+   "key": "ga-2-dry-provision",
+   "name": "Dry provision · Deck 2",
+   "sectionId": "deck-2"
+  },
+  {
+   "key": "ga-2-shop-store",
+   "name": "Shop store · Deck 2",
+   "sectionId": "deck-2"
+  },
+  {
+   "key": "ga-3-chain-locker",
+   "name": "Chain locker · Deck 3",
+   "sectionId": "deck-3"
+  },
+  {
+   "key": "ga-3-harbour-control-room",
+   "name": "Harbour control room · Deck 3",
+   "sectionId": "deck-3"
+  },
+  {
+   "key": "ga-3-entrance-to-bow-thruster-room",
+   "name": "Entrance to bow thruster room · Deck 3",
+   "sectionId": "deck-3"
+  },
+  {
+   "key": "ga-5-paint-store",
+   "name": "Paint store · Deck 5",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "ga-5-garbage-disposal",
+   "name": "Garbage disposal · Deck 5",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "ga-7-central-beverage-cooling-room",
+   "name": "Central beverage cooling room · Deck 7",
+   "sectionId": "deck-7"
+  },
+  {
+   "key": "ga-8-port-embarkation-platform",
+   "name": "Port embarkation platform · Deck 8",
+   "sectionId": "deck-8"
+  },
+  {
+   "key": "ga-8-starboard-embarkation-platform",
+   "name": "Starboard embarkation platform · Deck 8",
+   "sectionId": "deck-8"
+  },
+  {
+   "key": "ga-8-galley",
+   "name": "Galley · Deck 8",
+   "sectionId": "deck-8"
+  },
+  {
+   "key": "ga-8-drivers-lounge",
+   "name": "Drivers’ lounge · Deck 8",
+   "sectionId": "deck-8"
+  },
+  {
+   "key": "ga-9-crew-galley",
+   "name": "Crew galley · Deck 9",
+   "sectionId": "deck-9"
+  },
+  {
+   "key": "ga-9-linen",
+   "name": "Linen · Deck 9",
+   "sectionId": "deck-9"
+  },
+  {
+   "key": "ga-10-emergency-generator",
+   "name": "Emergency generator · Deck 10",
+   "sectionId": "deck-10"
+  },
+  {
+   "key": "ga-10-crew-s-living-room",
+   "name": "Crew’s living room · Deck 10",
+   "sectionId": "deck-10"
+  },
+  {
+   "key": "ga-11-sky-lounge",
+   "name": "Sky lounge · Deck 11",
+   "sectionId": "deck-11"
+  },
+  {
+   "key": "deck-3-port",
+   "name": "Deck 3 · Port",
+   "sectionId": "deck-3"
+  },
+  {
+   "key": "deck-3-starboard",
+   "name": "Deck 3 · Starboard",
+   "sectionId": "deck-3"
+  },
+  {
+   "key": "deck-5-starboard",
+   "name": "Deck 5 · Starboard",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "deck-5-port",
+   "name": "Deck 5 · Port",
+   "sectionId": "deck-5"
+  },
+  {
+   "key": "deck-7-port",
+   "name": "Deck 7 · Port",
+   "sectionId": "deck-7"
+  },
+  {
+   "key": "deck-7-starboard",
+   "name": "Deck 7 · Starboard",
+   "sectionId": "deck-7"
+  },
+  {
+   "key": "deck-8-port",
+   "name": "Deck 8 · Port",
+   "sectionId": "deck-8"
+  },
+  {
+   "key": "deck-8-starboard",
+   "name": "Deck 8 · Starboard",
+   "sectionId": "deck-8"
+  },
+  {
+   "key": "deck-9-starboard",
+   "name": "Deck 9 · Starboard",
+   "sectionId": "deck-9"
+  },
+  {
+   "key": "deck-9-port",
+   "name": "Deck 9 · Port",
+   "sectionId": "deck-9"
+  },
+  {
+   "key": "deck-10-starboard",
+   "name": "Deck 10 · Starboard",
+   "sectionId": "deck-10"
+  },
+  {
+   "key": "deck-10-port",
+   "name": "Deck 10 · Port",
+   "sectionId": "deck-10"
+  }
+ ],
+ "equipment": [
+  {
+   "key": "ga-emergency-generator",
+   "name": "Emergency generator",
+   "category": "Machinery",
+   "locationKey": "ga-10-emergency-generator"
+  },
+  {
+   "key": "lsa-lb1",
+   "name": "Lifeboat 1",
+   "category": "Life-saving appliances",
+   "locationKey": "starboard"
+  },
+  {
+   "key": "lsa-davit1",
+   "name": "Lifeboat 1 davit",
+   "category": "Davits",
+   "locationKey": "starboard"
+  },
+  {
+   "key": "lsa-lb2",
+   "name": "Lifeboat 2",
+   "category": "Life-saving appliances",
+   "locationKey": "port"
+  },
+  {
+   "key": "lsa-davit2",
+   "name": "Lifeboat 2 davit",
+   "category": "Davits",
+   "locationKey": "port"
+  },
+  {
+   "key": "lsa-lb3",
+   "name": "Lifeboat 3",
+   "category": "Life-saving appliances",
+   "locationKey": "starboard"
+  },
+  {
+   "key": "lsa-davit3",
+   "name": "Lifeboat 3 davit",
+   "category": "Davits",
+   "locationKey": "starboard"
+  },
+  {
+   "key": "lsa-lb4",
+   "name": "Lifeboat 4",
+   "category": "Life-saving appliances",
+   "locationKey": "port"
+  },
+  {
+   "key": "lsa-davit4",
+   "name": "Lifeboat 4 davit",
+   "category": "Davits",
+   "locationKey": "port"
+  },
+  {
+   "key": "lsa-lb5",
+   "name": "Lifeboat 5",
+   "category": "Life-saving appliances",
+   "locationKey": "starboard"
+  },
+  {
+   "key": "lsa-davit5",
+   "name": "Lifeboat 5 davit",
+   "category": "Davits",
+   "locationKey": "starboard"
+  },
+  {
+   "key": "lsa-lb6",
+   "name": "Lifeboat 6",
+   "category": "Life-saving appliances",
+   "locationKey": "port"
+  },
+  {
+   "key": "lsa-davit6",
+   "name": "Lifeboat 6 davit",
+   "category": "Davits",
+   "locationKey": "port"
+  },
+  {
+   "key": "lsa-rc",
+   "name": "RC Sierra",
+   "category": "Life-saving appliances",
+   "locationKey": "starboard"
+  },
+  {
+   "key": "lsa-frc",
+   "name": "FRC Papa",
+   "category": "Life-saving appliances",
+   "locationKey": "port"
+  },
+  {
+   "key": "fd-1-5-G",
+   "name": "Service lift fire door · Deck 2 · Deck 2 , Lift F",
+   "category": "Fire doors",
+   "locationKey": "deck-2"
+  },
+  {
+   "key": "fd-1-5-H",
+   "name": "Service lift fire door · Deck 2 · Deck 2 , Lift G",
+   "category": "Fire doors",
+   "locationKey": "deck-2"
+  },
+  {
+   "key": "fd-0-0-B",
+   "name": "Fire door 4101 · Deck 3 Port · Emerg staircase - bow room. (FWD mooring ropes store)",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-C",
+   "name": "Fire door 2109 · Deck 3 Port · Emerg staircase -bowthruster room",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-D",
+   "name": "Fire door 0007 · Deck 3 Port · Door to deck 3 from Emerg stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-E",
+   "name": "Fire door 3301 · Deck 3 Port · Electrical equipment locker",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-F",
+   "name": "Fire door 3305 · Deck 3 Port · Electrical Store",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-G",
+   "name": "Fire door 3303 · Deck 3 Port · Deck Store",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-H",
+   "name": "Fire door 3403 · Deck 3 Port · Damage control locker",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-I",
+   "name": "Fire door 3401 · Deck 3 Port · Stab. Head tank locker",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-J",
+   "name": "Fire door 3603 · Deck 3 Port · Bunker station",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-K",
+   "name": "Fire door 3605 · Deck 3 Port · Safety Station No 4",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-L",
+   "name": "Fire door · Deck 3 Port · Yellow doors",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-M",
+   "name": "Fire door 3601 · Deck 3 Port · Aft store P/S",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-N",
+   "name": "Fire door 2601 · Deck 3 Port · Bosun store - Steering gear rm",
+   "category": "Fire doors",
+   "locationKey": "deck-3-port"
+  },
+  {
+   "key": "fd-0-0-P",
+   "name": "Fire door 4104 · Deck 3 Starboard · Emergency Stairscase - Entrance to Bow door room",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-Q",
+   "name": "Fire door 4102 · Deck 3 Starboard · Emergency Stairscase Bow room",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-R",
+   "name": "Fire door 0008 · Deck 3 Starboard · Emergency Staircase - Entrance deck 3",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-S",
+   "name": "Fire door 3202 · Deck 3 Starboard · Fwd Cargo Room",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-T",
+   "name": "Fire door 3306 · Deck 3 Starboard · Deck store",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-U",
+   "name": "Fire door 3304 · Deck 3 Starboard · Electrical equipment locker",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-V",
+   "name": "Fire door 3604 · Deck 3 Starboard · Bunker station",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-W",
+   "name": "Fire door 3606 · Deck 3 Starboard · SOPEP",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-X",
+   "name": "Fire door · Deck 3 Starboard · Brown stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-Y",
+   "name": "Fire door 3602 · Deck 3 Starboard · Aft Cargo Room",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-0-0-Z",
+   "name": "Fire door 2601 · Deck 3 Starboard · Aft HCR - Steering gear room entrance",
+   "category": "Fire doors",
+   "locationKey": "deck-3-starboard"
+  },
+  {
+   "key": "fd-1-6-B",
+   "name": "Sliding fire door · Deck 3 · Blue",
+   "category": "Fire doors",
+   "locationKey": "deck-3"
+  },
+  {
+   "key": "fd-1-6-C",
+   "name": "Sliding fire door · Deck 3 · Purple",
+   "category": "Fire doors",
+   "locationKey": "deck-3"
+  },
+  {
+   "key": "fd-1-6-D",
+   "name": "Sliding fire door · Deck 3 · Orange",
+   "category": "Fire doors",
+   "locationKey": "deck-3"
+  },
+  {
+   "key": "fd-1-6-E",
+   "name": "Sliding fire door · Deck 3 · Green",
+   "category": "Fire doors",
+   "locationKey": "deck-3"
+  },
+  {
+   "key": "fd-0-1-B",
+   "name": "Fire door 0008 · Deck 5 Starboard · Mooring deck",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-C",
+   "name": "Fire door · Deck 5 Starboard · Emerg stairs to car deck",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-D",
+   "name": "Fire door · Deck 5 Starboard · Dog kennels",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-E",
+   "name": "Fire door 2302 · Deck 5 Starboard · Emergency esacape from shop store… is it in use?",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-F",
+   "name": "Fire door 5302 · Deck 5 Starboard · Electrical equipment locker",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-G",
+   "name": "Fire door 0004 · Deck 5 Starboard · Purple stairs - Eng rm 0004",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-H",
+   "name": "Fire door · Deck 5 Starboard · FW Locker",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-I",
+   "name": "Fire door 0100 · Deck 5 Starboard · Eng room (funnel) casing",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-J",
+   "name": "Fire door 5502 · Deck 5 Starboard · Ventilation Room",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-K",
+   "name": "Fire door 0100 · Deck 5 Starboard · Brown stairs - Emerg Esc",
+   "category": "Fire doors",
+   "locationKey": "deck-5-starboard"
+  },
+  {
+   "key": "fd-0-1-M",
+   "name": "Fire door · Deck 5 Port · Mooring deck - Emerg stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-N",
+   "name": "Fire door 0007 · Deck 5 Port · Emerg stairs to car deck",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-O",
+   "name": "Fire door 5205 · Deck 5 Port · Electrical equipment locker",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-P",
+   "name": "Fire door 5203 · Deck 5 Port · Deck Store",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-Q",
+   "name": "Fire door 5207 · Deck 5 Port · Damage control room",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-R",
+   "name": "Fire door 88 · Deck 5 Port · Green stairs - Drencher room",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-S",
+   "name": "Fire door 1401 · Deck 5 Port · Orange stairs - Emerg Esc",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-T",
+   "name": "Fire door 2305 · Deck 5 Port · Stairs to Deck 2",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-U",
+   "name": "Fire door 5503 · Deck 5 Port · Paint store",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-V",
+   "name": "Fire door 0100 · Deck 5 Port · Eng room (funnel) casing",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-0-1-W",
+   "name": "Fire door · Deck 5 Port · Fire station 3",
+   "category": "Fire doors",
+   "locationKey": "deck-5-port"
+  },
+  {
+   "key": "fd-1-5-F",
+   "name": "Service lift fire door · Deck 5 · Deck 5 , Lift F",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-1-5-I",
+   "name": "Service lift fire door · Deck 5 · Deck 5 , Lift G",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-1-6-G",
+   "name": "Sliding fire door · Deck 5 · Blue",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-1-6-H",
+   "name": "Sliding fire door · Deck 5 · Purple",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-1-6-I",
+   "name": "Sliding fire door · Deck 5 · Brown",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-1-6-J",
+   "name": "Sliding fire door · Deck 5 · Yello",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-1-6-K",
+   "name": "Sliding fire door · Deck 5 · Orange",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-1-6-L",
+   "name": "Sliding fire door · Deck 5 · Green",
+   "category": "Fire doors",
+   "locationKey": "deck-5"
+  },
+  {
+   "key": "fd-0-2-B",
+   "name": "Fire door 6201 · Deck 6 Port / starboard · Green Stairs Plumber Workshop",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-0-2-C",
+   "name": "Fire door 6203 · Deck 6 Port / starboard · Door inside Plumber Workshop",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-0-2-D",
+   "name": "Fire door 6402 · Deck 6 Port / starboard · Purple stairs CO2 room",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-0-2-E",
+   "name": "Fire door 70 · Deck 6 Port / starboard · Blue stairs Jail",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-0-2-F",
+   "name": "Fire door 6202 · Deck 6 Port / starboard · Jail Pantry (inside Jail)",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-1-6-N",
+   "name": "Sliding fire door · Deck 6 · Blue",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-1-6-O",
+   "name": "Sliding fire door · Deck 6 · Purple",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-1-6-P",
+   "name": "Sliding fire door · Deck 6 · Orange",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-1-6-Q",
+   "name": "Sliding fire door · Deck 6 · Green",
+   "category": "Fire doors",
+   "locationKey": "deck-6"
+  },
+  {
+   "key": "fd-0-3-B",
+   "name": "Fire door · Deck 7 Port · Emerg stairs Open deck",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-C",
+   "name": "Fire door 43 · Deck 7 Port · Emerg stairs Club Class",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-D",
+   "name": "Fire door · Deck 7 Port · Club Class Pantry",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-E",
+   "name": "Fire door 7201 · Deck 7 Port · Pantry Passage to crew stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-F",
+   "name": "Fire door · Deck 7 Port · Pantry Crew stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-G",
+   "name": "Fire door 46 · Deck 7 Port · Crew stairs Info desk pantry",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-H",
+   "name": "Fire door 48 · Deck 7 Port · Info desk pantry Defibrylator",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-I",
+   "name": "Fire door · Deck 7 Port · Info desk pantry back office",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-J",
+   "name": "Fire door · Deck 7 Port · Info desk pantry Information desk",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-K",
+   "name": "Fire door · Deck 7 Port · Pass Hall - MES A",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-L",
+   "name": "Fire door · Deck 7 Port · Pass Hall Nursery Disabled toilet",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-M",
+   "name": "Fire door 53 · Deck 7 Port · INT Door",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-N",
+   "name": "Fire door 7305 · Deck 7 Port · Pass Hall Green mile",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-O",
+   "name": "Fire door 7317 · Deck 7 Port · Green mile Cleaning locker",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-P",
+   "name": "Fire door 7307 · Deck 7 Port · Green mile Kiosk",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-Q",
+   "name": "Fire door · Deck 7 Port · Green mile - Ladies & Gents toilets",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-R",
+   "name": "Fire door · Deck 7 Port · Green mile - Sprinkler rm",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-S",
+   "name": "Fire door · Deck 7 Port · Green mile - Garbage storage",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-T",
+   "name": "Fire door 7305 · Deck 7 Port · Green mile - Beer Store",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-U",
+   "name": "Fire door 7309 · Deck 7 Port · Green mile - Galley",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-V",
+   "name": "Fire door 56 · Deck 7 Port · Gallety - Buffet lounge",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-W",
+   "name": "Fire door 57A · Deck 7 Port · LaFayette - Orange stairs to dk 8",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-X",
+   "name": "Fire door 57 · Deck 7 Port · LaFayette - Orange stairs to dk 6",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-Y",
+   "name": "Fire door 60&61 · Deck 7 Port · LaFayette - Veranda",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-Z",
+   "name": "Fire door 7507 · Deck 7 Port · Veranda - Pantry",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-AA",
+   "name": "Fire door 7503 · Deck 7 Port · Veranda \\Store",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-AB",
+   "name": "Fire door 65 · Deck 7 Port · Veranda - Yellow stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-3-AC",
+   "name": "Fire door · Deck 7 Port · Yellow stairs - Lifeboat No 6",
+   "category": "Fire doors",
+   "locationKey": "deck-7-port"
+  },
+  {
+   "key": "fd-0-4-B",
+   "name": "Fire door 0008 · Deck 7 Starboard · Emerg Stairs Open deck",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-C",
+   "name": "Fire door 44 · Deck 7 Starboard · Emerg stairs Club Classe",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-D",
+   "name": "Fire door 51 · Deck 7 Starboard · Club Classe Hall",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-E",
+   "name": "Fire door 7202 & 7204 · Deck 7 Starboard · Hall Toilets",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-F",
+   "name": "Fire door 0009 · Deck 7 Starboard · Hall Open dk MES B",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-G",
+   "name": "Fire door 54 · Deck 7 Starboard · EXT Hall Hall O'Flaherty's",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-H",
+   "name": "Fire door 7304 · Deck 7 Starboard · Hall LaFayette Play mach room",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-I",
+   "name": "Fire door 7301 & 7303 · Deck 7 Starboard · Hall LaFayette Toilets",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-J",
+   "name": "Fire door 55 · Deck 7 Starboard · Hall LaFayette",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-K",
+   "name": "Fire door 58 & 58A · Deck 7 Starboard · LaFayette - Purple st",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-L",
+   "name": "Fire door 59 · Deck 7 Starboard · LaFayette- Emerg exit ER",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-M",
+   "name": "Fire door · Deck 7 Starboard · LaFayette - Pantry",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-N",
+   "name": "Fire door 63&64 · Deck 7 Starboard · LaFayette - Veranda",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-O",
+   "name": "Fire door 7504 · Deck 7 Starboard · Veranda - Cleaning locker",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-P",
+   "name": "Fire door 7502 · Deck 7 Starboard · Veranda - Toilets",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-Q",
+   "name": "Fire door 66 · Deck 7 Starboard · Veranda - Brown st",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-0-4-R",
+   "name": "Fire door 66 · Deck 7 Starboard · Veranda - Lifeboat 5",
+   "category": "Fire doors",
+   "locationKey": "deck-7-starboard"
+  },
+  {
+   "key": "fd-1-5-E",
+   "name": "Service lift fire door · Deck 7 · Deck 7 , Lift F",
+   "category": "Fire doors",
+   "locationKey": "deck-7"
+  },
+  {
+   "key": "fd-1-5-J",
+   "name": "Service lift fire door · Deck 7 · Deck 7 , Lift G",
+   "category": "Fire doors",
+   "locationKey": "deck-7"
+  },
+  {
+   "key": "fd-0-5-B",
+   "name": "Fire door 28 · Deck 8 Port · INT Emerg stairs - Boylans",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-C",
+   "name": "Fire door 7 · Deck 8 Port · EXT Emerg stairs - Boat deck",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-D",
+   "name": "Fire door 8203 · Deck 8 Port · EXT Boylans - Boat 2",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-E",
+   "name": "Fire door 8201 · Deck 8 Port · Drivers - Boat 4",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-F",
+   "name": "Fire door 31 · Deck 8 Port · INT Passage Galley - Crew stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-G",
+   "name": "Fire door 30 · Deck 8 Port · INT Crew stairs - Galley pass hall",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-H",
+   "name": "Fire door 8309 · Deck 8 Port · INT Galley - Crew stairs pass Hall",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-I",
+   "name": "Fire door 33 · Deck 8 Port · INT Crew stairs - Passenger hall",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-J",
+   "name": "Fire door 8309 · Deck 8 Port · INT Main Galley - Garbage store",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-K",
+   "name": "Fire door · Deck 8 Port · INT Main Galley - service Lift Esc",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-L",
+   "name": "Fire door 8311 · Deck 8 Port · INT Service Lift Esc - Garbage Store",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-M",
+   "name": "Fire door 8319 · Deck 8 Port · INT Service Lift Esc - Esc Store",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-N",
+   "name": "Fire door 8309 No 40 & 42 · Deck 8 Port · INT Service Lift Esc - Shop store",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-O",
+   "name": "Fire door 8403 No 41 · Deck 8 Port · INT Service Lift Esc - Esc Shop",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-P",
+   "name": "Fire door 8403 · Deck 8 Port · INT Shop - Orange stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-5-Q",
+   "name": "Fire door 32 · Deck 8 Port · INT Boylans - Galley",
+   "category": "Fire doors",
+   "locationKey": "deck-8-port"
+  },
+  {
+   "key": "fd-0-6-B",
+   "name": "Fire door 0.0008 · Deck 8 Starboard · EXT Emerg stairs - RBS",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-C",
+   "name": "Fire door No 29 · Deck 8 Starboard · INT Emerg stairs - Boylans",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-D",
+   "name": "Fire door 8207 · Deck 8 Starboard · EXT Boylans - Boat 1",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-E",
+   "name": "Fire door 8207 · Deck 8 Starboard · EXT Boylans - Boat 3",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-F",
+   "name": "Fire door 34 · Deck 8 Starboard · INT boylans - Hall",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-G",
+   "name": "Fire door 35 & 36 · Deck 8 Starboard · INT Hall - Toilets",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-H",
+   "name": "Fire door 37 · Deck 8 Starboard · INT Hall - Hall",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-I",
+   "name": "Fire door 8304 · Deck 8 Starboard · INT Hall - Computer rm",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-J",
+   "name": "Fire door 8306 · Deck 8 Starboard · INT Hall - Cleaning locker",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-K",
+   "name": "Fire door 8303 · Deck 8 Starboard · INT Hall - Toilets Woman",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-L",
+   "name": "Fire door 8301 · Deck 8 Starboard · INT Hall - Toilets Man",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-M",
+   "name": "Fire door 38 · Deck 8 Starboard · INT H",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-N",
+   "name": "Fire door 39 · Deck 8 Starboard · INT Children Theatre - Veranda No",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-0-6-O",
+   "name": "Fire door No 40 · Deck 8 Starboard · Children Veranda INT",
+   "category": "Fire doors",
+   "locationKey": "deck-8-starboard"
+  },
+  {
+   "key": "fd-1-5-D",
+   "name": "Service lift fire door · Deck 8 · Deck 8 , Lift F",
+   "category": "Fire doors",
+   "locationKey": "deck-8"
+  },
+  {
+   "key": "fd-1-5-K",
+   "name": "Service lift fire door · Deck 8 · Deck 8 , Lift G",
+   "category": "Fire doors",
+   "locationKey": "deck-8"
+  },
+  {
+   "key": "fd-1-0-B",
+   "name": "Fire door 15 · Deck 9 Starboard · STBD Stairs Deck 9",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-C",
+   "name": "Fire door · Deck 9 Starboard · Lux cab - ordinary cab",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-D",
+   "name": "Fire door 9257 · Deck 9 Starboard · Linen store",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-E",
+   "name": "Fire door 9216 · Deck 9 Starboard · General Locker No 9216",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-F",
+   "name": "Fire door 16 · Deck 9 Starboard · FZ2 - FZ3",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-G",
+   "name": "Fire door 9350 · Deck 9 Starboard · Corridor to Verande No 9350",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-H",
+   "name": "Fire door · Deck 9 Starboard · Pass area - Main staircase No 17",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-I",
+   "name": "Fire door · Deck 9 Starboard · Pass area - Crew acc",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-J",
+   "name": "Fire door · Deck 9 Starboard · Crew acc - Toilets",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-K",
+   "name": "Fire door 9368 · Deck 9 Starboard · Deck Changing Room No 9368",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-L",
+   "name": "Fire door 18 · Deck 9 Starboard · FZ3 - FZ4",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-M",
+   "name": "Fire door 9433 · Deck 9 Starboard · Crew acc - mess rm",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-N",
+   "name": "Fire door 9433 · Deck 9 Starboard · Crew acc - Crew day rm",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-O",
+   "name": "Fire door 9422 · Deck 9 Starboard · Laundry",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-P",
+   "name": "Fire door 9450 · Deck 9 Starboard · INT Crew acc - Veranda No 19",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-Q",
+   "name": "Fire door 20 · Deck 9 Starboard · INT Veranda - Public toilets",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-R",
+   "name": "Fire door · Deck 9 Starboard · Orange Lift Shaft",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-S",
+   "name": "Fire door · Deck 9 Starboard · EXT Veranda - outside AFT",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-T",
+   "name": "Fire door 9448 · Deck 9 Starboard · Veranda EXT No 9448",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-U",
+   "name": "Fire door · Deck 9 Starboard · EXT Outside dk - Funnel 0100 FWD",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-0-V",
+   "name": "Fire door · Deck 9 Starboard · EXT Outside dk - Funnel AFT",
+   "category": "Fire doors",
+   "locationKey": "deck-9-starboard"
+  },
+  {
+   "key": "fd-1-1-B",
+   "name": "Fire door 14 · Deck 9 Port · Deck 9 Stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-C",
+   "name": "Fire door · Deck 9 Port · INT Lux cab - Ordinary cab",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-D",
+   "name": "Fire door 9215 · Deck 9 Port · Lift mach. INT No 9215 or No 13",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-E",
+   "name": "Fire door 12 · Deck 9 Port · INT Pass area - Crew staircase",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-F",
+   "name": "Fire door 26 · Deck 9 Port · INT Pass cab - Main stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-G",
+   "name": "Fire door 27 · Deck 9 Port · INT FZ2 - FZ3",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-H",
+   "name": "Fire door 9371 · Deck 9 Port · INT Pass acc - Crew galley",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-I",
+   "name": "Fire door 9373 · Deck 9 Port · INT Pass acc - Linen store",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-J",
+   "name": "Fire door · Deck 9 Port · INT Crew galley - Toilet",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-K",
+   "name": "Fire door 9371 · Deck 9 Port · INT Crew galley - Crew mess",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-L",
+   "name": "Fire door 9371 · Deck 9 Port · INT Crew galley - lobby",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-M",
+   "name": "Fire door 9373 · Deck 9 Port · INT Linen store - lobby",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-N",
+   "name": "Fire door 9317 · Deck 9 Port · EXT Lobby - Smoking",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-O",
+   "name": "Fire door 9313 · Deck 9 Port · INT Lobby - Garb store",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-P",
+   "name": "Fire door 9313 · Deck 9 Port · Garbage openn deck",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-Q",
+   "name": "Fire door 8309 · Deck 9 Port · EXT Esc - Main galley",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-R",
+   "name": "Fire door 9323 · Deck 9 Port · EXT Open dk - Lift engine G",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-S",
+   "name": "Fire door 9433 · Deck 9 Port · INT Crew mess - Day rm No 25",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-T",
+   "name": "Fire door 9433 · Deck 9 Port · INT Crew mess - Day rm No 24",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-U",
+   "name": "Fire door 9433 · Deck 9 Port · INT Day rm (TV) crew acc",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-V",
+   "name": "Fire door 9450 · Deck 9 Port · INT Crew acc - Veranda No 23",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-W",
+   "name": "Fire door 22 · Deck 9 Port · INT Veranda - Toillet",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-X",
+   "name": "Fire door 9437 · Deck 9 Port · INT Locker - Veranda N 21",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-Y",
+   "name": "Fire door 9501 · Deck 9 Port · EXT Veranda - Open dk FWD",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-Z",
+   "name": "Fire door 9501 · Deck 9 Port · EXT Veranda - Open dk AFT",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-AA",
+   "name": "Fire door 9443 · Deck 9 Port · EXT Open dk - Lift eng",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-AB",
+   "name": "Fire door 100 · Deck 9 Port · EXT Open dk - Funnel AFT",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-1-AC",
+   "name": "Fire door · Deck 9 Port · EXT Open dk - Funnel FWD",
+   "category": "Fire doors",
+   "locationKey": "deck-9-port"
+  },
+  {
+   "key": "fd-1-5-C",
+   "name": "Service lift fire door · Deck 9 · Deck 9 , Lift F",
+   "category": "Fire doors",
+   "locationKey": "deck-9"
+  },
+  {
+   "key": "fd-1-2-B",
+   "name": "Fire door 10225 · Deck 10 Starboard · INT Off.acc - linen store",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-C",
+   "name": "Fire door 10220 · Deck 10 Starboard · INT Off.acc - Laundry",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-D",
+   "name": "Fire door 4 · Deck 10 Starboard · INT Off.acc - Crew stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-E",
+   "name": "Fire door 10250 · Deck 10 Starboard · INT FZ2 - FZ3 r No 9",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-F",
+   "name": "Fire door 10321 · Deck 10 Starboard · INT Crew acc - Gym",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-G",
+   "name": "Fire door 10324 · Deck 10 Starboard · INT Crew acc - El.eq rm",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-H",
+   "name": "Fire door 8 · Deck 10 Starboard · INT Crew acc - Pass stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-I",
+   "name": "Fire door 10317 · Deck 10 Starboard · INT Crew acc - AC rm",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-J",
+   "name": "Fire door 10 · Deck 10 Starboard · INT FZ3 - FZ4",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-K",
+   "name": "Fire door 10437 · Deck 10 Starboard · INT Crew acc - AC rm",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-L",
+   "name": "Fire door 10450 · Deck 10 Starboard · EXT Crew acc - Open dk",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-2-M",
+   "name": "Fire door 10435 · Deck 10 Starboard · EXT Emerg Gen rm",
+   "category": "Fire doors",
+   "locationKey": "deck-10-starboard"
+  },
+  {
+   "key": "fd-1-3-B",
+   "name": "Fire door 10221 · Deck 10 Port · INT Off acc - AC rm",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-C",
+   "name": "Fire door 10225 · Deck 10 Port · INT Off acc - Linen store",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-D",
+   "name": "Fire door 5 · Deck 10 Port · INT Off acc - Crew Stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-E",
+   "name": "Fire door 6 · Deck 10 Port · INT FZ2 - FZ3",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-F",
+   "name": "Fire door 10321 · Deck 10 Port · INT Off acc - Gym",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-G",
+   "name": "Fire door 10315 · Deck 10 Port · INT Off acc - Off mess",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-H",
+   "name": "Fire door 10319 · Deck 10 Port · INT Off acc - FR st 2",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-I",
+   "name": "Fire door 10323 · Deck 10 Port · INT Off acc - El store",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-J",
+   "name": "Fire door · Deck 10 Port · INT Off acc - Crew acc",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-K",
+   "name": "Fire door 10313 · Deck 10 Port · INT Off mess - pantry",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-L",
+   "name": "Fire door 9371 · Deck 10 Port · Corridor Lobby",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-M",
+   "name": "Fire door 10313 · Deck 10 Port · INT Off pantry - Crew galley stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-N",
+   "name": "Fire door 10313 · Deck 10 Port · INT Off pantry - Lift F area",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-O",
+   "name": "Fire door 10325 · Deck 10 Port · Lobby - LSA Locker (Linen store)",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-P",
+   "name": "Fire door 10309 · Deck 10 Port · Lobby - Crew acc",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-Q",
+   "name": "Fire door · Deck 10 Port · Green Lift Shaft",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-R",
+   "name": "Fire door 7 · Deck 10 Port · Crew acc - Pass stairs",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-S",
+   "name": "Fire door 11 · Deck 10 Port · FZ3 - FZ4",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-T",
+   "name": "Fire door 10437 · Deck 10 Port · Crew acc - AC rm",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-3-U",
+   "name": "Fire door 10450 · Deck 10 Port · Crew acc - pen dk",
+   "category": "Fire doors",
+   "locationKey": "deck-10-port"
+  },
+  {
+   "key": "fd-1-5-B",
+   "name": "Service lift fire door · Deck 10 · Deck 10 , Lift F",
+   "category": "Fire doors",
+   "locationKey": "deck-10"
+  },
+  {
+   "key": "fd-1-4-B",
+   "name": "Fire door 11201 · Deck 11 · Exit P/S",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-C",
+   "name": "Fire door · Deck 11 · Lift Blue P/S",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-D",
+   "name": "Fire door 11201 · Deck 11 · Main EXIT",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-E",
+   "name": "Fire door 11201 · Deck 11 · EXT S/S",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-F",
+   "name": "Fire door · Deck 11 · INT Sky lounge - Pax staircase",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-G",
+   "name": "Fire door · Deck 11 · INT straircase - Toilet P/S",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-H",
+   "name": "Fire door · Deck 11 · EXT Staircase - P/S outside dk",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-I",
+   "name": "Fire door · Deck 11 · Exit sky lounge p/s to open deck",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-J",
+   "name": "Fire door · Deck 11 · INT Staircase - toilet Stbd",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-K",
+   "name": "Fire door · Deck 11 · EXT Staircase - Stbd outside dk",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-L",
+   "name": "Fire door · Deck 11 · EXT Sky lounge - Stbd outside dk",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-M",
+   "name": "Fire door · Deck 11 · INT Bridge toilet",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "fd-1-4-N",
+   "name": "Fire door 11203 · Deck 11 · INT Elec.eq rm",
+   "category": "Fire doors",
+   "locationKey": "deck-11"
+  },
+  {
+   "key": "lashing-chains",
+   "name": "Chains",
+   "category": "Lashing gear",
+   "locationKey": null
+  },
+  {
+   "key": "lashing-bars",
+   "name": "Bars",
+   "category": "Lashing gear",
+   "locationKey": null
+  },
+  {
+   "key": "lashing-trestles",
+   "name": "Trestles",
+   "category": "Lashing gear",
+   "locationKey": null
+  },
+  {
+   "key": "lashing-trailer-chocks",
+   "name": "Trailer Chocks",
+   "category": "Lashing gear",
+   "locationKey": null
+  },
+  {
+   "key": "lashing-car-chocks",
+   "name": "Car Chocks",
+   "category": "Lashing gear",
+   "locationKey": null
+  },
+  {
+   "key": "lashing-motorcycle-ratchets",
+   "name": "Motorcycle Ratchets",
+   "category": "Lashing gear",
+   "locationKey": null
+  },
+  {
+   "key": "bow-ramp",
+   "name": "Bow ramp",
+   "category": "Cargo access",
+   "locationKey": null
+  },
+  {
+   "key": "bow-door",
+   "name": "Bow door",
+   "category": "Cargo access",
+   "locationKey": null
+  }
+ ]
+}

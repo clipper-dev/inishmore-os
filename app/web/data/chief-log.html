@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143a3e">
+<title>Chief Officer’s log · Inishmore OS</title>
+<link rel="stylesheet" href="chief-log/log.css">
+<link rel="stylesheet" href="chief-log/print.css">
+<script src="columns.js" defer></script>
+<script src="chief-log/print.js" defer></script>
+<link rel="stylesheet" href="plans/plans.css">
+<script src="plans/sections.js" defer></script>
+<script src="plans/picker.js" defer></script>
+<script src="chief-log/workspaces.js" defer></script>
+<script src="chief-log/log.js" defer></script>
+<link rel="stylesheet" href="shell.css">
+<script defer src="shell.js"></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 1-2Zm-.5 13h14M8 4v13m3-9h5m-5 3h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 16H4V9h16v7h-3M7 13h10v8H7zM16.5 11h.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4m8-4v4"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l9-9m-5 12 8-8"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0 0 7M20 3v6h-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  <symbol id="i-previous" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+</svg>
+<header class="app-shell">
+  <a class="app-skip" href="#app-main">Skip to content</a>
+  <div class="app-shell-inner">
+    <a class="app-brand" href="../Inishmore-OS.html"><span class="app-flag" aria-hidden="true"></span>Inishmore OS</a>
+    <span class="app-ship">Isle of Inishmore</span>
+  </div>
+</header>
+<main id="app-main" tabindex="-1" class="wrap">
+  <div class="page-head"><div><h1>Chief Officer’s log</h1><p>Daily tasks and planned work for the deck department.</p></div>
+    <div class="actions"><button id="print" type="button" disabled><svg><use href="#i-print"/></svg>Print / PDF</button><button id="add" type="button" class="primary" disabled><svg><use href="#i-plus"/></svg>New entry</button></div>
+  </div>
+  <div id="network" class="notice network" role="status" hidden><span id="netmsg"></span><button id="retry" type="button" class="text-btn">Retry</button></div>
+  <div class="board">
+    <div class="bookbar">
+      <div class="bookpick"><span class="book-icon"><svg><use href="#i-book"/></svg></span><label for="book">Workbook</label><select id="book" disabled aria-label="Workbook"></select></div>
+      <details id="organise" class="menu"><summary>Manage workbook</summary><div class="menu-pop">
+        <button id="newbook" disabled type="button">New workbook</button><button id="renamebook" disabled type="button">Rename workbook</button><hr><button id="newtab" disabled type="button">Add tab</button><button id="renametab" disabled type="button">Rename selected tab</button><hr><button id="configure" disabled type="button">Organise workbooks and tabs…</button>
+      </div></details>
+    </div>
+    <nav class="tabs" aria-label="Workbook tabs"><div id="tabs" class="tab-scroll"></div><button id="tabplus" class="tabplus" title="Add tab" aria-label="Add tab" type="button" disabled><svg><use href="#i-plus"/></svg></button></nav>
+    <section class="tools" aria-label="Dates, search and filters">
+      <div class="toolbar">
+        <div class="range" role="group" aria-label="Date scope"><button type="button" id="daymode" aria-pressed="true">By day</button><button type="button" id="rangemode" aria-pressed="false">Date range</button><button type="button" id="allmode" aria-pressed="false">All dates</button></div>
+        <div id="datepick" class="datepick"><button type="button" id="prev" class="sq" aria-label="Previous day"><svg><use href="#i-previous"/></svg></button><input id="day" aria-label="Log date" type="date" min="0001-01-01" max="9999-12-31"><button type="button" id="next" class="sq" aria-label="Next day"><svg><use href="#i-next"/></svg></button><button type="button" id="today" class="today">Today</button></div>
+        <div id="range-picker" class="date-range" hidden><label>From <input id="fromdate" type="date"></label><label>Through <input id="todate" type="date"></label></div>
+        <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search log" aria-label="Search entries, checklists, equipment, locations and filenames" autocomplete="off"></label>
+        <button id="filtertoggle" type="button" aria-expanded="false" aria-controls="filterbar"><svg><use href="#i-filter"/></svg><span>Filters</span><b id="filtercount" hidden></b></button>
+      </div>
+      <div id="filterbar" class="filterbar" hidden>
+        <label>Entry type<select id="ftype"></select></label><label>Priority<select id="fpriority"></select></label><label>Progress<select id="fprogress"></select></label><label>Equipment<select id="fequipment"><option value="">All equipment</option></select></label><label>Location<select id="flocation"><option value="">All locations</option></select></label><button id="clearfilters" type="button" class="text-btn">Clear filters</button>
+      </div>
+    </section>
+    <section class="entries" aria-labelledby="listhead">
+      <div class="log-scope-views" role="group" aria-label="Workspace view"><button type="button" id="entries-view" aria-pressed="true">Entries</button><button type="button" id="stats-view" aria-pressed="false">Statistics</button></div>
+      <div id="statistics" class="statistics" hidden aria-label="Statistics for the selected entries"></div>
+      <div class="listhead"><div><h2 id="listhead">Entries</h2><span id="entrycount" class="count" aria-live="polite"></span></div><div class="log-view-tools"><span data-columns-for="result" data-columns-key="chief-log" data-columns-label="Columns" data-columns-options="[[&quot;title&quot;,&quot;Entry title&quot;,true],[&quot;type&quot;,&quot;Type&quot;],[&quot;tab&quot;,&quot;Tab&quot;],[&quot;files&quot;,&quot;Attachments&quot;],[&quot;notes&quot;,&quot;Notes&quot;],[&quot;priority&quot;,&quot;Priority&quot;],[&quot;progress&quot;,&quot;Progress&quot;],[&quot;description&quot;,&quot;Additional description&quot;],[&quot;checklist&quot;,&quot;Checklist&quot;],[&quot;equipment&quot;,&quot;Equipment&quot;],[&quot;location&quot;,&quot;Location and plan pin&quot;]]" data-columns-selectors="{&quot;notes&quot;:[&quot;.record-notes&quot;],&quot;priority&quot;:[&quot;.pill[class*=\&quot;priority-\&quot;]&quot;],&quot;progress&quot;:[&quot;.pill[class*=\&quot;progress-\&quot;]&quot;]}"></span><button class="text-btn reload" id="refresh" type="button"><svg><use href="#i-refresh"/></svg>Refresh</button></div></div>
+      <div id="result" aria-busy="true"><p class="empty">Loading the log…</p></div>
+    </section>
+  </div>
+  <p id="msg" class="announce" role="status"></p>
+</main>
+<dialog id="editor" aria-labelledby="etitle">
+  <form id="entryform">
+    <div class="dialog-head"><div><p class="crumb" id="ecrumb"></p><h2 id="etitle">New entry</h2></div><button id="ex" type="button" class="sq" aria-label="Close entry"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-body">
+      <div class="grid metadata"><label>Log date<input id="edate" type="date" required min="0001-01-01" max="9999-12-31"></label><label>Entry type<select id="etype"></select></label><label>Tab<select id="etab"></select></label></div>
+      <label class="field">Title<input id="etitleinput" type="text" placeholder="What needs doing?" required autocomplete="off"></label>
+      <label class="field">Notes<textarea id="enotes" rows="3" placeholder="Handover notes"></textarea></label>
+      <details id="entry-details" class="entry-details"><summary>Additional description</summary><label class="field">Job description<textarea id="edescription" rows="4" maxlength="40000" placeholder="Scope, instructions or findings"></textarea></label></details>
+      <fieldset id="step-fields" class="job-steps"><legend>Checklist</legend><div id="steps"></div><button type="button" id="add-step" class="text-btn">+ Add step</button><small>Press Enter to add the next step.</small></fieldset>
+      <div class="grid two"><label>Priority<select id="epriority"></select></label><label>Progress<select id="eprogress"></select></label></div>
+      <div id="entry-assignment"></div>
+      <fieldset class="attachments"><legend>Attachments</legend>
+        <div id="drop" class="drop"><svg><use href="#i-clip"/></svg><span>Drop photos or files here, or <button type="button" id="choose" class="text-btn">browse</button></span><small>25 MiB per file</small><input type="file" multiple id="files" hidden></div>
+        <ul id="filelist" class="files"></ul>
+      </fieldset>
+      <div id="eerror" class="notice" role="alert" hidden></div>
+      <section id="conflict" class="conflict" hidden><h3>This entry changed on another PC</h3><p>Your edits are still in the form. Review the saved version before continuing.</p><details><summary>Show saved version</summary><div id="currentversion"></div></details><div class="actions"><button type="button" id="reloadentry">Load saved version</button><button type="button" id="applymine">Apply my changes</button></div></section>
+    </div>
+    <div class="dialog-foot"><span id="savehint" role="status"></span><div class="actions"><button type="button" id="ecancel">Cancel</button><button type="submit" class="primary" id="esave">Save entry</button></div></div>
+  </form>
+</dialog>
+<dialog id="organizer" class="small-dialog" aria-labelledby="otitle">
+  <form id="orgform"><div class="dialog-head"><h2 id="otitle"></h2><button id="ox" type="button" class="sq" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body"><label class="field">Name<input type="text" id="oname" required autocomplete="off"></label><div id="oerror" class="notice" role="alert" hidden></div></div><div class="dialog-foot"><div class="actions"><button type="button" id="ocancel">Cancel</button><button type="submit" id="osave" class="primary">Save</button></div></div></form>
+</dialog>
+<dialog id="workspace-settings" aria-labelledby="workspace-title"><div class="dialog-head"><h2 id="workspace-title">Organise workbooks and tabs</h2><button type="button" id="workspace-x" class="sq" aria-label="Close workbook settings">×</button></div><div class="dialog-body"><div class="workspace-group"><h3>Workbooks</h3><div id="workbook-settings-list"></div></div><div class="workspace-group"><h3 id="tabs-settings-title">Tabs</h3><div id="tab-settings-list"></div></div><label class="archived-switch"><input type="checkbox" id="include-archived"> Show archived workbooks and tabs</label><p id="workspace-status" role="status"></p></div><div class="dialog-foot"><button type="button" id="workspace-done">Done</button></div></dialog>
+</body>
+</html>
