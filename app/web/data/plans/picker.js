@@ -71,12 +71,14 @@ window.IOSShipPicker = (() => {
   function mapView(host,{initialSection,initialPoint=null,markers=()=>[],onChange=()=>{},onMark=()=>{},onSection=()=>{}}={}) {
     const list=sections(),held=point(initialPoint);
     let section=sectionById(held?.sectionId || initialSection) || list[0];
-    let pin=held, percent=100, scrollEpoch=0;
+    let pin=held, percent=100, scrollEpoch=0, pan=null;
     const outer=el('div',undefined,'ship-map');
     const bar=el('div',undefined,'ship-map-tools');
     const selector=el('select'), zoom=el('select');
     for(const s of list) selector.append(opt(s.id,s.label));
-    for(const n of [100,150,200,400,800]) zoom.append(opt(n,n===100?'Fit width':n+'%'));
+    const zoomLevels=[100,150,200,400,800];
+    for(const n of zoomLevels) zoom.append(opt(n,n===100?'Fit width':n+'%'));
+    const customZoom=opt('custom','');customZoom.disabled=true;customZoom.hidden=true;zoom.append(customZoom);
     if(section)selector.value=section.id;
     bar.append(label('Deck or ship view',selector),label('Zoom',zoom));
     const view=el('div',undefined,'ship-viewport'), stage=el('div',undefined,'ship-stage');
@@ -84,7 +86,7 @@ window.IOSShipPicker = (() => {
     img.draggable=false;stage.tabIndex=0;stage.setAttribute('role','group');
     stage.setAttribute('aria-label','Drawing. Click to place a pin. With the drawing focused, press Enter to place a pin and use the arrow keys to adjust it.');
     stage.append(img,layer);view.append(stage);
-    const hint=el('p','Click the drawing to place a pin. For keyboard placement, focus the drawing and press Enter, then use the arrow keys.','ship-help');
+    const hint=el('p','Scroll to zoom and middle-drag to pan. Click to place a pin, or focus the drawing and press Enter, then use the arrow keys.','ship-help');
     const error=el('p',undefined,'ship-error');error.setAttribute('role','status');
     outer.append(bar,view,hint,error);host.replaceChildren(outer);
     function groups() {
@@ -113,13 +115,18 @@ window.IOSShipPicker = (() => {
         selected.setAttribute('aria-hidden','true');selected.style.left=pin.x*100+'%';selected.style.top=pin.y*100+'%';layer.append(selected);
       }
     }
+    function applyZoom() {
+      stage.style.width=percent+'%';
+      customZoom.textContent=Math.round(percent)+'%';
+      zoom.value=zoomLevels.includes(percent)?String(percent):customZoom.value;
+    }
     function drawSection() {
       pin=point(pin);
       error.textContent='';
       if(!section){error.textContent='The drawing list could not be loaded. Extract the complete Inishmore OS folder.';return;}
       selector.value=section.id;stage.style.aspectRatio=section.width+' / '+section.height;
       img.alt=section.label+' · Isle of Inishmore general arrangement';
-      img.src=section.src;stage.style.width=percent+'%';zoom.value=String(percent);
+      img.src=section.src;applyZoom();
       drawMarks();
     }
     function center(focus) {
@@ -149,8 +156,48 @@ window.IOSShipPicker = (() => {
     selector.addEventListener('change',()=>switchSection(selector.value));
     zoom.addEventListener('change',()=>{
       const anchor=pin || {x:(view.scrollLeft+view.clientWidth/2)/stage.offsetWidth,y:(view.scrollTop+view.clientHeight/2)/stage.offsetHeight};
-      percent=Number(zoom.value);stage.style.width=percent+'%';center(anchor);
+      percent=Number(zoom.value);applyZoom();center(anchor);
     });
+    view.addEventListener('wheel',event=>{
+      if(!section || !event.deltaY)return;
+      event.preventDefault();
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?view.clientHeight:1);
+      const next=Math.max(zoomLevels[0],Math.min(zoomLevels.at(-1),percent*Math.exp(-delta*0.0015)));
+      if(next===percent)return;
+      const before=stage.getBoundingClientRect();
+      if(!before.width || !before.height)return;
+      const x=(event.clientX-before.left)/before.width, y=(event.clientY-before.top)/before.height;
+      scrollEpoch++;
+      percent=next;applyZoom();
+      // Measure again because resizing can change the viewport's scrollbars.
+      const after=stage.getBoundingClientRect();
+      view.scrollLeft+=after.left+x*after.width-event.clientX;
+      view.scrollTop+=after.top+y*after.height-event.clientY;
+    },{passive:false});
+    function endPan(event) {
+      if(pan?.id!==event.pointerId)return;
+      pan=null;view.classList.remove('ship-panning');
+      if(view.hasPointerCapture(event.pointerId))view.releasePointerCapture(event.pointerId);
+    }
+    view.addEventListener('pointerdown',event=>{
+      if(!section || event.button!==1 || pan)return;
+      event.preventDefault();
+      scrollEpoch++;
+      pan={id:event.pointerId,x:event.clientX,y:event.clientY};
+      view.setPointerCapture(event.pointerId);
+      view.classList.add('ship-panning');
+    });
+    view.addEventListener('pointermove',event=>{
+      if(pan?.id!==event.pointerId)return;
+      if(!(event.buttons&4)){endPan(event);return;}
+      view.scrollLeft+=pan.x-event.clientX;
+      view.scrollTop+=pan.y-event.clientY;
+      pan.x=event.clientX;pan.y=event.clientY;
+    });
+    view.addEventListener('pointerup',endPan);
+    view.addEventListener('pointercancel',endPan);
+    view.addEventListener('lostpointercapture',endPan);
+    view.addEventListener('auxclick',event=>{if(event.button===1)event.preventDefault();});
     img.addEventListener('error',()=>{error.textContent='The drawing could not be opened. Check the plans/assets folder.';});
     img.addEventListener('load',()=>{error.textContent='';});
     stage.addEventListener('click',event=>{
