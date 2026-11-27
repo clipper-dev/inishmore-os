@@ -8,12 +8,15 @@
   const weight = {urgent:4, high:3, normal:2, low:1};
   const fields = {date:"edate", type:"etype", tabId:"etab", title:"etitleinput", notes:"enotes", extraDescription:"edescription", priority:"epriority", progress:"eprogress"};
   const complexKeys=["checklist","equipmentId","locationId","planPin"];
+  const filterIds=["ftype","fpriority","fprogress","fequipment","flocation"];
   const MAX_FILE = 25 * 1024 * 1024;
   const pageSize = 60;
   const state = {ship:{equipment:[],locations:[]},books:[],bookId:null,tabId:null,entries:[],loadedKey:"",stale:false,loading:true,serial:0,limit:pageSize};
   let assignment=null, view="entries";
   const expandedChecks=new Set();
+  const pendingProgress=new Set();
   let dateMode = "day", draft = null, org = null, busy = false, orgBusy = false;
+  let unfinishedShortcut=false, undoProgress=null, bookOptions="", tabOptions="";
   const book = () => state.books.find(b => b.id === state.bookId);
   const tabName = id => book()?.tabs.find(t => t.id === id)?.name || "Tab";
   const scopeKey = () => state.bookId + "/" + state.tabId;
@@ -43,8 +46,19 @@
     const opts = Object.entries(labels).map(([v,n]) => option(v,n));
     if (empty) opts.unshift(option("",empty));control.replaceChildren(...opts);
   }
-  function alertText(id, text) {$(id).textContent = text;$(id).hidden = !text;}
-  function announce(text) { $("msg").textContent = text; }
+  function alertText(id, text) {
+    const notice=$(id);
+    notice.textContent=text;notice.hidden=!text;
+    if(text)notice.scrollIntoView({block:"nearest"});
+  }
+  function announce(text, undo=null) {
+    undoProgress=undo;
+    $("feedback").classList.toggle("visible",Boolean(text));
+    $("msg").textContent=text;
+    $("undo-progress").hidden=!undo;
+    $("undo-progress").disabled=false;
+    $("dismiss-feedback").hidden=!text;
+  }
   function network(text) { $("network").hidden = !text;$("netmsg").textContent = text || ""; }
   function freshKey() {
     const bytes = new Uint8Array(20);crypto.getRandomValues(bytes);
@@ -71,25 +85,31 @@
 
   function showScopes() {
     const b=book();
-    $("book").replaceChildren(...state.books.map(x=>option(x.id,x.name)));
-    if(b) $("book").value=String(b.id);
-    $("book").disabled=!b;
-    for(const id of ["renamebook","newtab","tabplus","add","configure"]) $(id).disabled=!b;
-    $("newbook").disabled=!state.books.length;
-    $("renametab").disabled=!b || state.tabId==="all";
-    const nodes=[];
-    function scopeButton(id,label) {
-      const n=button(null,()=>{
-        if(state.tabId===id) return;
-        state.tabId=id;setScopeView();saveSelection();state.limit=pageSize;showScopes();refreshEntries();
-      },"tab");
-      n.setAttribute("aria-pressed",String(state.tabId===id));n.title=label;n.append(el("span",label));return n;
+    const books=JSON.stringify(state.books.map(x=>[x.id,x.name]));
+    if(books!==bookOptions){
+      $("book").replaceChildren(...state.books.map(x=>option(x.id,x.name)));
+      bookOptions=books;
     }
-    if(b) {
-      if(b.tabs.length>1) nodes.push(scopeButton("all","All tabs"));
-      for(const t of b.tabs) nodes.push(scopeButton(t.id,t.name));
+    if(b){$("book").value=String(b.id);$("book").title=b.name;}
+    for(const id of ["book","tabplus","add","configure"]) $(id).disabled=!b;
+    const scopes=b ? b.tabs.map(t=>[t.id,t.name]) : [];
+    if(scopes.length>1)scopes.unshift(["all","All tabs"]);
+    const tabs=JSON.stringify(scopes);
+    // Quiet refreshes keep existing controls so keyboard focus and tab scroll stay put.
+    if(tabs!==tabOptions){
+      const nodes=scopes.map(([id,label])=>{
+        const node=button(label,()=>{
+          if(state.tabId===id) return;
+          state.tabId=id;setScopeView();saveSelection();state.limit=pageSize;showScopes();refreshEntries();
+        },"tab");
+        node.dataset.tab=String(id);node.title=label;return node;
+      });
+      $("tabs").replaceChildren(...nodes);
+      tabOptions=tabs;
     }
-    $("tabs").replaceChildren(...nodes);
+    for(const node of $("tabs").children)node.setAttribute("aria-pressed",String(node.dataset.tab===String(state.tabId)));
+    $("scope-title").textContent=!b?"Log entries":state.tabId==="all"?b.name:tabName(state.tabId);
+    $("search").placeholder=state.tabId==="all"?"Search this workbook":"Search this tab";
   }
   function pickValidScope() {
     if(!book()) state.bookId=state.books[0]?.id??null;
@@ -127,15 +147,24 @@
       network(err.message+(dataReady()?" Showing the last loaded entries.":""));render();
     }
   }
-  function setMode(mode) {
-    dateMode=mode;$("daymode").setAttribute("aria-pressed",String(mode==="day"));$("allmode").setAttribute("aria-pressed",String(mode==="all"));
-    $("rangemode").setAttribute("aria-pressed",String(mode==="range"));$("range-picker").hidden=mode!=="range";
-    $("datepick").hidden=mode!=="day";state.limit=pageSize;render();
+  function setMode(mode, {unfinished=false}={}) {
+    if(unfinished || unfinishedShortcut)$("fprogress").value=unfinished?"unfinished":"";
+    unfinishedShortcut=unfinished;
+    dateMode=mode;state.limit=pageSize;render();
   }
   function setDay(value) {if(validDay(value)){$("day").value=value;setMode("day");}}
   function changeDay(by) {
     const value=$("day").value || today(),d=new Date(value+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+by);
     if(d.getUTCFullYear()>=1 && d.getUTCFullYear()<=9999)setDay(d.toISOString().slice(0,10));
+  }
+  function setPanel(trigger, panel, open) {
+    $(panel).hidden=!open;
+    $(trigger).setAttribute("aria-expanded",String(open));
+  }
+  function showPreset(mode) {
+    setPanel("date-toggle","date-controls",false);
+    if(mode==="today")setDay(today());
+    else setMode("all",{unfinished:mode==="unfinished"});
   }
   const fold=text=>String(text??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   function matches() {
@@ -173,7 +202,7 @@
   }
   function updateStats(rows) {
     const area=$("statistics");
-    area.replaceChildren(el("h2","Workspace statistics"));
+    area.replaceChildren();
     const grid=el("div",null,"stat-grid"), breakdown=el("div",null,"stat-breakdowns");
     let steps=0,checked=0;
     for(const entry of rows) for(const item of entry.checklist||[]) {steps++;checked+=item.done?1:0;}
@@ -241,7 +270,7 @@
       const input=el("input");input.type="text";input.maxLength=1000;input.value=item.text;input.placeholder="Checklist step";
       input.setAttribute("aria-label","Checklist step "+(draft.steps.indexOf(item)+1));
       tick.addEventListener("change",()=>{item.done=tick.checked;row.classList.toggle("done",tick.checked);});
-      input.addEventListener("input",()=>{item.text=input.value;tick.setAttribute("aria-label","Complete "+(input.value||"checklist step"));});
+      input.addEventListener("input",()=>{item.text=input.value;tick.setAttribute("aria-label","Complete "+(input.value||"checklist step"));updateJobSummary();});
       input.addEventListener("keydown",event=>{
         if(event.key==="Enter" && !event.isComposing){
           event.preventDefault();
@@ -256,6 +285,7 @@
       remove.setAttribute("aria-label","Remove checklist step "+(draft.steps.indexOf(item)+1));
       row.append(tick,input,remove);out.append(row);
     }
+    updateJobSummary();
   }
   function addStep(afterId) {
     if(!draft||busy)return;
@@ -276,9 +306,39 @@
       if(err.status===409)await refreshEntries({quiet:true});
     }finally{control.disabled=false;}
   }
+  async function changeProgress(entry,next,control,{canUndo=false}={}) {
+    if(pendingProgress.has(entry.id))return;
+    const focused=document.activeElement===control;
+    const scope=scopeKey();
+    control.disabled=true;
+    pendingProgress.add(entry.id);
+    let saved;
+    try{
+      const response=await request("/api/entries/"+entry.id,{method:"PATCH",json:{revision:entry.revision,progress:next}});
+      saved=response.entry;
+      await refreshEntries({quiet:true});
+    }catch(err){
+      if(err.status===409){
+        announce(err.current?"This entry changed on another workstation. Review the latest version before updating it.":err.message);
+        await refreshEntries({catalog:!err.current,quiet:true});
+      }else{
+        announce(err.message,undoProgress);
+      }
+      return;
+    }finally{
+      pendingProgress.delete(entry.id);control.disabled=false;
+      const replacement=$("result").querySelector(`[data-entry="${entry.id}"] .mark-done`);
+      if(replacement)replacement.disabled=false;
+    }
+    announce(canUndo ? "Marked done: "+saved.title : "Progress restored: "+saved.title,canUndo?{entry:saved,previous:entry.progress}:null);
+    if(focused && scope===scopeKey() && (document.activeElement===document.body || document.activeElement===control)){
+      const rowAction=$("result").querySelector(`[data-entry="${saved.id}"] .mark-done`);
+      (canUndo?$("undo-progress"):rowAction || $("dismiss-feedback")).focus();
+    }
+  }
   function card(e) {
     const r=el("article",null,"record"), detail=el("div"), title=button(e.title,()=>openEntry(e),"record-title");
-    title.title="Open entry";detail.append(title);
+    r.dataset.entry=String(e.id);title.title="Open entry";detail.append(title);
     const sub=el("div",null,"record-sub");
     function addMeta(key,...content) {
       const bit=el("span",null,"log-meta-bit");
@@ -291,7 +351,7 @@
     const n=(e.attachments||[]).length;
     if(n)addMeta("files",icon("clip"),el("span",n+(n===1?" file":" files")));
     detail.append(sub);
-    if(e.notes)detail.append(el("p",e.notes,"record-notes"));
+    if(e.notes){const notes=el("p",e.notes,"record-notes");notes.setAttribute("data-col","notes");detail.append(notes);}
     if(e.extraDescription){const extra=el("p",e.extraDescription,"record-extra");extra.setAttribute("data-col","description");detail.append(extra);}
     const refs=describe(e),links=el("div",null,"record-links");
     for(const [field,label,col] of [["equipmentName","Equipment","equipment"],["locationName","Location","location"]])if(refs[field]){
@@ -310,8 +370,16 @@
         tick.addEventListener("change",()=>toggleStep(e,item,tick));label.append(tick,el("span",item.text));list.append(label);
       }detail.append(list);
     }
-    const status=el("div",null,"states"),prio=el("span",priorities[e.priority]||e.priority,"pill priority-"+e.priority),prog=el("span",progress[e.progress]||e.progress,"pill progress-"+e.progress);
-    prio.title="Priority";prog.title="Progress";prio.setAttribute("aria-label",prio.textContent+" priority");status.append(prio,prog);r.append(detail,status);return r;
+    const actions=el("div",null,"record-actions"),status=el("div",null,"states");
+    const prio=el("span",priorities[e.priority]||e.priority,"pill priority-"+e.priority),prog=el("span",progress[e.progress]||e.progress,"pill progress-"+e.progress);
+    prio.title="Priority";prog.title="Progress";prio.setAttribute("aria-label",prio.textContent+" priority");
+    prio.setAttribute("data-col","priority");prog.setAttribute("data-col","progress");status.append(prio,prog);actions.append(status);
+    if(e.progress!=="done"){
+      const done=button("Mark done",()=>changeProgress(e,"done",done,{canUndo:true}),"mark-done");
+      done.prepend(icon("check"));done.setAttribute("aria-label","Mark done: "+e.title);done.setAttribute("data-col","progress");
+      done.disabled=pendingProgress.has(e.id);actions.append(done);
+    }
+    r.append(detail,actions);return r;
   }
   function render() {
     const ready=dataReady(),rows=matches(), box=$("result");box.setAttribute("aria-busy",String(state.loading));
@@ -319,21 +387,30 @@
     $("statistics").hidden=!stats;box.hidden=stats;
     $("entries-view").setAttribute("aria-pressed",String(!stats));$("stats-view").setAttribute("aria-pressed",String(stats));
     $("stats-view").disabled=!ready;
-    $("listhead").parentElement?.parentElement?.toggleAttribute("hidden",stats);
     if(stats)updateStats(rows);
-    const active=["ftype","fpriority","fprogress","fequipment","flocation"].filter(id=>$(id).value).length;
+    const unfinished=dateMode==="all" && $("fprogress").value==="unfinished";
+    $("today").setAttribute("aria-pressed",String(dateMode==="day" && $("day").value===today()));
+    $("unfinished").setAttribute("aria-pressed",String(unfinishedShortcut));
+    $("allmode").setAttribute("aria-pressed",String(dateMode==="all" && !unfinishedShortcut));
+    $("daymode").setAttribute("aria-pressed",String(dateMode==="day"));
+    $("rangemode").setAttribute("aria-pressed",String(dateMode==="range"));
+    $("datepick").hidden=dateMode!=="day";$("range-picker").hidden=dateMode!=="range";
+    const active=filterIds.filter(id=>$(id).value && (id!=="fprogress" || !unfinishedShortcut)).length;
     $("filtercount").hidden=!active;$("filtercount").textContent=String(active);
     $("print").disabled=!ready || !rows.length;$("entrycount").textContent=ready?rows.length+(rows.length===1?" entry":" entries"):"";
-    $("listhead").textContent=dateMode==="day" && validDay($("day").value)?dayLabel($("day").value):"Log entries";
+    $("listhead").textContent=unfinished?"Unfinished work":printScope()[0];
     box.replaceChildren();
     if(stats)return;
     if(!ready){box.append(el("p",state.loading?"Loading the log…":"The shared log could not be loaded.","empty"));return;}
     if(!rows.length){
       const searched=$("search").value.trim()||active;
-      const area=el("div",null,"empty"),text=searched?"No entries match these filters.":dateMode==="day"?"No entries for this day.":"No entries in this view.";
+      const area=el("div",null,"empty"),text=searched?"No entries match your search or filters.":unfinished?"No unfinished entries.":dateMode==="day"?"No entries for this day.":"No entries in this view.";
       area.append(el("p",text));
-      if(searched)area.append(button("Clear search and filters",resetFilters,"text-btn"));
-      if(dateMode==="day")area.append(button("Show all dates",()=>setMode("all"),"text-btn"));
+      const actions=el("div",null,"empty-actions");
+      if(searched)actions.append(button("Clear search and filters",()=>resetFilters(),"text-btn"));
+      else actions.append(button("New entry",()=>openEntry(),"primary"));
+      if(dateMode!=="all" || unfinishedShortcut)actions.append(button("Show all dates",()=>showPreset("all"),"text-btn"));
+      area.append(actions);
       box.append(area);return;
     }
     const fragment=document.createDocumentFragment();
@@ -346,7 +423,7 @@
     box.append(fragment);
   }
   function resetFilters(clearSearch=true) {
-    for(const id of ["ftype","fpriority","fprogress","fequipment","flocation"])$(id).value="";
+    for(const id of filterIds)if(id!=="fprogress" || !unfinishedShortcut)$(id).value="";
     if(clearSearch)$("search").value="";
     state.limit=pageSize;render();
   }
@@ -366,9 +443,25 @@
   }
   function fillFields(data) {
     for(const [key,id] of Object.entries(fields))$(id).value=String(data[key]??"");
-    $("entry-details").open=Boolean(data.extraDescription);
     draft.steps=checkFields(data.checklist);showChecklist();draft.assignment=selectionFallback(data);
     assignment?.setValue(draft.assignment);
+    updateSettingsSummary();updateReferenceSummary();
+  }
+  function updateSettingsSummary() {
+    if(!draft)return;
+    const date=$("edate").value, tab=$("etab").selectedOptions[0]?.textContent;
+    $("ecrumb").textContent=[draft.bookName,tab,date && dayLabel(date)].filter(Boolean).join(" · ");
+    const priority=$("epriority").value;
+    $("settings-summary").textContent=[types[$("etype").value],progress[$("eprogress").value],priority!=="normal" && priorities[priority]].filter(Boolean).join(" · ");
+  }
+  function updateJobSummary() {
+    const count=checkFields(draft?.steps).length;
+    $("job-summary").textContent=[$("edescription").value.trim() && "Description",count && count+(count===1?" step":" steps")].filter(Boolean).join(" · ");
+  }
+  function updateReferenceSummary() {
+    if(!draft)return;
+    const refs=describe(assignment?.getValue() || draft.assignment);
+    $("reference-summary").textContent=[refs.equipmentName,refs.locationName,refs.effectivePin && "Plan pin"].filter(Boolean).join(" · ");
   }
   function draftTabs(b) {return b.tabs.map(t=>option(t.id,t.name));}
   function defaultFields() {return {date:dateMode==="day" && validDay($("day").value)?$("day").value:today(),type:"todo",tabId:state.tabId==="all"?book().tabs[0].id:state.tabId,title:"",notes:"",priority:"normal",progress:"planned"};}
@@ -376,7 +469,8 @@
     const b=book();if(!b?.tabs.length)return;
     const initial=entry||defaultFields();
     draft={bookId:b.id,bookName:b.name,base:entry,initial:{...initial},queued:[],removed:new Set(),attachments:[...(entry?.attachments||[])],key:freshKey(),creation:null,conflict:null};
-    $("etab").replaceChildren(...draftTabs(b));fillFields(initial);$("etitle").textContent=entry?"Edit entry":"New entry";$("ecrumb").textContent=b.name;
+    for(const id of ["entry-settings","entry-details","entry-references","entry-files"])$(id).open=false;
+    $("etab").replaceChildren(...draftTabs(b));fillFields(initial);$("etitle").textContent=entry?"Edit entry":"New entry";
     $("conflict").hidden=true;$("savehint").textContent="";alertText("eerror","");lockEditor(false);drawFiles();
     $("editor").showModal();$("etitleinput").focus();
   }
@@ -415,6 +509,8 @@
   }
   function drawFiles() {
     const ul=$("filelist");ul.replaceChildren();if(!draft)return;
+    const count=draft.attachments.length-draft.removed.size+draft.queued.length;
+    $("attachment-summary").textContent=count?count+(count===1?" file":" files"):"";
     function tile(url,target,label) {
       const t=el(target?"a":"span",null,"file-tile");
       if(target){t.href=target;t.target="_blank";t.rel="noopener";t.title="View "+label;t.setAttribute("aria-label",t.title);}
@@ -534,11 +630,10 @@
   });
 
   const orgActions={newbook:"New workbook",renamebook:"Rename workbook",newtab:"Add tab",renametab:"Rename tab"};
-  function openOrg(action) {
+  function openOrg(action,{bookId=state.bookId,tabId=state.tabId,previous="",revision}={}) {
     if(!book())return;
-    const previous=action==="renamebook"?book().name:action==="renametab"?tabName(state.tabId):"";
-    org={action,bookId:state.bookId,tabId:state.tabId,previous,key:freshKey(),pending:null};
-    $("organise").open=false;$("otitle").textContent=orgActions[action];$("oname").value=previous;
+    org={action,bookId,tabId,revision,key:freshKey(),pending:null};
+    $("otitle").textContent=orgActions[action];$("oname").value=previous;
     $("osave").textContent=action.startsWith("new")?"Create":"Save";alertText("oerror","");
     $("organizer").showModal();$("oname").focus();$("oname").select();
   }
@@ -549,23 +644,32 @@
     const name=$("oname").value.trim();if(!name){alertText("oerror","Enter a name.");return;}
     lockOrg(true);alertText("oerror","");
     try {
-      const {action,bookId,tabId,previous}=org,creating=action.startsWith("new");
+      const {action,bookId,tabId,revision}=org,creating=action.startsWith("new");
       const urls={newbook:"/api/workbooks",newtab:"/api/workbooks/"+bookId+"/tabs",renamebook:"/api/workbooks/"+bookId,renametab:"/api/tabs/"+tabId};
       if(creating && org.pending && org.pending!==name) {org.key=freshKey();}
       org.pending=name;
-      const saved=await request(urls[action],{method:creating?"POST":"PATCH",json:creating?{name}:{name,previousName:previous},headers:creating?{"Idempotency-Key":org.key}:{}});
+      const saved=await request(urls[action],{method:creating?"POST":"PATCH",json:creating?{name}:{name,revision},headers:creating?{"Idempotency-Key":org.key}:{}});
       if(action==="newbook"){state.bookId=saved.workbook.id;state.tabId=saved.workbook.tabs?.[0]?.id??null;}
       if(action==="newtab"){state.bookId=bookId;state.tabId=saved.tab.id;}
-      saveSelection();resetFilters();$("organizer").close();org=null;await refreshEntries({catalog:true});announce(name+" saved.");
-    }catch(err){alertText("oerror",err.message);if(err.status===409)refreshEntries({catalog:true,quiet:true});}
+      if(creating){saveSelection();resetFilters();}
+      $("organizer").close();org=null;
+      await Promise.all([refreshEntries({catalog:true,quiet:!creating}),workspaceManager?.reload(action==="newbook"?saved.workbook.id:bookId)]);
+      announce(name+" saved.");
+    }catch(err){
+      alertText("oerror",err.message);
+      if(err.status===409){refreshEntries({catalog:true,quiet:true});workspaceManager?.reload();}
+    }
     finally{lockOrg(false);}
   }
-  const workspaceManager=window.ChiefLogWorkspaces?.bind({request,bookId:()=>state.bookId,onSaved:()=>refreshEntries({catalog:true,quiet:true})});
-  $("configure").addEventListener("click",()=>{$("organise").open=false;workspaceManager?.open();});
-  assignment=window.IOSShipPicker?.mount($("entry-assignment"),{onChange:()=>{}});
+  const workspaceManager=window.ChiefLogWorkspaces?.bind({request,bookId:()=>state.bookId,onOrganise:openOrg,onSaved:()=>refreshEntries({catalog:true,quiet:true})});
+  $("configure").addEventListener("click",()=>workspaceManager?.open());
+  assignment=window.IOSShipPicker?.mount($("entry-assignment"),{onChange:updateReferenceSummary});
   if(!assignment)$("entry-assignment").textContent="The plan tools could not load. Reopen the log from the ship's server to set equipment and locations.";
-  window.addEventListener("shipcatalogchange",event=>{updateShip(event.detail);render();});
+  window.addEventListener("shipcatalogchange",event=>{updateShip(event.detail);updateReferenceSummary();render();});
   $("add-step").addEventListener("click",()=>addStep());
+  for(const id of ["edate","etab","etype","epriority","eprogress"])$(id).addEventListener("change",updateSettingsSummary);
+  $("edate").addEventListener("invalid",()=>{$("entry-settings").open=true;});
+  $("edescription").addEventListener("input",updateJobSummary);
   $("entries-view").addEventListener("click",()=>selectView("entries"));
   $("stats-view").addEventListener("click",()=>selectView("statistics"));
   $("fromdate").value=today();$("todate").value=today();
@@ -582,23 +686,27 @@
   $("book").addEventListener("change",()=>{
     state.bookId=Number($("book").value);state.tabId=null;pickValidScope();setScopeView();saveSelection();showScopes();state.limit=pageSize;refreshEntries();
   });
-  for(const id of ["newbook","renamebook","newtab","renametab"])$(id).addEventListener("click",()=>openOrg(id));
   $("tabplus").addEventListener("click",()=>openOrg("newtab"));
-  document.addEventListener("click",e=>{if(!$("organise").contains(e.target))$("organise").open=false;});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape" && $("organise").open){$("organise").open=false;$("organise").querySelector("summary").focus();}});
+  document.addEventListener("click",e=>{if(!$("log-options").contains(e.target) && !e.target.closest("dialog"))$("log-options").open=false;});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape" && $("log-options").open && !document.querySelector("dialog[open]")){$("log-options").open=false;$("log-options").querySelector("summary").focus();}});
   $("orgform").addEventListener("submit",saveOrg);$("ox").addEventListener("click",closeOrg);$("ocancel").addEventListener("click",closeOrg);
   $("organizer").addEventListener("cancel",e=>{e.preventDefault();closeOrg();});
-  $("refresh").addEventListener("click",()=>refreshEntries({catalog:true}));$("retry").addEventListener("click",()=>refreshEntries({catalog:true}));
-  $("daymode").addEventListener("click",()=>setMode("day"));$("allmode").addEventListener("click",()=>setMode("all"));
-  $("day").addEventListener("change",()=>{if(!validDay($("day").value))$("day").value=today();setMode("day");});
-  $("today").addEventListener("click",()=>setDay(today()));$("prev").addEventListener("click",()=>changeDay(-1));$("next").addEventListener("click",()=>changeDay(1));
-  $("filtertoggle").addEventListener("click",()=>{
-    const bar=$("filterbar");bar.hidden=!bar.hidden;$("filtertoggle").setAttribute("aria-expanded",String(!bar.hidden));
+  $("refresh").addEventListener("click",()=>{
+    $("log-options").open=false;$("log-options").querySelector("summary").focus();refreshEntries({catalog:true});
   });
+  $("retry").addEventListener("click",()=>refreshEntries({catalog:true}));
+  $("daymode").addEventListener("click",()=>setMode("day"));$("allmode").addEventListener("click",()=>showPreset("all"));
+  $("date-toggle").addEventListener("click",()=>setPanel("date-toggle","date-controls",$("date-controls").hidden));
+  $("unfinished").addEventListener("click",()=>showPreset("unfinished"));
+  $("day").addEventListener("change",()=>{if(!validDay($("day").value))$("day").value=today();setMode("day");});
+  $("today").addEventListener("click",()=>showPreset("today"));$("prev").addEventListener("click",()=>changeDay(-1));$("next").addEventListener("click",()=>changeDay(1));
+  $("filtertoggle").addEventListener("click",()=>setPanel("filtertoggle","filterbar",$("filterbar").hidden));
   $("clearfilters").addEventListener("click",()=>resetFilters(false));
-  for(const id of ["ftype","fpriority","fprogress","fequipment","flocation"])$(id).addEventListener("change",()=>{state.limit=pageSize;render();});
+  for(const id of filterIds)$(id).addEventListener("change",()=>{if(id==="fprogress")unfinishedShortcut=false;state.limit=pageSize;render();});
   $("search").addEventListener("input",()=>{state.limit=pageSize;render();});
   $("add").addEventListener("click",()=>openEntry());
+  $("undo-progress").addEventListener("click",()=>{if(undoProgress)changeProgress(undoProgress.entry,undoProgress.previous,$("undo-progress"));});
+  $("dismiss-feedback").addEventListener("click",()=>{announce("");$("add").focus({preventScroll:true});});
   $("entryform").addEventListener("submit",sendEntry);
   for(const id of ["ecancel","ex"])$(id).addEventListener("click",cancelEditor);
   $("editor").addEventListener("cancel",e=>{e.preventDefault();cancelEditor();});
@@ -606,9 +714,10 @@
   for(const name of ["dragenter","dragover","drop"])document.addEventListener(name,event=>{
     if(!Array.from(event.dataTransfer?.types||[]).includes("Files"))return;
     event.preventDefault();
-    const area=$("drop");
-    if(!draft || busy || !area.contains(event.target)){area.classList.remove("drag");if(event.dataTransfer)event.dataTransfer.dropEffect="none";return;}
-    if(event.dataTransfer)event.dataTransfer.dropEffect="copy";
+    const area=$("drop"), section=$("entry-files");
+    if(!draft || busy || !section.contains(event.target)){area.classList.remove("drag");event.dataTransfer.dropEffect="none";return;}
+    section.open=true;
+    event.dataTransfer.dropEffect="copy";
     area.classList.toggle("drag",name!=="drop");if(name==="drop")addFiles(event.dataTransfer.files);
   });
   $("drop").addEventListener("dragleave",event=>{if(!$("drop").contains(event.relatedTarget))$("drop").classList.remove("drag");});
@@ -621,7 +730,7 @@
   });
   window.ChiefLogPrint?.bind(printView);
   window.addEventListener("beforeunload",e=>{if(isDirty() || busy){e.preventDefault();e.returnValue="";}});
-  const autoRefresh=()=>{if(location.protocol!=="file:" && !document.hidden && !draft && !org && !state.loading && !document.querySelector("dialog[open]") && !$("organise").open)refreshEntries({catalog:true,quiet:true});};
+  const autoRefresh=()=>{if(location.protocol!=="file:" && !document.hidden && !draft && !org && !state.loading && !document.querySelector("dialog[open]"))refreshEntries({catalog:true,quiet:true});};
   document.addEventListener("visibilitychange",autoRefresh);window.addEventListener("focus",autoRefresh);window.setInterval(autoRefresh,45000);
   async function start() {
     await refreshEntries({catalog:true});
@@ -631,7 +740,7 @@
     try {
       const {entry}=await request("/api/entries/"+raw);
       const target=state.books.find(b=>b.tabs.some(t=>t.id===entry.tabId));
-      if(!target){announce("This job is in an archived workbook or tab. Restore it in Manage workbook to edit it.");return;}
+      if(!target){announce("This job is in an archived workbook or tab. Restore it in Manage workbooks to edit it.");return;}
       state.bookId=target.id;state.tabId=entry.tabId;saveSelection();view="entries";setDay(entry.date);showScopes();
       await refreshEntries();if(dataReady())openEntry(entry);
     }catch(err){announce(err.message);}

@@ -6,7 +6,7 @@
 
   const toolRoot = new URL('.', document.currentScript.src);
   const tools = [
-    ['chief-log.html', 'Chief Officer’s log'],
+    ['chief-log.html', 'Chief’s Log Book'],
     ['inventory.html', 'Inventory'],
     ['mooring.html', 'Mooring ropes'],
     ['ship-plans.html', 'Ship plans'],

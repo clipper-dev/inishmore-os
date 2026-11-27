@@ -35,16 +35,19 @@ including the crew roster, log and attachments. Use the trusted onboard LAN.
 
 3  KEEP A DAILY LOG
 
-Use a workbook for a continuing log and tabs for ongoing areas of work.
-Give each entry its working date. Add a to-do or planned job, select priority
-and progress, enter notes, and drop photos or files into the entry editor.
-There is a 25 MiB limit per file. Save the entry and check its attachment list.
-For outstanding work from earlier days, select All dates, then Filters and
-All unfinished under Progress. Search also matches attachment filenames.
+Choose a workbook and tab in the Chief’s Log Book. Select New entry, enter a
+title and add any handover notes. Check the date and tab at the top of the
+editor. Open Entry settings to change the date, tab, type, priority or
+progress. Open Attachments to add photos or files up to 25 MiB per file.
 
-Set the desired tab or workbook scope and filters before opening the print/PDF
-report. The report uses the selected entries. Photos can appear on the report;
-other attachments are listed by filename and remain downloadable in the log.
+Select Unfinished to see open work across all dates in the selected tab or
+workbook. Use Mark done in the list and Undo if you need to restore the
+previous progress. Choose dates opens the single-day and date-range controls.
+Search also matches attachment filenames.
+
+Set the tab or workbook, dates and filters, then choose Print / PDF under
+Log options. The report uses the selected entries and can include photos.
+Other attachments appear by filename and remain downloadable in the log.
 
 4  DATABASE AND EXISTING INSTALLATIONS
 
@@ -188,14 +191,14 @@ editor. The Node host shares the directory and pins with other workstations.
 
 12  DIARY WORKSPACES, CHECKLISTS AND REPORTS
 
-In the Chief Officer's log choose Manage workbook to create or rename a
-workbook or tab. Organise workbooks and tabs lets you change the order and
-archive or restore them. Archived work can be brought back for review.
+Use Manage workbooks to create, rename, reorder or archive workbooks and
+tabs. Select a workbook in the dialog to see its tabs. Turn on Show archived
+workbooks and tabs to restore one.
 
-In an entry, Additional description holds a fuller job brief. In Checklist,
-use Add step, type the first task and press Enter for the next one. Tick a
-step in the editor or job list when finished. The job's overall progress
-is set separately, so completed steps can be reviewed before closing a job.
+Open Description and checklist in the entry editor for a fuller job brief
+and checklist. Use Add step, type the first task and press Enter for the next
+one. Tick a step in the editor or job list when finished. The job's overall
+progress is set separately so you can review steps before closing a job.
 
 Choose a workbook/tab scope, day or date range and any search or filters.
 Statistics shows entries by progress, priority and type, plus checklist
