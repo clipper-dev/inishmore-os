@@ -215,7 +215,6 @@ function Show-InishmoreTrayStatus {
     if (-not $Tray.Presented) {
         $Tray.Presented = $true
         $Tray.NotifyIcon.Visible = $true
-        $Tray.Window.Show()
     }
     # The launcher is already polling the host. Update the display on that same loop.
     [Windows.Forms.Application]::DoEvents()

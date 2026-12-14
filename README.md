@@ -4,13 +4,17 @@ Deck operations workspace for the Isle of Inishmore.
 
 ## Start on Windows
 
-1. Keep `app`, `runtime` and `scripts` beside **Start-Inishmore.cmd**.
-2. Double-click **Start-Inishmore.cmd**. If your Git checkout has an update, choose **Yes** to install it or **No** to start the installed version. The launcher creates the database on first use and opens the dashboard in your default browser.
-3. The host window shows the installed version, address and port. Minimize it to the Windows notification area and double-click its icon to restore it. Select **Stop host** to end the session. Other onboard PCs can use the listed **Onboard LAN** addresses.
+Download the repository ZIP, extract the entire folder to a short local path
+on Windows x64 and double-click Start-Inishmore.cmd. The dashboard opens in
+your browser. Double-click the notification area icon to show the host window,
+LAN addresses and Stop host control. Keep the host on a trusted network.
 
-The usual address on the host is `http://localhost:3000/`. Use the same address each time so that your browser finds its saved fire-door inspections, local drafts and display settings. Keep the service on the trusted onboard network.
-
-For automatic update checks, put the portable `git.exe` beside `Start-Inishmore.cmd` with its required runtime files. The launcher uses that executable and the current branch's configured Git upstream. It offers fast-forward updates on clean checkouts. Extracted folders, missing portable Git and unavailable remotes start the installed version.
+ZIP installs check clipper-dev/inishmore-os main at startup and every five
+minutes. Changes to app/ automatically restart the host and briefly interrupt
+clients. Refresh open pages after an update. The launcher keeps working offline
+using the last successful release under %LOCALAPPDATA%\InishmoreOS\updates.
+Use --skip-update to run the extracted app instead. Download a new ZIP for
+launcher or runtime changes. Developer Git checkouts retain manual review.
 
 Use `.\Start-Inishmore.cmd --console` for the animated terminal display. Press **Q** or **Ctrl+C** to stop it. Add `--skip-update` to skip the check for this launch.
 
@@ -36,7 +40,7 @@ Use the same database setting as the running host. In Fire doors, use **Save ins
 | --- | --- |
 | `app/web/` | Dashboard, tool pages, ship drawings and bundled reference files |
 | `app/server/` | SQLite storage and tool APIs |
-| `runtime/` | Portable Node executable and its license |
+| `runtime/` | Node 26.13.1 with npm and MinGit 2.56.1.2 x64 |
 | `scripts/` | Windows launcher, Git updater and tray window |
 | `docs/` | Operating guide |
 | `reference/` | Original order-calculator spreadsheets |

@@ -21,7 +21,7 @@ function Get-ReleaseVersion {
     param([string]$Commit)
 
     try {
-        $manifest = Get-Content -LiteralPath (Join-Path $root 'app\version.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $manifest = Get-Content -LiteralPath (Join-Path (Split-Path -Parent $serverPath) 'version.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         $release = 'v' + $manifest.version
         if (-not $manifest.version) { $release = 'Unversioned' }
     } catch {
@@ -78,6 +78,7 @@ function Show-LauncherOutcome {
 
     Show-LauncherStatus $Phase $Message $Details $Url
     if ($tray) {
+        & $tray.RestoreWindow
         while (-not $tray.StopRequested) {
             Start-Sleep -Milliseconds 140
             Show-LauncherStatus $Phase $Message $Details $Url
@@ -213,12 +214,20 @@ function Start-LauncherHost {
         $details = @("Open on this PC: $($record.url)", "Port: $($record.port)")
         foreach ($address in $record.lan) { $details += "Onboard LAN: $address" }
         $details += "${databaseLabel}: $($record.database)", "Node.js $($record.node)", $UpdateMessage
-        $browserMessage = Open-LauncherBrowser $record.url
+        if (-not $script:opened) {
+            $browserMessage = Open-LauncherBrowser $record.url
+            $script:opened = $true
+        }
         if ($browserMessage) { $details += $browserMessage }
 
         if ($phase -eq 'Existing') {
             Show-LauncherOutcome $phase 'Inishmore OS is already running.' $details $record.url
             return
+        }
+        # Commit a staged release only after the supervised host reports ready.
+        if ($portable -and $revision) {
+            [IO.File]::WriteAllText($pointer, $revision)
+            $script:previous = $revision
         }
         while (-not $process.HasExited) {
             Read-HostOutput $monitor
@@ -227,12 +236,47 @@ function Start-LauncherHost {
                 Show-LauncherStatus 'Starting' 'Stopping the host'
                 return
             }
+            if ($portable -and [DateTime]::UtcNow -ge $nextCheck) {
+                try {
+                    if (-not $worker) {
+                        $worker = [Diagnostics.Process]::new()
+                        $worker.StartInfo.FileName = $bundledNode
+                        $worker.StartInfo.Arguments = '"' + $PSScriptRoot + '\stage-update.cjs" "' + $cache + '" ' + $checked + ' ' + $revision
+                        $worker.StartInfo.UseShellExecute = $false
+                        $worker.StartInfo.CreateNoWindow = $true
+                        $worker.StartInfo.RedirectStandardOutput = $true
+                        [void]$worker.Start()
+                    } elseif ($worker.HasExited) {
+                        $candidate = $worker.StandardOutput.ReadToEnd().Trim()
+                        if ($worker.ExitCode -ne 0) { throw 'Check failed' }
+                        if ($candidate -cmatch '^[0-9a-f]{40}$') {
+                            $script:pending = $candidate
+                            return
+                        }
+                        if ($candidate -cmatch '^=([0-9a-f]{40})$') {
+                            $checked = $Matches[1]
+                        }
+                        $details[-1] = 'Up to date with main.'
+                        $worker.Dispose()
+                        $worker = $null
+                        $script:nextCheck = [DateTime]::UtcNow.AddMinutes(5)
+                    }
+                } catch {
+                    if ($worker) { $worker.Dispose(); $worker = $null }
+                    $details[-1] = 'Update unavailable. Retrying in five minutes.'
+                    $script:nextCheck = [DateTime]::UtcNow.AddMinutes(5)
+                }
+            }
             Start-Sleep -Milliseconds 140
         }
         Read-HostOutput $monitor
         if ($monitor.LastError) { throw $monitor.LastError }
         throw "The host stopped unexpectedly (exit $($process.ExitCode))."
     } finally {
+        if ($worker) {
+            try { if (-not $worker.HasExited) { $worker.Kill() } } catch {}
+            $worker.Dispose()
+        }
         if ($childStarted -and -not $process.HasExited) {
             try { $process.StandardInput.Close() } catch {}
             if (-not $process.WaitForExit(5000)) { $process.Kill() }
@@ -270,17 +314,51 @@ try {
         }
         try {
             Show-LauncherStatus 'Starting' 'Checking the installation'
-            $update = Invoke-InishmoreGitUpdate -Root $root -Skip:($env:INISHMORE_SKIP_UPDATE -eq '1') -Progress {
-                param($message)
-                Show-LauncherStatus 'Git' $message
-            } -Confirm {
-                param($branch, $count, $commit)
-                Confirm-LauncherUpdate $branch $count $commit
+            $portable = -not (Test-Path -LiteralPath (Join-Path $root '.git')) -and $env:INISHMORE_SKIP_UPDATE -ne '1'
+            if ($portable) {
+                $cache = Join-Path $env:LOCALAPPDATA "InishmoreOS\updates\$($lockId.Substring(0,16))"
+                $pointer = Join-Path $cache 'active'
+                $previous = ''
+                if (Test-Path -LiteralPath $pointer) {
+                    $saved = [IO.File]::ReadAllText($pointer)
+                    if ($saved -cmatch '^[0-9a-f]{40}$' -and (Test-Path -LiteralPath "$cache\$saved\app\server.js")) {
+                        $previous = $saved
+                    }
+                }
+                $pending = $previous
+                $nextCheck = [DateTime]::UtcNow
+                $message = 'Automatic updates from main enabled.'
+                do {
+                    $revision = $pending
+                    $checked = $revision
+                    $pending = ''
+                    $serverPath = Join-Path $root 'app\server.js'
+                    if ($revision) { $serverPath = "$cache\$revision\app\server.js" }
+                    $version = Get-ReleaseVersion ($revision -replace '^(.{8}).*$', '$1')
+                    try { Start-LauncherHost $message }
+                    catch {
+                        if (-not $revision -or $revision -eq $previous) { throw }
+                        $pending = $previous
+                        $message = 'Update failed to start. Restored previous app.'
+                        $nextCheck = [DateTime]::UtcNow.AddMinutes(5)
+                        if (-not $pending) { $pending = 'bundled' }
+                    }
+                    $again = [bool]$pending
+                    if ($pending -eq 'bundled') { $pending = '' }
+                } while ($again -and -not (Test-StopRequested))
+            } else {
+                $update = Invoke-InishmoreGitUpdate -Root $root -Skip:($env:INISHMORE_SKIP_UPDATE -eq '1') -Progress {
+                    param($message)
+                    Show-LauncherStatus 'Git' $message
+                } -Confirm {
+                    param($branch, $count, $commit)
+                    Confirm-LauncherUpdate $branch $count $commit
+                }
+                if ($update.Fatal) { throw $update.Message }
+                $version = Get-ReleaseVersion $update.Commit
+                $message = if ($updateHold) { $updateHold } else { $update.Message }
+                if (-not (Test-StopRequested)) { Start-LauncherHost $message }
             }
-            if ($update.Fatal) { throw $update.Message }
-            $version = Get-ReleaseVersion $update.Commit
-            $message = if ($updateHold) { $updateHold } else { $update.Message }
-            if (-not (Test-StopRequested)) { Start-LauncherHost $message }
         } finally {
             $mutex.ReleaseMutex()
         }

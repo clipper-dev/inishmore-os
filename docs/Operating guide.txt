@@ -8,15 +8,18 @@ You can keep the previous application folder for rollback.
 
 For an existing installation, make a database backup as shown in section 5
 before the first start of this release. Stop the old host first.
-Double-click Start-Inishmore.cmd. A clean Git checkout with an update
-offers Yes to install it and No to open the installed version. Extracted
-folders and unavailable remotes open the installed version. Update checks
-use the portable git.exe next to Start-Inishmore.cmd. Keep its required
-runtime files with it.
+Download the repository ZIP, extract the entire folder to a short local path
+on Windows x64 and double-click Start-Inishmore.cmd. The dashboard opens in
+your browser. Double-click the notification area icon to show the host window,
+LAN addresses and Stop host control. Keep the host on a trusted network.
 
-The animated host window shows the software version, addresses and port.
-Use Minimize to tray to hide it in the Windows notification area while
-the tools are in use. Double-click the tray icon to restore the window.
+ZIP installs check clipper-dev/inishmore-os main at startup and every five
+minutes. Changes to app/ automatically restart the host and briefly interrupt
+clients. Refresh open pages after an update. The launcher keeps working offline
+using the last successful release under %LOCALAPPDATA%\InishmoreOS\updates.
+Use --skip-update to run the extracted app instead. Download a new ZIP for
+launcher or runtime changes. Developer Git checkouts retain manual review.
+
 Use Stop host when the tools are no longer needed. For a terminal
 window, run Start-Inishmore.cmd --console and press Q or Ctrl+C to stop.
 
