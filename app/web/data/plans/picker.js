@@ -68,27 +68,53 @@ window.IOSShipPicker = (() => {
   }
 
   // All map calculations are in fractions of the image element itself, even while the viewport scrolls.
-  function mapView(host,{initialSection,initialPoint=null,markers=()=>[],onChange=()=>{},onMark=()=>{},onSection=()=>{}}={}) {
+  function mapView(host,{atlas=false,initialSection,initialPoint=null,markers=()=>[],onChange=()=>{},onMark=()=>{},onSection=()=>{}}={}) {
     const list=sections(),held=point(initialPoint);
     let section=sectionById(held?.sectionId || initialSection) || list[0];
-    let pin=held, percent=100, scrollEpoch=0, pan=null;
+    let pin=held, percent=100, scrollEpoch=0, pan=null, showPins=true, dragged=false;
     const outer=el('div',undefined,'ship-map');
     const bar=el('div',undefined,'ship-map-tools');
     const selector=el('select'), zoom=el('select');
     for(const s of list) selector.append(opt(s.id,s.label));
-    const zoomLevels=[100,150,200,400,800];
+    const zoomLevels=[100,150,200,300,400,600,800,1200,1600];
     for(const n of zoomLevels) zoom.append(opt(n,n===100?'Fit width':n+'%'));
     const customZoom=opt('custom','');customZoom.disabled=true;customZoom.hidden=true;zoom.append(customZoom);
     if(section)selector.value=section.id;
-    bar.append(label('Deck or ship view',selector),label('Zoom',zoom));
+    const tabs=el('div',undefined,'ship-tabs');
+    if(atlas) {
+      tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Decks and ship views');
+      tabs.append(el('span','Deck','ship-tabs-title'));
+      const short={'double-bottom':'Double bottom','profile-port':'Port','profile-starboard':'Starboard','bow-view':'Bow'};
+      for(const s of list) {
+        const tab=button(short[s.id] || s.id.slice(5),()=>switchSection(s.id),'ship-tab');
+        tab.setAttribute('aria-label',s.label);tab.title=s.label;tab.dataset.section=s.id;
+        tabs.append(tab);
+      }
+      bar.append(tabs);
+    } else bar.append(label('Deck or ship view',selector));
+    const controls=el('div',undefined,'ship-zoom');
+    const minus=button('−',()=>changeZoom([...zoomLevels].reverse().find(n=>n<percent)));
+    const plus=button('+',()=>changeZoom(zoomLevels.find(n=>n>percent)));
+    minus.setAttribute('aria-label','Zoom out');plus.setAttribute('aria-label','Zoom in');
+    zoom.setAttribute('aria-label','Zoom');
+    controls.append(minus,zoom,plus);bar.append(controls);
     const view=el('div',undefined,'ship-viewport'), stage=el('div',undefined,'ship-stage');
     const img=el('img'), layer=el('div',undefined,'ship-markers');
     img.draggable=false;stage.tabIndex=0;stage.setAttribute('role','group');
     stage.setAttribute('aria-label','Drawing. Click to place a pin. With the drawing focused, press Enter to place a pin and use the arrow keys to adjust it.');
     stage.append(img,layer);view.append(stage);
-    const hint=el('p','Scroll to zoom and middle-drag to pan. Click to place a pin, or focus the drawing and press Enter, then use the arrow keys.','ship-help');
+    const hint=el('p',matchMedia('(pointer:coarse)').matches ?
+      'Use + or − to zoom · Swipe to pan · Tap to place a pin' :
+      'Scroll to zoom · Drag to pan · Click to place a pin','ship-help');
+    const caption=el('div',undefined,'ship-caption');
+    const viewName=el('strong');
+    const toggle=button('Hide pins',()=>{
+      showPins=!showPins;toggle.textContent=showPins?'Hide pins':'Show pins';drawMarks();
+    },'ship-link');
+    caption.append(viewName,hint);
+    if(atlas)caption.append(toggle);
     const error=el('p',undefined,'ship-error');error.setAttribute('role','status');
-    outer.append(bar,view,hint,error);host.replaceChildren(outer);
+    outer.append(bar,view,caption,error);host.replaceChildren(outer);
     function groups() {
       const clusters=new Map();
       for(const item of markers(section.id) || []) {
@@ -102,8 +128,10 @@ window.IOSShipPicker = (() => {
     function drawMarks() {
       layer.replaceChildren();
       if(!section)return;
-      for(const group of groups()) {
+      let onMarker=false;
+      for(const group of showPins ? groups() : []) {
         const first=group[0];
+        if(pin && Math.abs(first.x-pin.x)<.000001 && Math.abs(first.y-pin.y)<.000001)onMarker=true;
         const mark=el('button',group.length>1?String(group.length):first.type==='job'?'J':first.type==='equipment'?'E':'L','ship-marker ship-'+first.type);
         mark.type='button';mark.style.left=(first.x*100)+'%';mark.style.top=(first.y*100)+'%';
         mark.title=group.map(row=>row.name).join(' · ');mark.setAttribute('aria-label',mark.title);
@@ -112,10 +140,13 @@ window.IOSShipPicker = (() => {
       }
       if(pin && pin.sectionId===section.id) {
         const selected=el('span',undefined,'ship-selected-marker');
+        if(onMarker)selected.classList.add('ship-on-marker');
         selected.setAttribute('aria-hidden','true');selected.style.left=pin.x*100+'%';selected.style.top=pin.y*100+'%';layer.append(selected);
       }
     }
     function applyZoom() {
+      minus.disabled=percent<=zoomLevels[0];
+      plus.disabled=percent>=zoomLevels.at(-1);
       stage.style.width=percent+'%';
       customZoom.textContent=Math.round(percent)+'%';
       zoom.value=zoomLevels.includes(percent)?String(percent):customZoom.value;
@@ -125,6 +156,8 @@ window.IOSShipPicker = (() => {
       error.textContent='';
       if(!section){error.textContent='The drawing list could not be loaded. Extract the complete Inishmore OS folder.';return;}
       selector.value=section.id;stage.style.aspectRatio=section.width+' / '+section.height;
+      for(const tab of tabs.querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.section===section.id));
+      viewName.textContent=section.label;
       img.alt=section.label+' · Isle of Inishmore general arrangement';
       img.src=section.src;applyZoom();
       drawMarks();
@@ -154,10 +187,12 @@ window.IOSShipPicker = (() => {
       if(pin)center(pin);
     }
     selector.addEventListener('change',()=>switchSection(selector.value));
-    zoom.addEventListener('change',()=>{
+    function changeZoom(next){
+      if(!next)return;
       const anchor=pin || {x:(view.scrollLeft+view.clientWidth/2)/stage.offsetWidth,y:(view.scrollTop+view.clientHeight/2)/stage.offsetHeight};
-      percent=Number(zoom.value);applyZoom();center(anchor);
-    });
+      percent=next;applyZoom();center(anchor);
+    }
+    zoom.addEventListener('change',()=>changeZoom(Number(zoom.value)));
     view.addEventListener('wheel',event=>{
       if(!section || !event.deltaY)return;
       event.preventDefault();
@@ -180,20 +215,26 @@ window.IOSShipPicker = (() => {
       if(view.hasPointerCapture(event.pointerId))view.releasePointerCapture(event.pointerId);
     }
     view.addEventListener('pointerdown',event=>{
-      if(!section || event.button!==1 || pan)return;
-      event.preventDefault();
-      scrollEpoch++;
+      dragged=false;
+      if(!section || pan || ![0,1].includes(event.button) || event.pointerType==='touch' ||
+        event.target.closest('button') || !stage.contains(event.target))return;
+      if(event.button===1)event.preventDefault();
       pan={id:event.pointerId,x:event.clientX,y:event.clientY};
-      view.setPointerCapture(event.pointerId);
-      view.classList.add('ship-panning');
     });
     view.addEventListener('pointermove',event=>{
       if(pan?.id!==event.pointerId)return;
-      if(!(event.buttons&4)){endPan(event);return;}
+      if(!(event.buttons&5)){endPan(event);return;}
+      if(!dragged){
+        if(Math.hypot(pan.x-event.clientX,pan.y-event.clientY)<4)return;
+        dragged=true;scrollEpoch++;
+        view.setPointerCapture(event.pointerId);
+        view.classList.add('ship-panning');
+      }
       view.scrollLeft+=pan.x-event.clientX;
       view.scrollTop+=pan.y-event.clientY;
       pan.x=event.clientX;pan.y=event.clientY;
     });
+    view.addEventListener('pointerleave',event=>{if(!dragged)endPan(event);});
     view.addEventListener('pointerup',endPan);
     view.addEventListener('pointercancel',endPan);
     view.addEventListener('lostpointercapture',endPan);
@@ -201,7 +242,7 @@ window.IOSShipPicker = (() => {
     img.addEventListener('error',()=>{error.textContent='The drawing could not be opened. Check the plans/assets folder.';});
     img.addEventListener('load',()=>{error.textContent='';});
     stage.addEventListener('click',event=>{
-      if(!section || event.target.closest('button'))return;
+      if(!section || (dragged && event.detail) || event.target.closest('button'))return;
       const box=stage.getBoundingClientRect();
       if(box.width && box.height)selectPoint({x:(event.clientX-box.left)/box.width,y:(event.clientY-box.top)/box.height});
     });
@@ -265,39 +306,55 @@ window.IOSShipPicker = (() => {
   }
 
   async function editRecord(kind,previous=null,defaults={}) {
-    const directory=await catalog();
+    let directory=await catalog();
     const equipment=kind==='equipment',title=(previous?'Edit ':'New ')+(equipment?'equipment':'location');
     const d=dialog(title),form=el('form',undefined,'ship-form');
     const name=el('input');name.required=true;name.maxLength=350;name.value=previous?.name || '';name.autocomplete='off';
     form.append(label('Name',name));
     const category=el('input'),location=el('select'),section=el('select');
-    let pin=point(previous || defaults),sectionId=(previous || defaults).sectionId || '';
+    const savedPin=equipment ? previous?.planPin : previous;
+    let pin=point(!previous || defaults.placeHere ? defaults : savedPin);
+    const sectionId=(previous || defaults).sectionId || '';
+    const notes=el('textarea');
+    notes.maxLength=40000;notes.rows=3;notes.value=previous?.notes || '';
     const hint=el('p',undefined,'ship-help');
     if(equipment) {
       category.maxLength=120;category.value=previous?.category || defaults.category || '';
       const suggested=el('datalist');suggested.id='shipcategories-'+dialog.seq;
-      for(const k of [...new Set(directory.equipment.map(e=>e.category).filter(Boolean))].sort())suggested.append(opt(k,k));
+      for(const k of [...new Set(['Life-saving appliances','Fire-fighting equipment',...directory.equipment.map(e=>e.category).filter(Boolean)])].sort())suggested.append(opt(k,k));
       category.setAttribute('list',suggested.id);form.append(label('Category',category),suggested);
       fillSelect(location,directory.locations,previous?.locationId || defaults.locationId || null,'No assigned location');
       const add=button('New location',async()=>{
-        try {const result=await editRecord('location',null,defaults);if(result)fillSelect(location,(await catalog()).locations,result.id,'No assigned location');}
+        try {const result=await editRecord('location',null,defaults);if(result){
+          directory=await catalog();
+          fillSelect(location,directory.locations,result.id,'No assigned location');updateHint();
+        }}
         catch(err){status(hint,err.message,true);}
       },'ship-link');
       form.append(label('Location',location),add);
     }else{
       section.append(opt('','No drawing selected'));for(const s of sections())section.append(opt(s.id,s.label));
       section.value=sectionId;form.append(label('Deck or ship view',section));
-      function updateHint(){hint.textContent=pin?pointLabel(pin):'Choose a point to show this location as a pin.';}
-      const choose=button('Place on drawing',async()=>{
-        const selected=await pickPoint(pin,{sectionId:section.value,locations:(await catalog()).locations});
-        if(selected){pin=selected;section.value=pin.sectionId;updateHint();}
-      });
-      const clear=button('Clear pin',()=>{pin=null;updateHint();},'ship-link');
       section.addEventListener('change',()=>{if(pin?.sectionId!==section.value)pin=null;updateHint();});
-      const ops=el('div',undefined,'ship-actions');ops.append(choose,clear);form.append(ops);updateHint();
     }
+    function inherited(){return rowById(directory.locations,idOf(location.value));}
+    function updateHint(){
+      clear.hidden=!pin;
+      choose.textContent=pin?'Move pin':'Place on drawing';
+      hint.textContent=pin?pointLabel(pin):equipment && point(inherited())?
+        'Using location pin · '+pointLabel(inherited()):'No pin on the drawing.';
+    }
+    const choose=button('Place on drawing',async()=>{
+      const initial=pin || (equipment?point(inherited()):null);
+      const selected=await pickPoint(initial,{sectionId:section.value || inherited()?.sectionId || defaults.sectionId,locations:directory.locations});
+      if(selected){pin=selected;section.value=pin.sectionId;updateHint();}
+    });
+    const clear=button('Clear pin',()=>{pin=null;updateHint();},'ship-link');
+    location.addEventListener('change',updateHint);
+    const ops=el('div',undefined,'ship-actions');ops.append(choose,clear);
+    form.append(ops,hint,label('Shared notes',notes));updateHint();
     const message=el('p',undefined,'ship-status');message.setAttribute('role','status');
-    form.append(hint,message);d.body.append(form);
+    form.append(message);d.body.append(form);
     const save=button(previous?'Save changes':'Add '+kind,()=>form.requestSubmit(),'ship-primary');
     const cancel=button('Cancel',()=>d.modal.close());
     d.foot.append(cancel,save);
@@ -309,8 +366,8 @@ window.IOSShipPicker = (() => {
       busy=true;d.close.disabled=cancel.disabled=save.disabled=true;status(message,'Saving…');
       try {
         saved=await saveRecord(kind,previous,equipment?
-          {name:name.value.trim(),category:category.value.trim() || 'Other',locationId:idOf(location.value)}:
-          {name:name.value.trim(),sectionId:section.value || null,x:pin?.x ?? null,y:pin?.y ?? null});
+          {name:name.value.trim(),category:category.value.trim() || 'Other',locationId:idOf(location.value),notes:notes.value,planPin:pin}:
+          {name:name.value.trim(),sectionId:section.value || null,x:pin?.x ?? null,y:pin?.y ?? null,notes:notes.value});
         d.modal.close();
       }catch(err){
         status(message,err.status===409?err.message+' Close and refresh the directory to review the latest record.':err.message,true);
@@ -353,6 +410,8 @@ window.IOSShipPicker = (() => {
     function associatedLocation(){
       const equip=rowById(data.equipment,value.equipmentId);
       const location=rowById(data.locations,value.locationId),equipmentLocation=rowById(data.locations,equip?.locationId);
+      if(point(location) && location.id!==equip?.locationId)return location;
+      if(point(equip?.planPin))return {...equip.planPin,name:equip.name,fromEquipment:true};
       return point(location)?location:point(equipmentLocation)?equipmentLocation:location || equipmentLocation;
     }
     function chooseEquipment(newId) {
@@ -371,7 +430,7 @@ window.IOSShipPicker = (() => {
       const inherited=associatedLocation();
       place.textContent=value.planPin?'Move job pin':'Pin on drawing';remove.hidden=!value.planPin;
       summary.textContent=value.planPin?'Job pin · '+pointLabel(value.planPin):
-        point(inherited)?'Using location pin · '+inherited.name+' · '+pointLabel(inherited):
+        point(inherited)?(inherited.fromEquipment?'Using equipment pin · ':'Using location pin · ')+inherited.name+' · '+pointLabel(inherited):
         inherited?.sectionId?'Location drawing · '+(sectionById(inherited.sectionId)?.label || inherited.sectionId):'';
       root.disabled=disabled;
     }

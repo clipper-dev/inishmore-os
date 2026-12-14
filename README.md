@@ -34,6 +34,21 @@ From PowerShell in this folder, make a backup to a fresh filename.
 
 Use the same database setting as the running host. In Fire doors, use **Save inspection file** to back up an inspection from the browser.
 
+## Ship plans
+
+Open **Ship plans** to switch between 11 decks, the double bottom, both
+profiles and the bow. Select a point to add equipment or a location. Use
+**Edit & notes** on an item to add shared notes and **New job** to prepare
+a linked diary entry. The 2022 general arrangement is a reference drawing.
+Confirm the location and identity of safety equipment against the approved
+onboard LSA/FFE plans before relying on any markers.
+
+The app serves standalone SVG files. To regenerate them from the bundled
+PDF, run `python scripts/export-plans.py` with PyMuPDF 1.26.6, Pillow and
+fonttools installed. No Python dependencies are needed onboard. Retain the
+section IDs, original crop origins and viewBox dimensions when editing
+drawings so saved pins keep their positions.
+
 ## Project files
 
 | Folder | Contents |

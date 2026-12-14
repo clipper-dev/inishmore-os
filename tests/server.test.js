@@ -253,3 +253,96 @@ test('crew and LSA shared records enforce their saved revisions', async t => {
   assert.equal(workbook.mapped.RC.cells.get(workbook.launchCol).text, serial);
   assert.equal(workbook.mapped.FRC.cells.get(workbook.launchCol).text, original.mapped.FRC.cells.get(original.launchCol).text);
 });
+
+test('all 15 GA views are local vector drawings in the legacy pin coordinate frames', async t => {
+  const {request,close}=await start();
+  t.after(close);
+  assert.deepEqual(sections.filter(s=>s.kind==='deck').map(s=>s.id),Array.from({length:11},(_,i)=>'deck-'+(i+1)));
+  assert.equal(sections.length,15);
+  for(const s of sections){
+    assert.equal(s.src,'plans/assets/'+s.id+'.svg');
+    const response=await request('/data/'+s.src,200);
+    assert.match(response.headers.get('content-type'),/^image\/svg\+xml/);
+    const svg=await response.text();
+    assert.ok(svg.includes('viewBox="0 0 '+s.width+' '+s.height+'"'),s.id);
+    assert.match(svg,/<path data-layer=/);
+    assert.doesNotMatch(svg,/<(?:image|script|foreignObject)\b|data:image|\.webp/i);
+  }
+});
+
+test('shared equipment notes and independent pins survive restart and move linked jobs only',async t=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'inishmore-plans-'));
+  const dbPath=path.join(dir,'plans.db');
+  let host=await start({dbPath});
+  t.after(async()=>{await host.close();await rm(dir,{recursive:true,force:true});});
+  const api=(...args)=>host.json(...args);
+  const catalog=await api('/api/ship/catalog',200);
+  const room=catalog.locations.find(l=>l.name==='Pump room · Deck 1');
+  const pin={sectionId:'deck-7',x:0.21,y:0.57};
+  const moved={sectionId:'deck-8',x:0,y:1};
+  const {equipment}=await api('/api/ship/equipment',201,{method:'POST',body:{
+    name:'Test fitting',locationId:room.id,planPin:pin,notes:'First line\r\nNext line'
+  }});
+  const pathEq='/api/ship/equipment/'+equipment.id;
+  const patch=(status,fields)=>api(pathEq,status,{method:'PATCH',body:{revision:1,...fields}});
+  const {workbooks}=await api('/api/workbooks',200);
+  const create=async(title,planPin)=> (await api('/api/entries',201,{method:'POST',body:{
+    tabId:workbooks[0].tabs[0].id,date:'2026-01-15',title,type:'job',
+    equipmentId:equipment.id,locationId:room.id,planPin
+  }})).entry.id;
+  const follows=await create('Inspect',null);
+  const fixed=await create('Stationary',pin);
+  const jobPoint=async id=>{
+    const {sectionId,x,y}=(await api('/api/ship/pins',200)).pins.find(p=>p.entryId===id);
+    return {sectionId,x,y};
+  };
+  assert.deepEqual(await jobPoint(follows),pin);
+  await patch(400,{planPin:{...pin,x:1.1}});
+  await patch(400,{planPin:{...pin,sectionId:'deck-12'}});
+  await patch(400,{notes:123});
+  await patch(200,{planPin:moved});
+  await patch(409,{notes:'stale'});
+  await host.close();
+  host=await start({dbPath});
+  const after=await api('/api/ship/catalog',200);
+  const saved=after.equipment.find(e=>e.id===equipment.id);
+  assert.equal(saved.notes,'First line\nNext line');
+  assert.deepEqual(saved.planPin,moved);
+  assert.deepEqual(after.locations.find(l=>l.id===room.id),room);
+  assert.deepEqual(await jobPoint(follows),moved);
+  assert.deepEqual(await jobPoint(fixed),pin);
+  await patch(200,{revision:saved.revision,planPin:null});
+  assert.deepEqual(await jobPoint(follows),{sectionId:room.sectionId,x:room.x,y:room.y});
+  await api('/api/ship/locations/'+room.id,200,{method:'PATCH',body:{revision:room.revision,x:null,y:null,notes:'Cleared by crew'}});
+  await host.close();
+  host=await start({dbPath});
+  const cleared=(await api('/api/ship/catalog',200)).locations.find(l=>l.id===room.id);
+  assert.equal(cleared.x,null);
+  assert.equal(cleared.notes,'Cleared by crew');
+});
+
+test('legacy catalogues keep crew positions and gain editable GA references',()=>{
+  const {DatabaseSync}=require('node:sqlite');
+  const {createShipCatalog}=require('../app/server/ship-catalog');
+  const db=new DatabaseSync(':memory:');
+  try{
+    db.exec(`
+      CREATE TABLE ios_ship_locations(id INTEGER PRIMARY KEY, source_key TEXT UNIQUE,
+        name TEXT NOT NULL,section_id TEXT,x REAL,y REAL,revision INTEGER NOT NULL DEFAULT 1);
+      CREATE TABLE ios_ship_equipment(id INTEGER PRIMARY KEY, source_key TEXT UNIQUE,
+        name TEXT NOT NULL,category TEXT NOT NULL,location_id INTEGER,revision INTEGER NOT NULL DEFAULT 1,
+        active INTEGER NOT NULL DEFAULT 1,source_state TEXT);
+      INSERT INTO ios_ship_locations VALUES(41,'ga-1-pump-room','Pump room · Deck 1','deck-1',NULL,NULL,1);
+      INSERT INTO ios_ship_locations VALUES(42,'ga-1-aft-engine-room','Crew label','deck-1',0.3,0.6,2);
+      INSERT INTO ios_ship_equipment VALUES(43,NULL,'Custom fitting','Other',42,3,1,NULL);
+    `);
+    createShipCatalog(db);
+    const reference=db.prepare('SELECT * FROM ios_ship_locations WHERE id=41').get();
+    assert.ok(reference.x>0 && reference.x<1 && reference.y>0 && reference.y<1);
+    assert.equal(reference.revision,2);
+    const local=db.prepare('SELECT * FROM ios_ship_locations WHERE id=42').get();
+    assert.deepEqual([local.name,local.x,local.y,local.revision],['Crew label',0.3,0.6,2]);
+    const item=db.prepare('SELECT * FROM ios_ship_equipment WHERE id=43').get();
+    assert.deepEqual([item.location_id,item.plan_pin,item.notes,item.revision],[42,null,'',3]);
+  }finally{db.close();}
+});

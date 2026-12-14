@@ -17,18 +17,32 @@
   </div>
 </header>
 <main id="app-main" tabindex="-1" class="atlas-wrap">
-  <div class="atlas-title"><div><h1>Ship plans</h1><p>General arrangement, equipment and job locations.</p></div><a class="ship-btn" href="plans/assets/general-arrangement.pdf" target="_blank" rel="noopener">Open original PDF</a></div>
-  <section class="atlas-board" aria-label="General arrangement viewer">
+  <div class="atlas-title">
+    <div><h1>Ship plans</h1><p>General arrangement · 2 Dec 2022 · Reference only</p></div>
+    <div class="ship-actions">
+      <a class="ship-btn" id="download-svg" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download SVG</a>
+      <a class="ship-btn" href="plans/assets/general-arrangement.pdf" target="_blank" rel="noopener">Original PDF<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </div>
+  <section class="atlas-board atlas-viewer" aria-label="General arrangement viewer">
     <div id="drawing"></div>
-    <div class="atlas-map-foot"><div class="atlas-legend" aria-label="Map key"><span><i class="ship-location">L</i>Location</span><span><i class="ship-equipment">E</i>Equipment</span><span><i class="ship-job">J</i>Job</span></div><div class="ship-actions"><button type="button" class="ship-btn" id="new-location">New location</button><button type="button" class="ship-btn" id="new-equipment">New equipment</button></div></div>
+    <div class="atlas-map-foot">
+      <div class="atlas-legend" aria-label="Map key">
+        <span><i class="ship-location">L</i>Location</span><span><i class="ship-equipment">E</i>Equipment</span><span><i class="ship-job">J</i>Job</span>
+      </div>
+      <div class="ship-actions">
+        <button type="button" class="ship-btn" id="new-location">New location</button>
+        <button type="button" class="ship-btn ship-primary" id="new-equipment">New equipment</button>
+      </div>
+    </div>
+    <div id="selected-point" class="atlas-selection" hidden aria-live="polite"></div>
   </section>
-  <div id="selected-point" class="atlas-selection" hidden aria-live="polite"></div>
   <section class="atlas-board" aria-labelledby="directory-title">
     <div class="atlas-sectionhead"><h2 id="directory-title">Ship directory</h2><div class="ship-actions"><span id="directory-columns"></span><button type="button" id="reload-directory" class="ship-btn">Refresh</button></div></div>
     <div class="atlas-filters">
-      <label class="ship-label"><span>Search</span><input type="search" id="search" placeholder="Name, equipment or location"></label>
-      <label class="ship-label"><span>Show</span><select id="record-type"><option value="">All records</option><option value="equipment">Equipment</option><option value="location">Locations</option><option value="job">Jobs with pins</option></select></label>
-      <label class="ship-label"><span>Scope</span><select id="scope"><option value="section">Selected drawing</option><option value="all">All drawings and unassigned</option><option value="unassigned">Without a drawing</option></select></label>
+      <label class="ship-label"><span>Search</span><input type="search" id="search" placeholder="Name, notes or category"></label>
+      <label class="ship-label"><span>Show</span><select id="record-type"><option value="">All records</option><option value="equipment">Equipment</option><option value="lsa">LSA and davits</option><option value="ffe">Fire-fighting equipment</option><option value="location">Locations</option><option value="job">Jobs with pins</option></select></label>
+      <label class="ship-label"><span>Scope</span><select id="scope"><option value="section">Selected drawing</option><option value="all">All drawings and unassigned</option><option value="unpinned">All without pins</option><option value="unassigned">Without a drawing</option></select></label>
     </div>
     <p class="ship-status" id="connection" role="status"></p>
     <div id="atlas-rows"></div>

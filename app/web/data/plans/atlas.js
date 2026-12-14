@@ -19,25 +19,43 @@
   const q=new URLSearchParams(location.search);
   const initial=tools.point({sectionId:q.get('section'),x:q.has('x')?Number(q.get('x')):null,y:q.has('y')?Number(q.get('y')):null});
   function mapMatches(row) {
+    if(type.value==='lsa' || type.value==='ffe'){
+      const categories=type.value==='lsa'?['life-saving appliances','davits','lsa']:['fire-fighting equipment','ffe','fire fighting equipment'];
+      return row.type==='equipment' && categories.includes(row.category.toLowerCase()) && matchesText(row);
+    }
     return (!type.value || type.value===row.type) && matchesText(row);
   }
   function matchesText(row) {
     const term=filter.value.trim().toLocaleLowerCase('en-GB');
-    return !term || [row.name,row.category,row.locationName,tools.sectionById(row.sectionId)?.label].join(' ').toLocaleLowerCase('en-GB').includes(term);
+    return !term || [row.name,row.category,row.original?.notes,row.locationName,tools.sectionById(row.sectionId)?.label].join(' ').toLocaleLowerCase('en-GB').includes(term);
   }
-  const map=tools.mapView(byId('drawing'),{initialSection:q.get('section'),initialPoint:initial,
+  const map=tools.mapView(byId('drawing'),{atlas:true,initialSection:q.get('section'),initialPoint:initial,
     markers:id=>rows.filter(r=>r.sectionId===id && tools.point(r) && mapMatches(r)),
-    onSection:()=>{selectedGroup=[];page=0;renderList();},
-    onChange:pin=>{selectedGroup=[];showSelection(pin);},
+    onSection:()=>{updateDownload();page=0;},
+    onChange:pin=>{
+      if(location.protocol!=='file:'){
+        const params=new URLSearchParams({section:map.sectionId});
+        if(pin){params.set('x',pin.x);params.set('y',pin.y);}
+        history.replaceState(null,'','?'+params);
+      }
+      selectedGroup=[];showSelection(pin);renderList();
+    },
     onMark:group=>{selectedGroup=group;showSelection(map.pin);}
   });
+  function updateDownload(){
+    const download=byId('download-svg');
+    download.href=tools.sectionById(map.sectionId).src;
+    download.download='Inishmore-'+map.sectionId+'.svg';
+  }
+  updateDownload();
   function rebuildRows(){
     const locations=new Map(directory.locations.map(l=>[l.id,l]));
     rows=directory.locations.map(l=>({...l,name:l.name,type:'location',locationName:l.name,category:'',original:l}));
     for(const e of directory.equipment){
       const location=locations.get(e.locationId);
+      const pin=tools.point(e.planPin) || location;
       rows.push({type:'equipment',id:e.id,name:e.name,category:e.category,active:e.active,original:e,
-        locationName:location?.name || '',sectionId:location?.sectionId || null,x:location?.x,y:location?.y});
+        locationName:location?.name || '',sectionId:pin?.sectionId || null,x:pin?.x,y:pin?.y});
     }
     for(const job of jobs){
       rows.push({...job,id:job.entryId,type:'job',name:job.title,locationName:locations.get(job.locationId)?.name || ''});
@@ -53,21 +71,41 @@
     const link=node('a','Open job','ship-btn ship-link');
     link.href='chief-log.html?entry='+encodeURIComponent(id);return link;
   }
+  function newJob(row,pin){
+    const link=node('a','New job','ship-btn ship-link');
+    const params=new URLSearchParams({newJob:'1'});
+    if(row)params.set(row.type+'Id',row.id);
+    else for(const key of ['sectionId','x','y'])params.set(key,pin[key]);
+    link.href='chief-log.html?'+params;
+    return link;
+  }
   function showSelection(pin){
+    byId('new-equipment').textContent=pin?'New equipment here':'New equipment';
+    byId('new-location').textContent=pin?'New location here':'New location';
     selected.replaceChildren();selected.hidden=!pin;
     if(!pin)return;
     const content=node('div');
     if(selectedGroup.length){
       for(const r of selectedGroup){
         const p=node('p');p.append(node('b',r.name),document.createTextNode(' · '+cap[r.type]+' '));
-        p.append(r.type==='job'?linkJob(r.id):button('Edit',()=>edit(r.type,r.original)));content.append(p);
+        if(r.type==='job')p.append(linkJob(r.id));
+        else {
+          p.append(button('Edit & notes',()=>edit(r.type,r.original)),newJob(r));
+          if(r.original.notes)p.append(node('span',r.original.notes,'atlas-note'));
+        }
+        content.append(p);
       }
-    }else content.append(node('strong','Selected point'));
+    }else content.append(node('strong','Selected point'),newJob(null,pin));
     content.append(node('small',tools.pointLabel(pin)));
-    selected.append(content,button('New location here',()=>edit('location',null,pin)));
+    selected.append(content,button('Clear selection',()=>map.select(map.sectionId)));
   }
   function renderList() {
-    const visible=rows.filter(row=>mapMatches(row) && (scope.value==='all' || (scope.value==='unassigned'?!row.sectionId:row.sectionId===map.sectionId)));
+    const visible=rows.filter(row=>{
+      if(!mapMatches(row))return false;
+      if(scope.value==='unpinned')return !tools.point(row);
+      if(scope.value==='unassigned')return !row.sectionId;
+      return scope.value==='all' || row.sectionId===map.sectionId;
+    });
     const perPage=30;page=Math.max(0,Math.min(page,Math.ceil(visible.length/perPage)-1));
     const host=byId('atlas-rows');host.replaceChildren();
     if(!visible.length)host.append(node('p',scope.value==='section'?'No matching records on this drawing. Choose All drawings and unassigned to search the full directory.':'No matching records.','atlas-empty'));
@@ -86,6 +124,7 @@
         for(const key of ['name','type','location','drawing']){
           const td=node('td',text[key]);td.dataset.col=key;
           if(key==='name' && row.type==='equipment' && row.active===false)td.append(node('small','Withdrawn','atlas-row-note'));
+          if(key==='name' && row.original?.notes)td.append(node('small',row.original.notes,'atlas-row-note'));
           tr.append(td);
         }
         const td=node('td');td.dataset.col='actions';const actions=node('div',undefined,'ship-actions');
@@ -93,7 +132,12 @@
           map.select(row.sectionId,tools.point(row));selectedGroup=[row];showSelection(map.pin);
           byId('drawing').scrollIntoView({block:'start'});
         }));
-        actions.append(row.type==='job'?linkJob(row.id):button('Edit',()=>edit(row.type,row.original)));
+        if(row.type==='job')actions.append(linkJob(row.id));
+        else {
+          actions.append(button('Edit & notes',()=>edit(row.type,row.original)),newJob(row));
+          if(row.type==='equipment' && map.pin && !row.original.planPin)
+            actions.append(button('Place here',()=>edit('equipment',row.original,{...map.pin,placeHere:true})));
+        }
         td.append(actions);tr.append(td);body.append(tr);
       }
       wrap.append(table);host.append(wrap);
@@ -107,13 +151,24 @@
   async function edit(kind,previous=null,defaults=null){
     try {
       const proposed={...(defaults || map.pin || {sectionId:map.sectionId})};
+      if(kind==='equipment' && !previous){
+        if(type.value==='lsa')proposed.category='Life-saving appliances';
+        if(type.value==='ffe')proposed.category='Fire-fighting equipment';
+      }
       if(kind==='equipment' && !previous && map.pin) {
         const nearby=directory.locations.filter(l=>tools.point(l) && l.sectionId===map.pin.sectionId && Math.abs(l.x-map.pin.x)<.000001 && Math.abs(l.y-map.pin.y)<.000001);
         if(nearby.length===1)proposed.locationId=nearby[0].id;
       }
       const record=await tools.editRecord(kind,previous,proposed);
       if(record){notice((kind==='location'?'Location':'Equipment')+' saved.');
-        if (kind==='location' && tools.point(record))map.select(record.sectionId,tools.point(record));}
+        const pin=tools.point(kind==='equipment'?record.planPin:record);
+        if(pin){
+          map.select(pin.sectionId,pin);
+          selectedGroup=rows.filter(r=>r.type===kind && r.id===record.id);
+          showSelection(pin);
+        }
+        await load();
+      }
     }catch(err){notice(err.message,true);}
   }
   async function load() {
@@ -146,5 +201,6 @@
   window.addEventListener('shipcatalogchange',e=>{directory=e.detail;rebuildRows();});
   window.IOSColumns?.mount({host:byId('directory-columns'),root:byId('atlas-rows'),key:'ship-directory',
     columns:[['name','Name',true],['type','Type'],['location','Location'],['drawing','Drawing'],['actions','Actions']]});
+  window.addEventListener('pageshow',event=>{if(event.persisted)void load();});
   showSelection(initial);void load();
 })();

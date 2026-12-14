@@ -84,6 +84,7 @@ function listPlanPins(db) {
     SELECT e.id AS entryId,e.title,t.workbook_id AS workbookId,e.tab_id AS tabId,
       e.location_id AS locationId,e.equipment_id AS equipmentId,e.plan_pin AS planPin,
       l.section_id AS ls,l.x AS lx,l.y AS ly,
+      eq.plan_pin AS gearPin,eq.location_id AS gearLocationId,
       eqLocation.section_id AS es,eqLocation.x AS ex,eqLocation.y AS ey
     FROM co_entries e
     JOIN co_tabs t ON t.id=e.tab_id
@@ -92,15 +93,18 @@ function listPlanPins(db) {
     LEFT JOIN ios_ship_equipment eq ON eq.id=e.equipment_id
     LEFT JOIN ios_ship_locations eqLocation ON eqLocation.id=eq.location_id
     WHERE t.archived=0 AND w.archived=0 AND
-      (e.plan_pin IS NOT NULL OR l.x IS NOT NULL OR eqLocation.x IS NOT NULL)
+      (e.plan_pin IS NOT NULL OR eq.plan_pin IS NOT NULL OR l.x IS NOT NULL OR eqLocation.x IS NOT NULL)
     ORDER BY e.date DESC,e.id DESC
   `).all();
   const pins=[];
-  for (const {planPin,ls,lx,ly,es,ex,ey,...entry} of rows) {
+  for (const {planPin,gearPin,gearLocationId,ls,lx,ly,es,ex,ey,...entry} of rows) {
     const direct=planPin && JSON.parse(planPin);
     const location=ls && lx!=null && ly!=null ? {sectionId:ls,x:lx,y:ly} : null;
     const equipment=es && ex!=null && ey!=null ? {sectionId:es,x:ex,y:ey} : null;
-    const point=direct || location || equipment;
+    // A job may override the item's normal location. Otherwise prefer
+    // the precise fitting over its enclosing space.
+    const override=entry.locationId!==gearLocationId && location;
+    const point=direct || override || (gearPin && JSON.parse(gearPin)) || location || equipment;
     if (point) pins.push({...entry,...point});
   }
   return pins;

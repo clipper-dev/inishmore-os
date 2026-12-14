@@ -108,42 +108,58 @@
   {
    "key": "ga-1-pump-room",
    "name": "Pump room · Deck 1",
-   "sectionId": "deck-1"
+   "sectionId": "deck-1",
+   "x": 0.473371,
+   "y": 0.476025
   },
   {
    "key": "ga-1-aft-engine-room",
    "name": "Aft engine room · Deck 1",
-   "sectionId": "deck-1"
+   "sectionId": "deck-1",
+   "x": 0.288398,
+   "y": 0.462821
   },
   {
    "key": "ga-1-forward-engine-room",
    "name": "Forward engine room · Deck 1",
-   "sectionId": "deck-1"
+   "sectionId": "deck-1",
+   "x": 0.370661,
+   "y": 0.476025
   },
   {
    "key": "ga-2-e-r-workshop",
    "name": "E.R. workshop · Deck 2",
-   "sectionId": "deck-2"
+   "sectionId": "deck-2",
+   "x": 0.445802,
+   "y": 0.425532
   },
   {
    "key": "ga-2-e-r-store",
    "name": "E.R. store · Deck 2",
-   "sectionId": "deck-2"
+   "sectionId": "deck-2",
+   "x": 0.484609,
+   "y": 0.448181
   },
   {
    "key": "ga-2-engine-control-room-e-c-r",
    "name": "Engine control room (E.C.R.) · Deck 2",
-   "sectionId": "deck-2"
+   "sectionId": "deck-2",
+   "x": 0.472392,
+   "y": 0.655456
   },
   {
    "key": "ga-2-dry-provision",
    "name": "Dry provision · Deck 2",
-   "sectionId": "deck-2"
+   "sectionId": "deck-2",
+   "x": 0.600192,
+   "y": 0.487303
   },
   {
    "key": "ga-2-shop-store",
    "name": "Shop store · Deck 2",
-   "sectionId": "deck-2"
+   "sectionId": "deck-2",
+   "x": 0.558989,
+   "y": 0.643789
   },
   {
    "key": "ga-3-chain-locker",
@@ -153,7 +169,9 @@
   {
    "key": "ga-3-harbour-control-room",
    "name": "Harbour control room · Deck 3",
-   "sectionId": "deck-3"
+   "sectionId": "deck-3",
+   "x": 0.834097,
+   "y": 0.772211
   },
   {
    "key": "ga-3-entrance-to-bow-thruster-room",
@@ -163,12 +181,16 @@
   {
    "key": "ga-5-paint-store",
    "name": "Paint store · Deck 5",
-   "sectionId": "deck-5"
+   "sectionId": "deck-5",
+   "x": 0.387925,
+   "y": 0.224157
   },
   {
    "key": "ga-5-garbage-disposal",
    "name": "Garbage disposal · Deck 5",
-   "sectionId": "deck-5"
+   "sectionId": "deck-5",
+   "x": 0.541638,
+   "y": 0.224719
   },
   {
    "key": "ga-7-central-beverage-cooling-room",
@@ -178,27 +200,37 @@
   {
    "key": "ga-8-port-embarkation-platform",
    "name": "Port embarkation platform · Deck 8",
-   "sectionId": "deck-8"
+   "sectionId": "deck-8",
+   "x": 0.77492,
+   "y": 0.289519
   },
   {
    "key": "ga-8-starboard-embarkation-platform",
    "name": "Starboard embarkation platform · Deck 8",
-   "sectionId": "deck-8"
+   "sectionId": "deck-8",
+   "x": 0.777492,
+   "y": 0.833816
   },
   {
    "key": "ga-8-galley",
    "name": "Galley · Deck 8",
-   "sectionId": "deck-8"
+   "sectionId": "deck-8",
+   "x": 0.578296,
+   "y": 0.37927
   },
   {
    "key": "ga-8-drivers-lounge",
    "name": "Drivers’ lounge · Deck 8",
-   "sectionId": "deck-8"
+   "sectionId": "deck-8",
+   "x": 0.709003,
+   "y": 0.370585
   },
   {
    "key": "ga-9-crew-galley",
    "name": "Crew galley · Deck 9",
-   "sectionId": "deck-9"
+   "sectionId": "deck-9",
+   "x": 0.515757,
+   "y": 0.390415
   },
   {
    "key": "ga-9-linen",
@@ -208,7 +240,9 @@
   {
    "key": "ga-10-emergency-generator",
    "name": "Emergency generator · Deck 10",
-   "sectionId": "deck-10"
+   "sectionId": "deck-10",
+   "x": 0.203458,
+   "y": 0.521851
   },
   {
    "key": "ga-10-crew-s-living-room",
@@ -218,7 +252,9 @@
   {
    "key": "ga-11-sky-lounge",
    "name": "Sky lounge · Deck 11",
-   "sectionId": "deck-11"
+   "sectionId": "deck-11",
+   "x": 0.593477,
+   "y": 0.414425
   },
   {
    "key": "deck-3-port",
@@ -279,6 +315,48 @@
    "key": "deck-10-port",
    "name": "Deck 10 · Port",
    "sectionId": "deck-10"
+  },
+  {
+   "key": "ga-4-storage-port",
+   "name": "Aft storage · Port · Deck 4",
+   "sectionId": "deck-4",
+   "x": 0.042931,
+   "y": 0.189691
+  },
+  {
+   "key": "ga-4-storage-starboard",
+   "name": "Aft storage · Starboard · Deck 4",
+   "sectionId": "deck-4",
+   "x": 0.04152,
+   "y": 0.857045
+  },
+  {
+   "key": "ga-6-plumber",
+   "name": "Plumber workshop / store · Deck 6",
+   "sectionId": "deck-6",
+   "x": 0.720133,
+   "y": 0.227115
+  },
+  {
+   "key": "ga-6-co2",
+   "name": "CO₂ room · Deck 6",
+   "sectionId": "deck-6",
+   "x": 0.44311,
+   "y": 0.891657
+  },
+  {
+   "key": "ga-9-first-aid",
+   "name": "First aid · Deck 9",
+   "sectionId": "deck-9",
+   "x": 0.607715,
+   "y": 0.495208
+  },
+  {
+   "key": "ga-7-sprinkler-test",
+   "name": "Sprinkler test room · Deck 7",
+   "sectionId": "deck-7",
+   "x": 0.546144,
+   "y": 0.338874
   }
  ],
  "equipment": [
@@ -1877,6 +1955,61 @@
    "name": "Bow door",
    "category": "Cargo access",
    "locationKey": null
+  },
+  {
+   "key": "ga-life-jackets-7-port",
+   "name": "Life jackets · Deck 7 · Port (GA 2022)",
+   "category": "Life-saving appliances",
+   "locationKey": "deck-7-port",
+   "planPin": {
+    "sectionId": "deck-7",
+    "x": 0.935841,
+    "y": 0.318499
+   }
+  },
+  {
+   "key": "ga-life-jackets-7-starboard",
+   "name": "Life jackets · Deck 7 · Starboard (GA 2022)",
+   "category": "Life-saving appliances",
+   "locationKey": "deck-7-starboard",
+   "planPin": {
+    "sectionId": "deck-7",
+    "x": 0.936631,
+    "y": 0.760322
+   }
+  },
+  {
+   "key": "ga-life-jackets-8-port",
+   "name": "Life jackets · Deck 8 · Port (GA 2022)",
+   "category": "Life-saving appliances",
+   "locationKey": "deck-8-port",
+   "planPin": {
+    "sectionId": "deck-8",
+    "x": 0.94373,
+    "y": 0.318471
+   }
+  },
+  {
+   "key": "ga-life-jackets-8-starboard",
+   "name": "Life jackets · Deck 8 · Starboard (GA 2022)",
+   "category": "Life-saving appliances",
+   "locationKey": "deck-8-starboard",
+   "planPin": {
+    "sectionId": "deck-8",
+    "x": 0.94373,
+    "y": 0.793283
+   }
+  },
+  {
+   "key": "ga-fireman-outfit",
+   "name": "Fireman’s outfit · Deck 10 (GA 2022)",
+   "category": "Fire-fighting equipment",
+   "locationKey": "deck-10",
+   "planPin": {
+    "sectionId": "deck-10",
+    "x": 0.611946,
+    "y": 0.533419
+   }
   }
  ]
 }

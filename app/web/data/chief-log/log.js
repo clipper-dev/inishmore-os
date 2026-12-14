@@ -235,7 +235,8 @@
     const equipmentPlace=gear?.locationId ? state.ship.locations.find(r=>r.id===gear.locationId) : null;
     const located=place || equipmentPlace;
     const hasPoint=loc => loc?.sectionId && Number.isFinite(loc.x) && Number.isFinite(loc.y);
-    const pin=entry.planPin || (hasPoint(place)?place:hasPoint(equipmentPlace)?equipmentPlace:null);
+    const override=hasPoint(place) && place.id!==gear?.locationId ? place : null;
+    const pin=entry.planPin || override || gear?.planPin || (hasPoint(place)?place:hasPoint(equipmentPlace)?equipmentPlace:null);
     const name=sectionId => (window.IOSPlanSections||[]).find(s=>s.id===sectionId)?.label || sectionId;
     const pinLabel=pin?name(pin.sectionId)+" · "+Math.round(pin.x*100)+"% across, "+Math.round(pin.y*100)+"% down":"";
     return {equipmentName:gear?.name || (entry.equipmentId?"Equipment #"+entry.equipmentId:""),
@@ -465,9 +466,9 @@
   }
   function draftTabs(b) {return b.tabs.map(t=>option(t.id,t.name));}
   function defaultFields() {return {date:dateMode==="day" && validDay($("day").value)?$("day").value:today(),type:"todo",tabId:state.tabId==="all"?book().tabs[0].id:state.tabId,title:"",notes:"",priority:"normal",progress:"planned"};}
-  function openEntry(entry=null) {
+  function openEntry(entry=null,defaults={}) {
     const b=book();if(!b?.tabs.length)return;
-    const initial=entry||defaultFields();
+    const initial=entry||{...defaultFields(),...defaults};
     draft={bookId:b.id,bookName:b.name,base:entry,initial:{...initial},queued:[],removed:new Set(),attachments:[...(entry?.attachments||[])],key:freshKey(),creation:null,conflict:null};
     for(const id of ["entry-settings","entry-details","entry-references","entry-files"])$(id).open=false;
     $("etab").replaceChildren(...draftTabs(b));fillFields(initial);$("etitle").textContent=entry?"Edit entry":"New entry";
@@ -735,7 +736,21 @@
   async function start() {
     await refreshEntries({catalog:true});
     if(!location.search)return;
-    const raw=new URLSearchParams(location.search).get("entry");
+    const query=new URLSearchParams(location.search);
+    if(query.get('newJob')==='1' && dataReady()){
+      const equipment=state.ship.equipment.find(e=>e.id===Number(query.get('equipmentId')));
+      const place=state.ship.locations.find(l=>l.id===Number(query.get('locationId')));
+      const pin=query.has('x') && query.has('y') && window.IOSShipPicker?.point({
+        sectionId:query.get('sectionId'),x:Number(query.get('x')),y:Number(query.get('y'))
+      });
+      if(!equipment && !place && !pin){announce('The selected plan item is unavailable. Refresh Ship plans.');return;}
+      if(!book().tabs.length){announce('Create a tab for the new job first.');return;}
+      openEntry(null,{type:'job',date:today(),equipmentId:equipment?.id ?? null,
+        locationId:place?.id ?? equipment?.locationId ?? null,planPin:pin || null});
+      history.replaceState(null,'',location.pathname);
+      return;
+    }
+    const raw=query.get("entry");
     if(!raw||!/^\d+$/.test(raw))return;
     try {
       const {entry}=await request("/api/entries/"+raw);

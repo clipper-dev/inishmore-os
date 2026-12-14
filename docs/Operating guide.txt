@@ -174,23 +174,29 @@ completed record. In the browser print window select Save as PDF to save a file.
 
 11  GENERAL ARRANGEMENT AND JOB PINS
 
-Open Ship plans to browse Decks 1-11, both ship-side profiles, the bow and
-the double-bottom arrangement. Select the drawing, then zoom to read the
-labels. Open original PDF gives access to the full four-sheet drawing.
+Open Ship plans and select a deck number, Double bottom, Port, Starboard or Bow.
+Scroll or use + and - to zoom. Drag to pan. Hide pins to read the linework.
+Download SVG saves just the current base drawing. Original PDF opens all four
+sheets. Use the approved onboard plans for safety decisions. These reference
+views are based on the 2 December 2022 general arrangement, not a current
+LSA/FFE register. GA 2022 markers indicate printed labels only. Verify
+positions, equipment identities and quantities onboard.
 
-Select a point on a drawing and use New location here to name it. For
-keyboard placement, focus the drawing, press Enter and adjust with the arrow
-keys. Use New equipment to link a fitting to a named location. You can also
-edit an existing location to place its pin. The directory starts with 276
-equipment records and 56 locations drawn from the ship's existing registers
-and general arrangement. Where only a deck, side or area was known, the
-initial entry carries that information and leaves the precise position open.
+Select a point and choose New equipment here or New location here. On a
+keyboard, focus the drawing and press Enter, then adjust with the arrow keys.
+To place an existing appliance, select a point, set Scope to All drawings and
+unassigned, search the directory and choose Place here beside the equipment.
+Check the drawing and save. Use the category Life-saving appliances or
+Fire-fighting equipment for the corresponding Show filter. The LSA filter
+also includes davits. To move an item, choose Edit & notes then Move pin.
+Clearing an equipment pin restores its named location's pin if available.
 
-When editing a job, select the equipment and/or location. A job can use a
-linked location's pin or have its own point on a drawing. Show > Jobs with
-pins in Ship plans displays jobs on that drawing; Open job returns to the
-diary entry. Creating locations and equipment is also available in the job
-editor. The Node host shares the directory and pins with other workstations.
+Select a marker to see the records there. A number means several records
+share a point. Edit & notes saves shared notes on the selected item or place.
+New job opens the diary with the reference filled in. Enter a title, check
+the workbook tab and date and save. A job linked to an item follows its pin
+unless the job has its own point or another pinned location. Open job returns
+to the diary. Refresh the directory to see changes from other workstations.
 
 12  DIARY WORKSPACES, CHECKLISTS AND REPORTS
 
