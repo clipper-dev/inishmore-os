@@ -1,50 +1,108 @@
 (() => {
   'use strict';
-
   const shell = document.querySelector('.app-shell');
   if (!shell) return;
 
   const toolRoot = new URL('.', document.currentScript.src);
-  const tools = [
-    ['chief-log.html', 'Chief’s Log Book'],
-    ['inventory.html', 'Inventory'],
-    ['mooring.html', 'Mooring ropes'],
-    ['ship-plans.html', 'Ship plans'],
-    ['changeover.html', 'Crew changeover'],
-    ['fire-doors.html', 'Fire doors'],
-    ['Inishmore-LSA-Planner.html', 'LSA launch planner']
-  ];
-
-  const menu = document.createElement('details');
-  menu.className = 'app-tools';
-  const summary = document.createElement('summary');
-  summary.textContent = 'Tools';
-  const nav = document.createElement('nav');
-  nav.className = 'app-tools-nav';
-  nav.setAttribute('aria-label', 'Switch shipboard tool');
-
-  for (const [file, label] of tools) {
-    const link = document.createElement('a');
-    link.href = new URL(file, toolRoot).href;
-    link.textContent = label;
-    if (link.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
-    nav.append(link);
+  const paths = {
+    ship:'M3 15l2-5 7-2 7 2 2 5-3 4H6z M7 9V5h10v4 M10 5V3h4v2 M12 8v9 M2 20q2 2 5 0 2 2 5 0 2 2 5 0 3 2 5 0',
+    overview:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
+    log:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v18m3-13h5m-5 4h5',
+    inventory:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4',
+    mooring:'M3 20h18M4 17h16M7 17v-6m10 6v-6M5 9a7 3 0 1 1 14 0A7 3 0 0 1 5 9ZM5 12c0 4 14 4 14 0M10 3h4',
+    plans:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
+    crew:'M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M16 4a3.5 3.5 0 0 1 0 7m1 3q5 0 5 6',
+    fire:'M3 21h18M6 21V3h12v18M9 6h6v15M12 13h.5',
+    lsa:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5.6 5.6l3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6',
+    sidebar:'M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 4v16'
+  };
+  function icon(key) {
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d',paths[key]);
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    svg.classList.add('os-icon');
+    svg.append(path);
+    return svg;
   }
-  menu.append(summary, nav);
-  shell.querySelector('.app-shell-inner').append(menu);
-
-  document.addEventListener('click', (event) => {
-    if (menu.open && !menu.contains(event.target)) menu.open = false;
-  });
-  menu.addEventListener('keydown', (event) => {
-    if (menu.open && event.key === 'Escape') {
-      menu.open = false;
-      summary.focus();
+  const tools = [
+    ['overview','../Inishmore-OS.html','Overview'],
+    ['log','chief-log.html','Chief’s Log Book'],
+    ['inventory','inventory.html','Inventory'],
+    ['mooring','mooring.html','Mooring ropes'],
+    ['plans','ship-plans.html','Ship plans'],
+    ['crew','changeover.html','Crew changeover'],
+    ['fire','fire-doors.html','Fire doors'],
+    ['lsa','Inishmore-LSA-Planner.html','LSA launch planner']
+  ];
+  const inner=shell.querySelector('.app-shell-inner');
+  const brand=inner.querySelector('.app-brand');
+  const mark=brand.querySelector('.app-flag');
+  mark.replaceChildren(icon('ship'));
+  const nav=document.createElement('nav');
+  nav.id='os-navigation';
+  nav.setAttribute('aria-label','Workspace');
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='os-toggle';
+  toggle.setAttribute('aria-controls',nav.id);
+  toggle.append(icon('sidebar'));
+  const home=!!document.querySelector('.home-wrap');
+  for(const [key,file,label] of tools){
+    if(key==='log' || key==='crew'){
+      const group=document.createElement('span');
+      group.textContent=key==='log'?'Operations':'Crew & safety';
+      nav.append(group);
+    }
+    const link=document.createElement('a');
+    link.href=new URL(file,toolRoot).href;
+    link.title=label;
+    link.append(icon(key),label);
+    if((home && key==='overview') || link.pathname===location.pathname){
+      link.setAttribute('aria-current','page');
+      document.body.dataset.tool=key;
+    }
+    nav.append(link);
+    document.querySelector('.home-wrap [data-col="'+key+'"] .glyph')?.replaceChildren(icon(key));
+  }
+  const status=document.createElement('span');
+  status.className='os-status';
+  status.setAttribute('role','status');
+  status.textContent='Checking host…';
+  inner.append(toggle,nav,status);
+  const desktop=matchMedia('(min-width: 1150px)');
+  function setOpen(open,persist=false){
+    nav.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.title=(open?'Hide':'Show')+' sidebar';
+    toggle.setAttribute('aria-label',toggle.title);
+    document.body.classList.toggle('os-sidebar',desktop.matches && open);
+    if(persist && desktop.matches){
+      try{localStorage.setItem('inishmore:sidebar',open?'open':'closed');}catch{}
+    }
+  }
+  function restore(){
+    let expanded=true;
+    try{expanded=localStorage.getItem('inishmore:sidebar')!=='closed';}catch{}
+    setOpen(desktop.matches && expanded);
+  }
+  desktop.addEventListener('change',restore);
+  restore();
+  toggle.addEventListener('click',()=>setOpen(nav.hidden,true));
+  function dismiss(event){
+    if(!desktop.matches && !nav.hidden && !shell.contains(event.target))setOpen(false);
+  }
+  document.addEventListener('click',dismiss);
+  document.addEventListener('focusin',dismiss);
+  shell.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !desktop.matches && !nav.hidden){
+      setOpen(false);toggle.focus();
     }
   });
-  nav.addEventListener('click', () => { menu.open = false; });
-
-  const status = document.querySelector('[data-app-connection]');
+  const date=document.querySelector('#overview-date');
+  if(date)date.textContent=new Intl.DateTimeFormat('en-GB',{dateStyle:'full'}).format(new Date());
   let help;
 
   function showHelp(text) {
@@ -60,7 +118,6 @@
   }
 
   function setStatus(state, text) {
-    if (!status) return;
     status.dataset.state = state;
     status.textContent = text;
   }
@@ -71,7 +128,10 @@
     return;
   }
 
-  if (!status) return;
+  function unavailable() {
+    setStatus('offline', 'Host unavailable');
+    showHelp('On the host PC, open Start-Inishmore.cmd and leave its window open. On another PC, use the address shown in that window.');
+  }
 
   async function checkHost() {
     try {
@@ -81,15 +141,16 @@
       });
       const health = response.ok && await response.json();
       if (health?.app !== 'inishmore-os' || health.status !== 'ok') throw new Error('Host unavailable');
-      setStatus('connected', 'Connected to host');
+      setStatus('connected', 'Host connected');
       if (help) showHelp('');
     } catch {
-      setStatus('offline', 'Host unavailable');
-      showHelp('On the host PC, open Start-Inishmore.cmd and leave its window open. On another PC, use the address shown in that window.');
+      unavailable();
     }
   }
 
   checkHost();
   window.addEventListener('online', checkHost);
+  window.addEventListener('offline', unavailable);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkHost(); });
   window.addEventListener('pageshow', (event) => { if (event.persisted) checkHost(); });
 })();

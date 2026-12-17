@@ -49,6 +49,10 @@ fonttools installed. No Python dependencies are needed onboard. Retain the
 section IDs, original crop origins and viewBox dimensions when editing
 drawings so saved pins keep their positions.
 
+## Interface design
+
+See the [interface guide and screenshots](docs/UI.md) before changing a screen. It covers navigation, shared styles, accessibility, print and browser checks.
+
 ## Project files
 
 | Folder | Contents |
@@ -57,7 +61,7 @@ drawings so saved pins keep their positions.
 | `app/server/` | SQLite storage and tool APIs |
 | `runtime/` | Node 26.13.1 with npm and MinGit 2.56.1.2 x64 |
 | `scripts/` | Windows launcher, Git updater and tray window |
-| `docs/` | Operating guide |
+| `docs/` | Operating guide, interface guidelines and screenshots |
 | `reference/` | Original order-calculator spreadsheets |
 | `archive/` | Earlier ZIPs and files from the previous distribution layout |
 | `tests/` | Workflow checks using isolated databases and browser storage |

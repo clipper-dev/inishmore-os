@@ -1,0 +1,69 @@
+// Developer check. The installed app does not need Playwright.
+'use strict';
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { createApp } = require('../app/server');
+
+async function check() {
+  const app = createApp({dbPath: ':memory:'});
+  let browser;
+  try {
+    await new Promise((resolve, reject) => {
+      app.server.once('error', reject);
+      app.server.listen(0, '127.0.0.1', resolve);
+    });
+    const origin = 'http://127.0.0.1:' + app.server.address().port;
+    browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH});
+    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      if (response.status() >= 400) errors.push(response.url());
+    });
+    await page.goto(origin);
+    const nav = page.locator('#os-navigation');
+    const toggle = page.locator('.os-toggle');
+    const tools = await page.locator('.tool').evaluateAll(links => links.map(a => a.href));
+    const pages = await nav.locator('a').evaluateAll(links => links.map(a => a.href));
+    assert.ok(tools.length > 0);
+    assert.deepEqual(pages.slice(1), tools);
+    await toggle.click();
+    await page.reload();
+    assert.equal(await nav.isVisible(), false, 'Desktop preference should survive reload');
+    await toggle.click();
+
+    for (const url of pages) {
+      await page.goto(url);
+      await page.waitForSelector('.os-status[data-state=connected]');
+      assert.equal(await nav.locator('[aria-current=page]').count(), 1, url);
+      assert.equal(await page.locator('#app-main h1').count(), 1, url);
+      for (const width of [1440, 1150, 820, 390, 320]) {
+        await page.setViewportSize({width, height: 900});
+        await page.waitForFunction(w => document.body.classList.contains('os-sidebar') === (w >= 1150), width);
+        assert.equal(await nav.isVisible(), width >= 1150, url);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, url);
+      }
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      assert.ok(await nav.isVisible());
+      await page.keyboard.press('Tab');
+      assert.ok(await nav.locator('a:focus').count());
+      await page.keyboard.press('Escape');
+      assert.ok(await toggle.evaluate(button => document.activeElement === button));
+      assert.equal(await nav.isVisible(), false);
+      await page.setViewportSize({width: 1440, height: 900});
+      await nav.waitFor({state: 'visible'});
+      await page.emulateMedia({media: 'print'});
+      assert.equal(await page.locator('.app-shell').isVisible(), false, url);
+      assert.equal(await page.evaluate(() => getComputedStyle(document.body).paddingLeft), '0px', url);
+      await page.emulateMedia({media: 'screen'});
+      console.log('Checked', new URL(url).pathname);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    app.close();
+  }
+}
+check().catch(error => { console.error(error); process.exitCode = 1; });

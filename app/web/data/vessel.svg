@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" preserveAspectRatio="none">
+<title>Isle of Inishmore crossing the Channel</title>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#afd4fa"/><stop offset="1" stop-color="#f7fbff"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#8bc3e7"/><stop offset="1" stop-color="#4c98d3"/></linearGradient>
+  <linearGradient id="hull" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cdddec"/></linearGradient>
+  <linearGradient id="shade"><stop stop-color="#91abc1"/><stop offset="1" stop-color="#e0edf6"/></linearGradient>
+  <pattern id="windows" width="10" height="9" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="6" height="6" rx="1.2" fill="#305274"/></pattern>
+  <pattern id="ports" width="9" height="7" patternUnits="userSpaceOnUse"><circle cx="4" cy="3" r="1.55" fill="#50677e"/></pattern>
+  <g id="boat"><path fill="#e96f26" d="M0 0h36l-6 6H6z"/><path d="M4 0l5-4h19l4 4" fill="#ffae53"/><path d="M11-2h14" stroke="#965631" stroke-width="2"/></g>
+  <g id="gull" fill="none" stroke="#557ca3" stroke-width="1.7" stroke-linecap="round"><path d="M0 0q6 0 10 5 4-7 11-8"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h820v190H0z"/>
+<circle cx="717" cy="72" r="34" fill="#fff7db"/>
+<g fill="#fff" opacity=".66">
+  <path d="M425 57q17-9 35-8 14-18 33-10 23-19 43 3 22 0 32 11l26 4z"/>
+  <path d="M48 89q26-10 55-12 14-21 38-10 13-28 43-22 17 4 24 20 17-7 33 6 13-5 25 7l53 11z"/>
+  <path d="M643 94q23-11 45-8 16-12 29-3 24-15 37 3l45 8z"/>
+</g>
+<use href="#gull" x="305" y="30"/><use href="#gull" transform="translate(335 22) scale(.7)"/><use href="#gull" transform="translate(280 45) scale(.56)"/>
+<path d="M0 168l86-15 100 15 98-7 112 18 214-15 77-17 133-5v55H0" fill="#a2bfd7"/>
+<path d="M600 185l90-24 38-17 52-16 40-5v68H600" fill="#7ca4bf"/>
+<path d="M695 184l19-21 12-12 27-6 18-12 17-2 32-6v62z" fill="#fbf8ee"/>
+<path d="M708 184l18-33 8-1-9 24 28-29-6 29 9-7 15-34-4 30 23-32-7 47 19-29 11-21 7-3v60z" fill="#c3d6df"/>
+<path fill="url(#water)" d="M0 184h820v76H0z"/>
+<path d="M0 202l139-9 164 12 279-7 238-5v2l-141 6-41 8-135-2-267 5L0 210" fill="#c7ebfb"/>
+<path d="M73 218l605-15-57 21-77 3 30 4-252 2 12-4z" fill="#3179ad" opacity=".6"/>
+<g transform="translate(125 -3)">
+  <g fill="none" stroke="#425f7c" stroke-width="2">
+    <path d="M436 108l11-57 12 56m-19-23h14m-13-14h11m-12-10h14m-9-12v-7m24 62V72m-7 7h14M88 167l12-48 4 44m-10-24h12M318 114V84m-9 8h18"/>
+  </g>
+  <path fill="#59758e" d="M26 171h86l19-21h43l27-26h72v61H26z"/>
+  <path fill="#137c78" d="M158 134l14-73h41l18 73z"/>
+  <path d="M170 70l2-9h41l2 9z" fill="#2c485c"/>
+  <path d="M181 82q10-5 24-2v16q-12-2-24 2z" fill="#fff"/><path d="M185 89l9-6 8 7-9 5z" fill="#1b8c78"/>
+  <path d="M22 160h78v-10h80v-30h51v-10h76v-9h173l-3 13 26 53 50 3v19H22" fill="url(#hull)"/>
+  <path d="M202 120h39v-10h66v-9h173l-2 6H311v9H202z" fill="#f8fcff"/>
+  <path d="M411 102v-6h79l-4 11h-67z" fill="#fff"/>
+  <path fill="#2a4c6c" d="M416 100h72l-3 5h-66z"/>
+  <path fill="url(#ports)" d="M229 110h76v9h-76zM313 110h155v9H313z"/>
+  <path fill="url(#windows)" d="M205 125h271v9H205zM200 143h82v9H200zM300 143h131v9H300z"/>
+  <path d="M117 145h74l9-11h282l3 4H200l-8 11h-76z" fill="#56718b"/>
+  <path d="M26 156h73v-6H26zM102 149l8-14h25l6 14zM289 134h34v24h-34z" fill="url(#shade)"/>
+  <path d="M350 140h119l6 15H350z" fill="#7f9aaf"/>
+  <use href="#boat" x="352" y="147"/><use href="#boat" x="391" y="147"/><use href="#boat" x="435" y="147"/><use href="#boat" x="109" y="141"/>
+  <path d="M14 165h484v-5h64l-31 43-12 8H39l-21-14z" fill="url(#hull)"/>
+  <path fill="#2a4c6a" d="M16 183h78l-6 6H17zM473 178h76l-6 7h-67z"/>
+  <path fill="#198e8d" d="M178 145q51 43 149 36l72 13q-179 11-221-49"/>
+  <path fill="#50b7ac" d="M174 154q32 47 164 43l-54 5q-76-2-110-48"/>
+  <path d="M24 201h506l-10 11H38z" fill="#153956"/>
+  <path d="M38 211h482" stroke="#a8524a" stroke-width="3"/>
+  <text x="318" y="177" fill="#137670" font-family="Georgia,serif" font-size="17" font-weight="bold">Irish Ferries</text>
+  <path d="M-48 210l51-4 30 3 39 6h397l33-4 20 1 19-6-10 8 32 2-110 3-517-2z" fill="#f3fcff"/>
+</g>
+<g stroke="#d4f4ff" stroke-width="2.3" stroke-linecap="round"><path d="M63 224h205m-76 10h130m54-12h102m-198 25h137m112-14h90m75-12h103m-61 20h105m-356-2h47m289-34h33"/></g>
+</svg>

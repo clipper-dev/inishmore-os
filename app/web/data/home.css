@@ -1,0 +1,68 @@
+* {box-sizing:border-box}
+.home-wrap :is(h1,h2,h3,p) {margin:0}
+#overview-date {color:var(--os-muted);font-size:14px;font-weight:500}
+.vessel {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;height:clamp(195px,17vw,268px);
+  border-radius:18px;background:linear-gradient(#cce3fa,#edf7ff 74%,#c2e2fb);
+  box-shadow:inset 0 0 0 1px #327fc20a;
+}
+.vessel img {position:absolute;z-index:-2;right:0;bottom:0;width:72%;height:100%;object-fit:fill;mask-image:linear-gradient(to right,transparent,#000 20%)}
+.vessel::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(95deg,#e5f2ff 1%,#e5f2ffed 20%,#e5f2ff00 44%);
+}
+.vessel>div {padding:0 clamp(22px,3vw,52px);color:#122d4c}
+.vessel span {font-size:12px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:#38648c}
+#app-main .vessel h2 {font-size:clamp(28px,2.55vw,42px);font-weight:680;letter-spacing:-.045em;line-height:1.22;margin:6px 0 14px}
+.vessel p {display:flex;align-items:center;gap:10px;color:#385d81;font-size:15px;font-weight:550}
+.vessel svg {color:#5488b9}
+.tool-heading {display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}
+#app-main #tool-title {font-size:21px}
+.links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:3px 16px;align-items:center;
+  padding:18px 22px 18px 18px;border-radius:var(--os-radius);
+  border:1px solid var(--os-line);box-shadow:var(--os-shadow);
+  background:white;color:inherit;text-decoration:none;
+}
+.tool::after {
+  content:"";grid-column:3;grid-row:1/3;
+  width:7px;height:7px;transform:rotate(-45deg);
+  border:solid #9ba3af;border-width:0 1.7px 1.7px 0;
+}
+.tool:hover {border-color:#a3c7f7;box-shadow:0 3px 10px #182a440f}
+.tool:hover::after {border-color:var(--os-blue)}
+.tool h3 {font-size:16px;font-weight:620;line-height:1.25;letter-spacing:-.022em;align-self:end}
+.tool p {font-size:14px;line-height:1.4;color:var(--os-muted);align-self:start}
+.glyph {
+  grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;
+  border-radius:12px;color:white;background:linear-gradient(158deg,var(--top),var(--base));
+  box-shadow:inset 0 1px 2px #ffffff69,inset 0 -1px 2px #0a143318,0 2px 4px #101c3714;
+}
+.home-wrap .glyph .os-icon {width:26px;height:26px;stroke-width:1.6}
+[data-col=log] {--top:#58b3ff;--base:#0866e0}
+[data-col=inventory] {--top:#ffbe55;--base:#eb7904}
+[data-col=mooring] {--top:#57d3cf;--base:#008f97}
+[data-col=plans] {--top:#9291ff;--base:#5652df}
+[data-col=crew] {--top:#65d897;--base:#13a35a}
+[data-col=fire] {--top:#ff8766;--base:#ef3848}
+[data-col=lsa] {--top:#65b8f2;--base:#257dbb}
+@media(max-width:800px) {
+  .links {grid-template-columns:1fr;gap:8px}
+  .tool {padding:14px 18px 14px 14px;column-gap:12px}
+  .tool p {font-size:13px}
+  .overview-heading #overview-date {font-size:12px}
+}
+@media(max-width:670px) {
+  .vessel {height:248px;align-items:start}
+  .vessel>div {padding:18px 20px}
+  .vessel img {width:113%;height:57%}
+  .vessel::after {background:linear-gradient(#e6f2ff 15%,#d6ebff 43%,transparent 66%)}
+  #app-main .vessel h2 {margin:3px 0 6px;font-size:26px}
+  .vessel span {font-size:10px}
+  .vessel p {font-size:13px}
+  .tool-heading {margin:20px 0 12px}
+  #app-main #tool-title {font-size:18px}
+}

@@ -228,7 +228,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   display: block;
   font-size: .82rem;
   font-weight: 640;
-  color: #365557;
+  color: var(--os-muted, #365557);
   margin-bottom: 5px;
 }
 
@@ -248,7 +248,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   top: 11px;
 }
 
-.finder input {
+.finder input[type=search] {
   padding-left: 36px;
 }
 
@@ -343,7 +343,7 @@ td[data-col=name] {
   background: none;
   text-align: left;
   line-height: 1.26;
-  color: #145c56;
+  color: var(--os-blue, #145c56);
   font-weight: 650;
   font-size: 1em;
 }
