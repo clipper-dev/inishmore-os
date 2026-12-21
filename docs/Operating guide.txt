@@ -10,8 +10,10 @@ For an existing installation, make a database backup as shown in section 5
 before the first start of this release. Stop the old host first.
 Download the repository ZIP, extract the entire folder to a short local path
 on Windows x64 and double-click Start-Inishmore.cmd. The dashboard opens in
-your browser. Double-click the notification area icon to show the host window,
-LAN addresses and Stop host control. Keep the host on a trusted network.
+your browser. The command window exits after starting the tray launcher.
+Double-click the notification area icon to see the host details and LAN
+addresses. Closing the host window hides it. Choose Stop host to shut down.
+Keep the host on a trusted network.
 
 ZIP installs check clipper-dev/inishmore-os main at startup and every five
 minutes. Changes to app/ automatically restart the host and briefly interrupt
@@ -19,6 +21,24 @@ clients. Refresh open pages after an update. The launcher keeps working offline
 using the last successful release under %LOCALAPPDATA%\InishmoreOS\updates.
 Use --skip-update to run the extracted app instead. Download a new ZIP for
 launcher or runtime changes. Developer Git checkouts retain manual review.
+
+To upgrade an old launcher, stop the old host and extract the complete ZIP
+into a new folder. Keep the configured database path. Preview ZIPs with
+updates disabled cannot install this change automatically.
+
+On the host PC, right-click the tray icon and choose Check for updates now.
+This runs the same check as the timer and can restart the host. Save open
+work first. At the bottom of Overview, check the version, commit link and
+last check time. The display refreshes within 15 seconds. A matching app
+means the app files match main. A commit outside app/ requires no restart.
+After a restart, Reload app refreshes the open dashboard.
+
+The host window shows the local updates.log path. Each line records a
+timestamp in UTC, the result and revision information. An applied entry
+requires a new host to report ready. A rollback restores the previous
+app. A failed check leaves it running and retries in five minutes. The
+log starts over at 1 MB. An unavailable status means the host cannot
+report checks. Update the launcher ZIP on the host PC.
 
 Use Stop host when the tools are no longer needed. For a terminal
 window, run Start-Inishmore.cmd --console and press Q or Ctrl+C to stop.

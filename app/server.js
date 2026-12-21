@@ -8,6 +8,7 @@ const { createHash } = require('node:crypto');
 const { pipeline } = require('node:stream/promises');
 
 const webRoot = path.join(__dirname, 'web');
+const updateStatus = require('./server/update-status');
 const health = { status: 'ok', app: 'inishmore-os' };
 const allowedFiles = new Map(Object.entries({
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -119,7 +120,7 @@ function staticFiles(root, extraPublic) {
 }
 function createApp({
   dbPath = defaultDbPath(), rootDir = webRoot, publicDir = process.env.INISHMORE_PUBLIC_DIR,
-  server = http.createServer()
+  server = http.createServer(), updates = updateStatus()
 } = {}) {
   const {createLogStore,routeLog} = require('./server/log-db');
   const {initAttachmentStore} = require('./server/log-files');
@@ -148,13 +149,13 @@ function createApp({
         const url = new URL(req.url,'http://localhost');
         if (url.pathname.startsWith('/api/')) {
           res.setHeader('Cache-Control','no-store'); guardWrite(req);
-          if (url.pathname === '/api/health') {
+          if (url.pathname === '/api/health' || url.pathname === '/api/updates') {
             if (req.method !== 'GET' && req.method !== 'HEAD') {
               res.setHeader('Allow', 'GET, HEAD');
               throw fail(405, 'Method not allowed');
             }
             res.setHeader('X-Inishmore-Instance', instance);
-            sendJson(res, 200, health);
+            sendJson(res, 200, url.pathname === '/api/health' ? health : updates);
             return;
           }
           if (await ship.handle(req,res,url,services)) return;
@@ -261,7 +262,7 @@ async function main() {
   let app;
   const databaseCreated = !fs.existsSync(dbPath);
   try {
-    app = createApp({dbPath, server});
+    app = createApp({dbPath, server, updates: updateStatus(supervised ? process.stdin : null)});
   } catch (err) {
     server.close();
     if (err.code === 'MODULE_NOT_FOUND') throw Error('An app file is missing. Extract the whole Inishmore OS folder and try again.', {cause: err});

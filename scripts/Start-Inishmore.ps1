@@ -1,6 +1,19 @@
-param([switch]$ConsoleMode)
+param([switch]$ConsoleMode, [switch]$StartTray)
 
 $ErrorActionPreference = 'Stop'
+# Only this short bootstrap shares the CMD window. Create the tray supervisor
+# without a console, including on PCs using Windows Terminal by default.
+if ($StartTray) {
+    $info = [Diagnostics.ProcessStartInfo]::new()
+    $info.FileName = Join-Path $PSHOME 'powershell.exe'
+    $info.Arguments = '-NoLogo -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"'
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $supervisor = [Diagnostics.Process]::Start($info)
+    $supervisor.Dispose()
+    exit 0
+}
+
 . (Join-Path $PSScriptRoot 'Launcher-Git.ps1')
 . (Join-Path $PSScriptRoot 'Launcher-Tray.ps1')
 
@@ -167,6 +180,26 @@ function Open-LauncherBrowser {
     }
 }
 
+function Publish-UpdateStatus {
+    param($Process, [string]$State, [string]$Message)
+
+    $updates.time = [DateTime]::UtcNow.ToString('o')
+    $updates.state = $State
+    $updates.message = $Message
+    $json = $updates | ConvertTo-Json -Compress
+    # The supervisor already owns this pipe. No HTTP endpoint can initiate a restart.
+    try { $Process.StandardInput.WriteLine($json) } catch {}
+    if ($portable -and $State -ne 'checking') {
+        # Bound local history even on an always-on host.
+        try {
+            if ((Get-Item -LiteralPath $history -ErrorAction SilentlyContinue).Length -gt 1MB) {
+                [IO.File]::WriteAllText($history, '')
+            }
+            [IO.File]::AppendAllText($history, $json + [Environment]::NewLine)
+        } catch {} # A locked log must never stop the host.
+    }
+}
+
 function Start-LauncherHost {
     param([string]$UpdateMessage)
 
@@ -175,6 +208,7 @@ function Start-LauncherHost {
 
     $process = [Diagnostics.Process]::new()
     $childStarted = $false
+    $worker = $null
     try {
         $process.StartInfo.FileName = (Resolve-Path -LiteralPath $nodePath).ProviderPath
         $process.StartInfo.Arguments = '"' + $serverPath + '" --supervised'
@@ -213,7 +247,8 @@ function Start-LauncherHost {
         $databaseLabel = if ($record.databaseCreated) { 'Database created' } else { 'Database' }
         $details = @("Open on this PC: $($record.url)", "Port: $($record.port)")
         foreach ($address in $record.lan) { $details += "Onboard LAN: $address" }
-        $details += "${databaseLabel}: $($record.database)", "Node.js $($record.node)", $UpdateMessage
+        $details += "${databaseLabel}: $($record.database)", "Node.js $($record.node)"
+        if ($portable) { $details += "Update log: $history" }
         if (-not $script:opened) {
             $browserMessage = Open-LauncherBrowser $record.url
             $script:opened = $true
@@ -229,41 +264,68 @@ function Start-LauncherHost {
             [IO.File]::WriteAllText($pointer, $revision)
             $script:previous = $revision
         }
+        if ($portable) {
+            $updates.running = $revision
+            if ($updates.state -eq 'restarting') {
+                $updates.appliedAt = [DateTime]::UtcNow.ToString('o')
+                Publish-UpdateStatus $process 'applied' "Updated to main $($revision.Substring(0,8)). Host restarted."
+            } else {
+                Publish-UpdateStatus $process $updates.state $UpdateMessage
+            }
+        } else {
+            Publish-UpdateStatus $process 'manual' $UpdateMessage
+        }
         while (-not $process.HasExited) {
             Read-HostOutput $monitor
-            Show-LauncherStatus $phase 'The host is running' $details $record.url
+            $summary = $updates.message
+            if ($updates.checkedAt) {
+                $localTime = ([DateTime]::Parse($updates.checkedAt)).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')
+                $summary += "  Last check: $localTime"
+            }
+            if ($tray) { $tray.MenuCheck.Enabled = $portable -and -not $worker }
+            Show-LauncherStatus $phase $summary $details $record.url
             if (Test-StopRequested) {
                 Show-LauncherStatus 'Starting' 'Stopping the host'
                 return
             }
+            if ($portable -and $tray -and $tray.CheckRequested) {
+                $tray.CheckRequested = $false
+                $script:nextCheck = [DateTime]::UtcNow
+            }
             if ($portable -and [DateTime]::UtcNow -ge $nextCheck) {
                 try {
                     if (-not $worker) {
+                        Publish-UpdateStatus $process 'checking' 'Checking GitHub main for updates...'
                         $worker = [Diagnostics.Process]::new()
                         $worker.StartInfo.FileName = $bundledNode
-                        $worker.StartInfo.Arguments = '"' + $PSScriptRoot + '\stage-update.cjs" "' + $cache + '" ' + $checked + ' ' + $revision
+                        $worker.StartInfo.Arguments = '"' + (Join-Path $PSScriptRoot 'stage-update.cjs') + '" "' + $cache + '" "' + $checked + '" "' + $revision + '"'
                         $worker.StartInfo.UseShellExecute = $false
                         $worker.StartInfo.CreateNoWindow = $true
                         $worker.StartInfo.RedirectStandardOutput = $true
                         [void]$worker.Start()
                     } elseif ($worker.HasExited) {
-                        $candidate = $worker.StandardOutput.ReadToEnd().Trim()
-                        if ($worker.ExitCode -ne 0) { throw 'Check failed' }
-                        if ($candidate -cmatch '^[0-9a-f]{40}$') {
-                            $script:pending = $candidate
-                            return
+                        $result = $worker.StandardOutput.ReadToEnd() | ConvertFrom-Json
+                        if ($worker.ExitCode -ne 0 -or $result.head -cnotmatch '^[0-9a-f]{40}$' -or $result.changed -isnot [bool]) {
+                            throw 'Invalid update response'
                         }
-                        if ($candidate -cmatch '^=([0-9a-f]{40})$') {
-                            $checked = $Matches[1]
-                        }
-                        $details[-1] = 'Up to date with main.'
                         $worker.Dispose()
                         $worker = $null
+                        $updates.checkedAt = [DateTime]::UtcNow.ToString('o')
+                        $updates.main = $result.head
                         $script:nextCheck = [DateTime]::UtcNow.AddMinutes(5)
+                        $short = $result.head.Substring(0,8)
+                        if ($result.changed) {
+                            $script:pending = $result.head
+                            Publish-UpdateStatus $process 'restarting' "Downloaded main $short. Restarting host..."
+                            return
+                        }
+                        $checked = $result.head
+                        Publish-UpdateStatus $process 'current' "App matches main $short."
                     }
                 } catch {
                     if ($worker) { $worker.Dispose(); $worker = $null }
-                    $details[-1] = 'Update unavailable. Retrying in five minutes.'
+                    $updates.checkedAt = [DateTime]::UtcNow.ToString('o')
+                    Publish-UpdateStatus $process 'failed' 'Update check failed. Retrying in five minutes.'
                     $script:nextCheck = [DateTime]::UtcNow.AddMinutes(5)
                 }
             }
@@ -273,6 +335,7 @@ function Start-LauncherHost {
         if ($monitor.LastError) { throw $monitor.LastError }
         throw "The host stopped unexpectedly (exit $($process.ExitCode))."
     } finally {
+        if ($tray) { $tray.MenuCheck.Enabled = $false }
         if ($worker) {
             try { if (-not $worker.HasExited) { $worker.Kill() } } catch {}
             $worker.Dispose()
@@ -289,9 +352,9 @@ try {
     if (-not $ConsoleMode) {
         try { $tray = New-InishmoreTray }
         catch {
-            $arguments = '-NoProfile -STA -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -ConsoleMode'
-            Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $arguments -WindowStyle Normal
-            exit 0
+            $notice = New-Object -ComObject WScript.Shell
+            [void]$notice.Popup("Cannot open the notification area icon. Run Start-Inishmore.cmd --console for diagnostics.`r`n$($_.Exception.Message)", 0, 'Inishmore OS', 16)
+            exit 1
         }
     }
     $version = Get-ReleaseVersion
@@ -315,9 +378,14 @@ try {
         try {
             Show-LauncherStatus 'Starting' 'Checking the installation'
             $portable = -not (Test-Path -LiteralPath (Join-Path $root '.git')) -and $env:INISHMORE_SKIP_UPDATE -ne '1'
+            $updates = [ordered]@{
+                state = 'checking'; message = ''; running = ''; main = ''
+                checkedAt = ''; appliedAt = ''; time = ''
+            }
             if ($portable) {
                 $cache = Join-Path $env:LOCALAPPDATA "InishmoreOS\updates\$($lockId.Substring(0,16))"
                 $pointer = Join-Path $cache 'active'
+                $history = Join-Path $cache 'updates.log'
                 $previous = ''
                 if (Test-Path -LiteralPath $pointer) {
                     $saved = [IO.File]::ReadAllText($pointer)
@@ -339,6 +407,7 @@ try {
                     catch {
                         if (-not $revision -or $revision -eq $previous) { throw }
                         $pending = $previous
+                        $updates.state = 'rollback'
                         $message = 'Update failed to start. Restored previous app.'
                         $nextCheck = [DateTime]::UtcNow.AddMinutes(5)
                         if (-not $pending) { $pending = 'bundled' }

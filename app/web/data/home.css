@@ -66,3 +66,36 @@
   .tool-heading {margin:20px 0 12px}
   #app-main #tool-title {font-size:18px}
 }
+
+/* The host reports the running release and the last completed update check. */
+.release {
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-top:20px;padding:14px 18px;background:var(--os-surface);
+  border:1px solid var(--os-line);border-radius:var(--os-radius);
+  box-shadow:var(--os-shadow);font-size:14px;
+}
+.release[hidden] {display:none}
+.release-icon {
+  display:grid;place-items:center;flex:none;width:36px;height:36px;
+  background:#edf4ff;color:var(--os-blue);border-radius:10px;
+}
+.release[data-state=current] .release-icon,.release[data-state=applied] .release-icon {
+  color:#127349;background:#e6f7ed;
+}
+.release:is([data-state=failed],[data-state=rollback],[data-state=offline]) .release-icon {
+  color:#8d4b0d;background:#fff2db;
+}
+.release div {flex:1;min-width:min(100%,210px)}
+.release strong {font-weight:620;line-height:1.45}
+.release p {font-size:13px;color:var(--os-muted);line-height:1.5;margin-top:3px}
+.release a {color:var(--os-blue);text-underline-offset:2px}
+.release button {
+  cursor:pointer;color:var(--os-blue);background:white;border:1px solid var(--os-control);
+  border-radius:var(--os-field);min-height:34px;padding:6px 12px;
+}
+.release button:hover {background:var(--os-canvas)}
+@media(max-width:550px){
+  .release {align-items:start;gap:10px;padding:12px}
+  .release-icon {width:30px;height:30px}
+  .release button {margin-left:40px}
+}

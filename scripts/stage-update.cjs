@@ -10,6 +10,7 @@ function stage(cache, current, git = bundledGit, remote = upstream, active = cur
   fs.mkdirSync(cache, { recursive: true });
   const run = (...args) => execFileSync(git, args, {
     cwd: cache, windowsHide: true, timeout: 120000, encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1',
       GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' }
   }).trim();
@@ -25,7 +26,7 @@ function stage(cache, current, git = bundledGit, remote = upstream, active = cur
     if (run('-C', pending, 'rev-parse', 'HEAD') !== head) throw Error('Branch changed');
     run('-C', pending, '-c', 'http.sslBackend=schannel', 'checkout', 'HEAD', '--', 'app');
     fs.rmSync(path.join(pending, '.git'), { recursive: true });
-    execFileSync(process.execPath, ['--check', path.join(pending, 'app/server.js')]);
+    execFileSync(process.execPath, ['--check', path.join(pending, 'app/server.js')], { windowsHide: true });
     fs.renameSync(pending, target);
   }
   for (const name of fs.readdirSync(cache)) {
@@ -47,15 +48,17 @@ function identical(a, b) {
     });
 }
 
+function check(cache, current, active, git = bundledGit, remote = upstream) {
+  const revision = stage(cache, current, git, remote, active);
+  if (!revision) return {head: current, changed: false};
+  const root = active ? path.join(cache, active) : path.dirname(__dirname);
+  return {head: revision, changed: !identical(path.join(root, 'app'), path.join(cache, revision, 'app'))};
+}
+
 module.exports = stage;
 if (require.main === module) {
   try {
-    const revision = stage(process.argv[2], process.argv[3], bundledGit, upstream, process.argv[4] || '');
-    if (revision) {
-      const active = process.argv[4] ? path.join(process.argv[2], process.argv[4]) : path.dirname(__dirname);
-      const same = identical(path.join(active, 'app'), path.join(process.argv[2], revision, 'app'));
-      console.log((same ? '=' : '') + revision);
-    }
+    console.log(JSON.stringify(check(process.argv[2], process.argv[3] || '', process.argv[4] || '')));
   } catch {
     process.exitCode = 1;
   }

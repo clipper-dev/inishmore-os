@@ -71,6 +71,12 @@ test('the host serves the health check, all tool pages and bundled resources', a
   t.after(close);
   assert.deepEqual(await json('/api/health', 200), {status: 'ok', app: 'inishmore-os'});
 
+  const updates = await json('/api/updates', 200);
+  assert.equal(updates.version, require('../app/version.json').version);
+  assert.equal(updates.state, 'manual');
+  assert.equal(updates.checkedAt, null);
+  await request('/api/updates', 405, {method:'POST'});
+
   const pages = ['/', '/index.html', '/Inishmore-OS.html', ...[
     'chief-log', 'changeover', 'Inishmore-LSA-Planner', 'fire-doors', 'inventory', 'mooring', 'ship-plans'
   ].map(name => `/data/${name}.html`)];

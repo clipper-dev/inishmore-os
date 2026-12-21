@@ -34,7 +34,7 @@ if not exist "%PS_SCRIPT%" goto missing_scripts
 if not exist "%SCRIPTS_DIR%\Launcher-Git.ps1" goto missing_scripts
 if not exist "%SCRIPTS_DIR%\Launcher-Tray.ps1" goto missing_scripts
 if defined CONSOLE_MODE goto console
-start "" "%PS_EXE%" -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "%PS_SCRIPT%"
+"%PS_EXE%" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%PS_SCRIPT%" -StartTray
 if errorlevel 1 goto failed
 exit /b 0
 :console

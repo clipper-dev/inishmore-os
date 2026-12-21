@@ -85,6 +85,8 @@ function New-InishmoreTray {
     $menuOpen = $menu.Items.Add('Open dashboard')
     $menuOpen.Enabled = $false
     $menuShow = $menu.Items.Add('Show host window')
+    $menuCheck = $menu.Items.Add('Check for updates now')
+    $menuCheck.Enabled = $false
     [void]$menu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
     $menuStop = $menu.Items.Add('Cancel')
     $notify = [Windows.Forms.NotifyIcon]::new()
@@ -99,6 +101,8 @@ function New-InishmoreTray {
         Menu = $menu
         MenuOpen = $menuOpen
         MenuStop = $menuStop
+        MenuCheck = $menuCheck
+        CheckRequested = $false
         StopButton = $stop
         OpenButton = $open
         VersionLabel = $version
@@ -144,6 +148,11 @@ function New-InishmoreTray {
     $stop.Add_Click($requestStop)
     $menuStop.Add_Click($requestStop)
     $menuShow.Add_Click($restore)
+    $menuCheck.Add_Click({
+        $tray.CheckRequested = $true
+        $tray.MenuCheck.Enabled = $false
+        & $restore
+    }.GetNewClosure())
     $notify.Add_DoubleClick($restore)
     $minimize.Add_Click({ $tray.Window.WindowState = [Windows.Forms.FormWindowState]::Minimized }.GetNewClosure())
     $window.Add_Resize({
@@ -152,8 +161,13 @@ function New-InishmoreTray {
     $window.Add_FormClosing({
         param($sender, $eventArgs)
         if ($tray.Closed) { return }
+        if ($eventArgs.CloseReason -ne [Windows.Forms.CloseReason]::UserClosing) {
+            $tray.StopRequested = $true
+            return
+        }
         $eventArgs.Cancel = $true
-        & $requestStop
+        if ($tray.Phase -in 'Running', 'Starting', 'Git') { $tray.Window.Hide() }
+        else { & $requestStop }
     }.GetNewClosure())
 
     return $tray

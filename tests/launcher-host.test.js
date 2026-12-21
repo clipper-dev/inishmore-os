@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { execFile, spawn } = require('node:child_process');
-const { mkdtemp, readFile, rm } = require('node:fs/promises');
+const { cp, mkdir, mkdtemp, readFile, rm, writeFile } = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -135,6 +135,12 @@ test('the tray window animates and its menu restores and stops a minimized host'
       if (-not $tray.Window.Visible -or $tray.Window.WindowState -ne [Windows.Forms.FormWindowState]::Normal) {
         throw 'The tray restore action did not restore the form.'
       }
+      $tray.Window.Close()
+      [Windows.Forms.Application]::DoEvents()
+      if ($tray.Window.Visible -or $tray.StopRequested) { throw 'Close should hide the host window without stopping.' }
+      $tray.MenuCheck.Enabled = $true
+      $tray.MenuCheck.PerformClick()
+      if (-not $tray.CheckRequested -or -not $tray.Window.Visible) { throw 'Manual update check not requested.' }
       $tray.MenuStop.PerformClick()
       if (-not $tray.StopRequested) { throw 'The tray stop action did not request host shutdown.' }
     } finally {
@@ -145,4 +151,28 @@ test('the tray window animates and its menu restores and stops a minimized host'
     '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass',
     '-EncodedCommand', Buffer.from(program, 'utf16le').toString('base64')
   ], { cwd: root, windowsHide: true, timeout: 8000 });
+});
+
+test('double-click mode creates the tray process without a Windows console', {
+  skip: process.platform !== 'win32'
+}, async t => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'inishmore tray '));
+  t.after(() => rm(temp, {recursive:true, force:true, maxRetries:5, retryDelay:200}));
+  const scripts = path.join(temp, 'scripts');
+  await mkdir(scripts);
+  await cp(path.join(root, 'Start-Inishmore.cmd'), path.join(temp, 'Start-Inishmore.cmd'));
+  for (const file of ['Launcher-Git.ps1','Launcher-Tray.ps1']) {
+    await cp(path.join(root, 'scripts', file), path.join(scripts, file));
+  }
+  // Inspect the actual second PowerShell process before it creates any UI.
+  const source = await readFile(path.join(root, 'scripts/Start-Inishmore.ps1'), 'utf8');
+  const probe = `Add-Type -Name ConsoleProbe -Namespace Test -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow();'
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'console.txt'), [Test.ConsoleProbe]::GetConsoleWindow().ToString())
+exit 0
+`;
+  await writeFile(path.join(scripts,'Start-Inishmore.ps1'), source.replace(". (Join-Path $PSScriptRoot 'Launcher-Git.ps1')", probe));
+  await run(process.env.ComSpec, ['/d','/c','Start-Inishmore.cmd'], {cwd:temp, timeout:15000});
+  const handle = await waitFor(async () => readFile(path.join(scripts, 'console.txt'), 'utf8').catch(()=>null),
+    'Tray bootstrap did not report a console handle');
+  assert.equal(handle,'0');
 });

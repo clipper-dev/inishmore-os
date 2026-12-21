@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="data/shell.css">
 <script defer src="data/columns.js"></script>
 <script defer src="data/shell.js"></script>
+<script defer src="data/updates.js"></script>
 </head>
 <body>
 <header class="app-shell">
@@ -60,6 +61,13 @@
 </a>
 </div>
 </nav>
+<section class="release" aria-label="Software updates" hidden>
+  <span class="release-icon" aria-hidden="true">
+    <svg class="os-icon" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M4 9a8.5 8.5 0 0 1 16 1M20 15a8.5 8.5 0 0 1-16-1"/></svg>
+  </span>
+  <div role="status"><strong></strong><p></p></div>
+  <button type="button" hidden>Reload app</button>
+</section>
 </main>
 </body>
 </html>
