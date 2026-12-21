@@ -34,7 +34,8 @@ The `--os-*` properties in shell.css are the source of truth. Use them in new to
 
 ## Navigation and controls
 
-- At 1150 px and wider, the sidebar uses 228 px. Its toggle remembers the desktop choice on this browser. Narrower windows use a compact header with a temporary menu. Keep the current destination visible with `aria-current="page"`. Escape closes the menu and returns focus to the toggle.
+- At 1150 px and wider, the sidebar uses 228 px. Its toggle remembers the desktop choice on this browser. Narrower windows use a compact header with a temporary menu. With the sidebar open, the page title and actions stay pinned. With the sidebar closed or on smaller screens, only the compact navigation bar stays pinned. Use `--os-bar-height` for any additional sticky offsets so keyboard focus and local navigation stay clear. Keep the current destination visible with `aria-current="page"`. Escape closes the menu and returns focus to the toggle.
+- See the navigation after scrolling on [desktop](images/sticky-desktop.png) and [mobile](images/sticky-mobile.png).
 - Use links for navigation and buttons for actions. Pair familiar icons with text. Give icon-only controls accessible names and hide decorative SVGs from screen readers. Draw navigation icons on a 24 × 24 grid with rounded strokes.
 - Use segmented controls for a short set of related views. Give the selection a white surface on a grey track. Use `aria-pressed` for toggle buttons. For tab panels implement arrow-key navigation and `aria-selected`.
 - Use visible field labels. Keep units, dates, deck numbers and record names near the values they describe. Use the shared [column chooser](../app/web/data/columns.js) when users need to customise a register. Hiding a column must preserve its data.

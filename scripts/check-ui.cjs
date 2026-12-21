@@ -33,15 +33,33 @@ async function check() {
     assert.equal(await nav.isVisible(), false, 'Desktop preference should survive reload');
     await toggle.click();
 
+    async function checkPinned(selector) {
+      await page.evaluate(() => window.scrollTo(0, 350));
+      assert.ok(await page.evaluate(() => window.scrollY > 200), 'Page should scroll');
+      const bar = page.locator(selector);
+      const rect = await bar.boundingBox();
+      assert.equal(rect.y, 0, selector + ' should remain pinned on ' + page.url());
+      assert.ok(await bar.evaluate(el => {
+        const {left, width, height} = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(left + width / 2, height / 2));
+      }), selector + ' should stay above the page');
+    }
+
     for (const url of pages) {
       await page.goto(url);
       await page.waitForSelector('.os-status[data-state=connected]');
       assert.equal(await nav.locator('[aria-current=page]').count(), 1, url);
       assert.equal(await page.locator('#app-main h1').count(), 1, url);
+      // Exercise scrolling even on tools with an empty register.
+      await page.addStyleTag({content: '@media screen { #app-main { min-height:200vh } }'});
+      await toggle.click();
+      await checkPinned('.app-shell');
+      await toggle.click();
       for (const width of [1440, 1150, 820, 390, 320]) {
         await page.setViewportSize({width, height: 900});
         await page.waitForFunction(w => document.body.classList.contains('os-sidebar') === (w >= 1150), width);
         assert.equal(await nav.isVisible(), width >= 1150, url);
+        await checkPinned(width >= 1150 ? '.os-toolbar' : '.app-shell');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, url);
       }
       await toggle.focus();

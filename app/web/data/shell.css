@@ -22,6 +22,8 @@
     --os-field:8px;
     --os-gutter:clamp(18px,3vw,48px);
     --os-rail:228px;
+    --os-bar-height:53px;
+    scroll-padding-top:calc(var(--os-bar-height) + 8px);
     /* Aliases for established tools */
     --ink:var(--os-ink); --body:var(--os-ink); --muted:var(--os-muted);
     --line:var(--os-line); --bg:var(--os-canvas); --wash:var(--os-canvas);
@@ -39,7 +41,7 @@
   body.os-sidebar {padding-left:var(--os-rail)}
   .app-shell,.app-shell * {box-sizing:border-box}
   .app-shell {
-    position:relative;
+    position:sticky;top:0;
     z-index:15;
     font:500 14px/1.4 var(--os-font);
     color:var(--os-ink);
@@ -47,6 +49,7 @@
     border:0;
     border-bottom:1px solid var(--os-line);
   }
+  #app-main .decknav {top:calc(var(--os-bar-height) + 10px)}
   .app-shell-inner {
     display:flex;align-items:center;gap:14px;
     padding:10px var(--os-gutter);
@@ -152,6 +155,13 @@
   #app-main > :is(.page-head,.page-heading,.intro,.top,.atlas-title,.overview-heading) {
     display:flex;align-items:center;justify-content:space-between;
     gap:14px;flex-wrap:wrap;padding:0;margin:0 0 24px;
+  }
+  /* With the sidebar open, keep the page title and actions at the top. */
+  .os-sidebar #app-main > .os-toolbar {
+    position:sticky;top:0;z-index:6;background:var(--os-canvas);
+    padding:12px var(--os-gutter);
+    margin:-12px calc(-1 * var(--os-gutter)) 12px;
+    box-shadow:0 1px 0 var(--os-line);
   }
   #app-main > :is(.page-head,.page-heading,.intro,.top,.atlas-title,.overview-heading) h1 {
     font:680 clamp(26px,2.3vw,34px)/1.15 var(--os-font);

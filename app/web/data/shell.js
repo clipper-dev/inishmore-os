@@ -72,13 +72,22 @@
   status.setAttribute('role','status');
   status.textContent='Checking host…';
   inner.append(toggle,nav,status);
+  // Keep focus targets and the Fire doors deck list below the visible bar.
+  const toolbar=document.querySelector('#app-main h1')?.closest('#app-main > *');
+  toolbar?.classList.add('os-toolbar');
+  const barSize=new ResizeObserver(([entry])=>{
+    document.documentElement.style.setProperty('--os-bar-height',entry.target.offsetHeight+'px');
+  });
   const desktop=matchMedia('(min-width: 1150px)');
   function setOpen(open,persist=false){
     nav.hidden=!open;
     toggle.setAttribute('aria-expanded',String(open));
     toggle.title=(open?'Hide':'Show')+' sidebar';
     toggle.setAttribute('aria-label',toggle.title);
-    document.body.classList.toggle('os-sidebar',desktop.matches && open);
+    const sidebar=desktop.matches && open;
+    document.body.classList.toggle('os-sidebar',sidebar);
+    barSize.disconnect();
+    barSize.observe(sidebar && toolbar ? toolbar : shell,{box:'border-box'});
     if(persist && desktop.matches){
       try{localStorage.setItem('inishmore:sidebar',open?'open':'closed');}catch{}
     }
