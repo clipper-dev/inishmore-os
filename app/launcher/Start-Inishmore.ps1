@@ -146,6 +146,9 @@ function Read-HostOutput {
             }
             $Monitor.$stream = $source.ReadLineAsync()
             if ($stream -eq 'Error' -and $line.Trim()) { $Monitor.LastError = $line }
+            if ($stream -eq 'Output' -and $Monitor.Startup -and $line -ceq 'INISHMORE_CHECK_NOW') {
+                $Monitor.CheckRequested = $true
+            }
             if ($stream -eq 'Output' -and -not $Monitor.Startup) {
                 try {
                     $record = ConvertFrom-Json -InputObject $line
@@ -174,7 +177,7 @@ function Publish-UpdateStatus {
     $updates.state = $State
     $updates.message = $Message
     $json = $updates | ConvertTo-Json -Compress
-    # The supervisor already owns this pipe. No HTTP endpoint can initiate a restart.
+    # The supervisor alone stages releases and decides when to restart.
     try { $Process.StandardInput.WriteLine($json) } catch {}
     if ($portable -and $State -ne 'checking') {
         # Bound local history even on an always-on host.
@@ -214,6 +217,7 @@ function Start-LauncherHost {
             Error = $process.StandardError.ReadLineAsync()
             LastError = ''
             Startup = $null
+            CheckRequested = $false
         }
         $timer = [Diagnostics.Stopwatch]::StartNew()
         while (-not $monitor.Startup) {
@@ -275,8 +279,9 @@ function Start-LauncherHost {
                 Show-LauncherStatus 'Starting' 'Stopping the host'
                 return
             }
-            if ($portable -and $tray -and $tray.CheckRequested) {
-                $tray.CheckRequested = $false
+            if ($portable -and ($monitor.CheckRequested -or ($tray -and $tray.CheckRequested))) {
+                $monitor.CheckRequested = $false
+                if ($tray) { $tray.CheckRequested = $false }
                 $script:nextCheck = [DateTime]::UtcNow
             }
             if ($portable -and [DateTime]::UtcNow -ge $nextCheck) {
@@ -366,6 +371,7 @@ try {
             Show-LauncherStatus 'Starting' 'Checking the installation'
             $portable = -not (Test-Path -LiteralPath (Join-Path $root '.git')) -and $env:INISHMORE_SKIP_UPDATE -ne '1'
             $updates = [ordered]@{
+                canForce = $portable
                 state = 'checking'; message = ''; running = ''; main = ''
                 checkedAt = ''; appliedAt = ''; time = ''
             }

@@ -62,18 +62,67 @@ function install(root) {
   } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 }
 
+// The app runs from the per-user cache. Windows loads its tray scripts from
+// the original ZIP folder on the next launch. Replace only stock 1.2.2 files.
+const previous = {
+  'Launcher-Tray.ps1': '8aff6c03736da11eb2de0ca8db02f41f61d0d4a173bd48e1c71df28ffdf08607',
+  'Start-Inishmore.ps1': '7732a649d26cdd0a5d7488d95fc3f26d96d305e4e04b85797a19050024716ca7'
+};
+function refreshTray(root) {
+  const entry = path.join(root,'Start-Inishmore.cmd');
+  const app = path.join(root,'app');
+  const folder = path.join(app,'launcher');
+  const hash = file => digest(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n'));
+  if (fs.existsSync(path.join(root,'.git')) || !fs.lstatSync(entry).isFile() ||
+      hash(entry) !== '3fb71e8c3840076ab7dca63647134e6c6a71aad3c0dac4ea45c7d616455e08a5' ||
+      !fs.lstatSync(app).isDirectory() || !fs.lstatSync(folder).isDirectory()) return 'custom';
+
+  const pending = [];
+  for (const [name,old] of Object.entries(previous)) {
+    const file = path.join(folder,name);
+    const next = path.join(source,name);
+    if (!fs.lstatSync(file).isFile()) return 'custom';
+    const current = hash(file);
+    if (current === hash(next)) continue;
+    if (current !== old) return 'custom';
+    pending.push({name,old,file,next});
+  }
+  if (!pending.length) return;
+  // Either script is compatible with its predecessor if a share disconnects
+  // between the two renames. The next launch can finish the interrupted copy.
+  const backup = fs.mkdtempSync(path.join(root,'Before-tray-update-'));
+  for (const {name,old,file,next} of pending) {
+    const staged = path.join(backup,name+'.new');
+    fs.copyFileSync(file,path.join(backup,name));
+    fs.copyFileSync(next,staged);
+    if (hash(file) !== old || hash(staged) !== hash(next)) return 'custom';
+    fs.renameSync(staged,file);
+  }
+  return 'restart';
+}
+
 function migrate(env, appDir) {
   if (!env.PS_SCRIPT || !env.LOCALAPPDATA || !env.INISHMORE_LAUNCHER_NODE ||
       env.INISHMORE_SKIP_UPDATE === '1') return;
-  const root = path.dirname(path.dirname(env.PS_SCRIPT));
+  const parent = path.dirname(path.dirname(env.PS_SCRIPT));
+  const modern = path.basename(parent).toLowerCase() === 'app' &&
+    path.basename(path.dirname(env.PS_SCRIPT)).toLowerCase() === 'launcher';
+  const root = modern ? path.dirname(parent) : parent;
   const matches = (file,expected) => path.resolve(file).toLowerCase() === path.resolve(expected).toLowerCase();
-  if (!matches(env.PS_SCRIPT,path.join(root,'scripts','Start-Inishmore.ps1')) ||
+  const scripts = modern ? path.join(root,'app','launcher') : path.join(root,'scripts');
+  if (!matches(env.PS_SCRIPT,path.join(scripts,'Start-Inishmore.ps1')) ||
       !matches(env.INISHMORE_LAUNCHER_NODE,path.join(root,'runtime','node.exe'))) return;
   const id = digest(root.toLowerCase()).slice(0,16).toUpperCase();
   const sha = path.basename(path.dirname(appDir));
   if (!/^[0-9a-f]{40}$/.test(sha) ||
       !matches(appDir,path.join(env.LOCALAPPDATA,'InishmoreOS','updates',id,sha,'app'))) return;
-  try { return install(root); }
+  try {
+    if (modern) return refreshTray(root);
+    const result = install(root);
+    // A v1.1 process may have migrated its CMD already without being closed.
+    if (result === 'restart') return refreshTray(root) || result;
+    return result;
+  }
   catch { return 'unavailable'; }
 }
 

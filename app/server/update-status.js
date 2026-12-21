@@ -25,7 +25,8 @@ function updateStatus(input) {
       const appliedAt = date(event.appliedAt);
       if (['current', 'applied', 'restarting'].includes(event.state) && !(main && checkedAt)) return;
       if (event.state === 'applied' && (running !== main || !appliedAt)) return;
-      Object.assign(status, { state: event.state, main, checkedAt, appliedAt });
+      Object.assign(status, { state: event.state, main, checkedAt, appliedAt,
+        canForce: event.canForce === true && event.state !== 'manual' });
     });
   }
   return status;

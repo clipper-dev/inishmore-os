@@ -74,3 +74,31 @@ test('tray launch ignores CMD handles and lets the bootstrap exit',()=>{
   child.emit('spawn');
   assert.ok(released);
 });
+
+test('refresh only stock 1.2.2 tray scripts and preserve backups across retries', t=>{
+  const {root,entry,env,staged} = fixture(t);
+  fs.writeFileSync(entry,cmd);
+  const tray = path.join(root,'app','launcher');
+  fs.mkdirSync(tray);
+  env.PS_SCRIPT = path.join(tray,'Start-Inishmore.ps1');
+  const files = ['Launcher-Tray.ps1','Start-Inishmore.ps1'];
+  // The release fixtures are read from history only in a repository checkout.
+  let previous;
+  try {
+    previous = files.map(name=>require('node:child_process').execFileSync('git',
+      ['show','68f752288e82241bfeea287917f7f465be939767:app/launcher/'+name],
+      {cwd:path.resolve(__dirname,'..'),encoding:'utf8',stdio:['ignore','pipe','ignore']}).replace(/\n/g,'\r\n'));
+  } catch { return t.skip('Requires 1.2.2 in Git history'); }
+  files.forEach((name,i)=>fs.writeFileSync(path.join(tray,name),previous[i]));
+  fs.appendFileSync(env.PS_SCRIPT,'# custom');
+  assert.equal(migrate(env,staged),'custom');
+  assert.equal(fs.readFileSync(path.join(tray,files[0]),'utf8'),previous[0]);
+  fs.writeFileSync(env.PS_SCRIPT,previous[1]);
+  assert.equal(migrate(env,staged),'restart');
+  const backup = fs.readdirSync(root).find(n=>n.startsWith('Before-tray-update-'));
+  files.forEach((name,i)=>{
+    assert.equal(fs.readFileSync(path.join(root,backup,name),'utf8'),previous[i]);
+    assert.deepEqual(fs.readFileSync(path.join(tray,name)),fs.readFileSync(path.join(__dirname,'../app/launcher',name)));
+  });
+  assert.equal(migrate(env,staged),undefined);
+});

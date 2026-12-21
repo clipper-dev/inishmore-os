@@ -12,7 +12,7 @@ const win = process.platform === 'win32';
 const shell = win ? 'powershell.exe' : process.env.PWSH;
 const root = path.resolve(__dirname, '..');
 
-test('portable launcher verifies main, restarts on a new app, rolls back a broken build and reports failed checks',
+for (const manual of [true,false]) test((manual ? 'Force update' : 'Automatic update')+' verifies main, restarts on a new app, rolls back a broken build and reports failed checks',
   {skip: !shell, timeout: 90000}, async t => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'inishmore check '));
   const remote = path.join(temp, 'remote');
@@ -34,13 +34,13 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
     const file = path.join(scripts, name);
     fs.writeFileSync(file, transform(fs.readFileSync(file, 'utf8')));
   };
-  // Only the disposable fixture points at a local repository and polls faster.
+  // The manual test keeps the full five-minute timer.
   edit('stage-update.cjs', source => source
     .replace(/const upstream = .*;/, 'const upstream = ' + JSON.stringify(remote) + ';')
     .replace(/const bundledGit = .*;/, "const bundledGit = 'git';"));
   edit('Start-Inishmore.ps1', source => {
-    source = source.replaceAll('AddMinutes(5)', 'AddSeconds(2)')
-      .replace(/\$bundledNode = .*/, '$bundledNode = $env:INISHMORE_NODE');
+    source = source.replace(/\$bundledNode = .*/, '$bundledNode = $env:INISHMORE_NODE');
+    if (!manual) source = source.replaceAll('AddMinutes(5)', 'AddSeconds(2)');
     if (!win) {
       // Named events and Windows file separators are platform specific.
       source = source.replace(/, 'Local\\InishmoreOS-restore-' \+ \$lockId/, '')
@@ -65,13 +65,22 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
     await exited;
     fs.rmSync(temp, {recursive:true, force:true, maxRetries:8, retryDelay:200});
   });
-  async function until(state, main) {
+  const currentUrl = () => [...output.matchAll(/Open on this PC: (http:\/\/127\.0\.0\.1:\d+\/)/g)].at(-1)?.[1];
+  async function force() {
+    if (!manual) return;
+    const url = currentUrl();
+    const res = await fetch(url+'api/updates/check', {method:'POST',
+      headers:{origin:new URL(url).origin,'x-inishmore-update':'check'}});
+    assert.equal(res.status,202);
+    assert.deepEqual(await res.json(),{state:'checking'});
+  }
+  async function until(state, main, previousCheck) {
     for (let i=0; i<160 && child.exitCode === null; i++) {
-      const url = [...output.matchAll(/Open on this PC: (http:\/\/127\.0\.0\.1:\d+\/)/g)].at(-1)?.[1];
+      const url = currentUrl();
       if (url) {
         try {
           const info = await (await fetch(url+'api/updates', {signal:AbortSignal.timeout(700)})).json();
-          if (info.state === state && info.main === main) return info;
+          if (info.state === state && info.main === main && info.checkedAt !== previousCheck) return info;
         } catch { /* The host briefly goes offline between revisions. */ }
       }
       await wait(100);
@@ -80,9 +89,14 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
   }
   const initial = await until('current', first);
   assert.ok(initial.checkedAt);
+  assert.equal(initial.canForce,true);
+  await force();
+  const same = await until('current',first,initial.checkedAt);
+  assert.equal(same.startedAt,initial.startedAt);
   assert.equal(initial.appliedAt, null);
   fs.writeFileSync(path.join(remote,'app','version.json'), JSON.stringify({version:'9.0.1'}));
   const second = commit();
+  await force();
   const applied = await until('applied', second);
   assert.equal(applied.running, second);
   assert.equal(applied.version, '9.0.1');
@@ -90,9 +104,11 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
   assert.notEqual(applied.startedAt, initial.startedAt);
   fs.writeFileSync(path.join(remote,'app','server.js'), 'throw Error("broken build");');
   const broken = commit();
+  await force();
   const restored = await until('rollback', broken);
   assert.equal(restored.running, second);
   fs.renameSync(remote, remote+'-offline');
+  await force();
   const failed = await until('failed', broken);
   assert.equal(failed.running, second);
   const logs = fs.readdirSync(temp,{recursive:true}).filter(name=>name.endsWith('updates.log'));

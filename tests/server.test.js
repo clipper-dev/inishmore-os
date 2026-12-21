@@ -352,3 +352,24 @@ test('legacy catalogues keep crew positions and gain editable GA references',()=
     assert.deepEqual([item.location_id,item.plan_pin,item.notes,item.revision],[42,null,'',3]);
   }finally{db.close();}
 });
+
+test('only a same-origin local dashboard can ask the supervisor for a check', async t => {
+  let checks = 0;
+  const updates = {state:'current',canForce:false};
+  const {request,port,close} = await start({updates,requestUpdate:()=>{ checks++; }});
+  t.after(close);
+  const route = '/api/updates/check';
+  const headers = {origin:'http://127.0.0.1:'+port, 'x-inishmore-update':'check'};
+  const post = (expected,values=headers) => request(route,expected,{method:'POST',headers:values});
+  await request(route,405);
+  await post(409);
+  updates.canForce = true;
+  await post(403,{origin:headers.origin});
+  await post(403,{'x-inishmore-update':'check'});
+  await post(403,{...headers,origin:'http://example.invalid'});
+  await post(403,{...headers,'sec-fetch-site':'cross-site'});
+  assert.equal(checks,0);
+  await post(202);
+  await post(409);
+  assert.equal(checks,1);
+});

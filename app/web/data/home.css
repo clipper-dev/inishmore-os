@@ -98,9 +98,16 @@ body #app-main.home-wrap > .overview-heading.os-toolbar {margin:0 0 14px;padding
   cursor:pointer;color:var(--os-blue);background:white;border:1px solid var(--os-control);
   border-radius:var(--os-field);min-height:34px;padding:6px 12px;
 }
+.release-actions {display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.release-actions:not(:has(> button:not([hidden]))),.release button[hidden] {display:none}
 .release button:hover {background:var(--os-canvas)}
+.release .release-force {color:#fff;background:var(--os-blue);border-color:transparent;font-weight:600}
+.release .release-force:enabled:hover {background:var(--os-hover)}
+.release .release-force:disabled {background:var(--os-canvas);border-color:var(--os-line);color:var(--os-muted);cursor:default}
+.release button:focus-visible {outline:3px solid var(--os-focus);outline-offset:2px}
 @media(max-width:550px){
   .release {align-items:start;gap:10px;padding:12px}
   .release-icon {width:30px;height:30px}
-  .release button {margin-left:40px}
+  .release-actions {width:100%;padding-left:40px}
+  .release button {flex:1;min-height:44px}
 }

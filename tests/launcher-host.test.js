@@ -141,6 +141,12 @@ test('the tray window animates and its menu restores and stops a minimized host'
       $tray.MenuCheck.Enabled = $true
       $tray.MenuCheck.PerformClick()
       if (-not $tray.CheckRequested -or -not $tray.Window.Visible) { throw 'Manual update check not requested.' }
+      $tray.CheckRequested = $false
+      $tray.MenuCheck.Enabled = $true
+      Show-InishmoreTrayStatus -Tray $tray -Phase Running -Version 'v1.2.3' -Message 'Running'
+      if (-not $tray.CheckButton.Visible -or $tray.CheckButton.Text -ne 'Force update') { throw 'Missing Force update button.' }
+      $tray.CheckButton.PerformClick()
+      if (-not $tray.CheckRequested -or $tray.CheckButton.Enabled -or $tray.MenuCheck.Enabled) { throw 'Force update failed.' }
       $tray.MenuStop.PerformClick()
       if (-not $tray.StopRequested) { throw 'The tray stop action did not request host shutdown.' }
     } finally {

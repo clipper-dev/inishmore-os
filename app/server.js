@@ -47,6 +47,10 @@ function guardWrite(req) {
       throw fail(403,'Open Inishmore OS on its own server to make changes.');
   }
 }
+function localDashboard(req) {
+  return ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+    && /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(req.headers.host || '');
+}
 function defaultDbPath() {
   if (process.env.INISHMORE_DB_PATH) return path.resolve(process.env.INISHMORE_DB_PATH);
   if (process.platform === 'win32') {
@@ -120,7 +124,7 @@ function staticFiles(root, extraPublic) {
 }
 function createApp({
   dbPath = defaultDbPath(), rootDir = webRoot, publicDir = process.env.INISHMORE_PUBLIC_DIR,
-  server = http.createServer(), updates = updateStatus()
+  server = http.createServer(), updates = updateStatus(), requestUpdate
 } = {}) {
   const {createLogStore,routeLog} = require('./server/log-db');
   const {initAttachmentStore} = require('./server/log-files');
@@ -149,13 +153,30 @@ function createApp({
         const url = new URL(req.url,'http://localhost');
         if (url.pathname.startsWith('/api/')) {
           res.setHeader('Cache-Control','no-store'); guardWrite(req);
+          if (url.pathname === '/api/updates/check') {
+            if (req.method !== 'POST') {
+              res.setHeader('Allow', 'POST');
+              throw fail(405,'Method not allowed');
+            }
+            if (!localDashboard(req) || req.headers.origin !== 'http://'+req.headers.host ||
+                req.headers['x-inishmore-update'] !== 'check') {
+              throw fail(403,'Open Overview on the host PC using localhost.');
+            }
+            if (!updates.canForce || !requestUpdate) throw fail(409,'Restart the tray launcher to enable updates.');
+            if (['checking','restarting'].includes(updates.state)) throw fail(409,'Update already in progress.');
+            requestUpdate();
+            updates.state = 'checking';
+            sendJson(res,202,{state:'checking'});
+            return;
+          }
           if (url.pathname === '/api/health' || url.pathname === '/api/updates') {
             if (req.method !== 'GET' && req.method !== 'HEAD') {
               res.setHeader('Allow', 'GET, HEAD');
               throw fail(405, 'Method not allowed');
             }
             res.setHeader('X-Inishmore-Instance', instance);
-            sendJson(res, 200, url.pathname === '/api/health' ? health : updates);
+            sendJson(res, 200, url.pathname === '/api/health' ? health :
+              {...updates, local: localDashboard(req), canForce: Boolean(localDashboard(req) && requestUpdate && updates.canForce)});
             return;
           }
           if (await ship.handle(req,res,url,services)) return;
@@ -263,7 +284,8 @@ async function main() {
   const databaseCreated = !fs.existsSync(dbPath);
   const updates = updateStatus(supervised ? process.stdin : null);
   try {
-    app = createApp({dbPath, server, updates});
+    const requestUpdate = supervised ? () => process.stdout.write('INISHMORE_CHECK_NOW\n') : null;
+    app = createApp({dbPath, server, updates, requestUpdate});
   } catch (err) {
     server.close();
     if (err.code === 'MODULE_NOT_FOUND') throw Error('An app file is missing. Extract the whole Inishmore OS folder and try again.', {cause: err});

@@ -29,12 +29,17 @@ Stop host in the existing tray menu and reopen Start-Inishmore.cmd once.
 Closing the old terminal would interrupt the server. After restarting, the
 tray is the only launcher window. A brief CMD flash on startup is normal.
 
-On the host PC, right-click the tray icon and choose Check for updates now.
-This runs the same check as the timer and can restart the host. Save open
-work first. At the bottom of Overview, check the version, commit link and
-last check time. The display refreshes within 15 seconds. A matching app
-means the app files match main. A commit outside app/ requires no restart.
-After a restart, Reload app refreshes the open dashboard.
+On the host PC, choose Force update in the launcher window, its tray
+menu or the update panel at the bottom of Overview on localhost. Save
+open work first. This checks main immediately and restarts the host
+only if the app has changed. Check the version and Last check time
+to confirm the result. Other workstations can view the status.
+
+When upgrading from v1.2.2, refresh Overview. If it says Tray update
+ready, choose Stop host in the tray and reopen Start-Inishmore.cmd
+once to load the buttons. The upgrade saves the old stock scripts in
+a Before-tray-update folder. It needs write access to the installation.
+Custom launchers are left in place.
 
 The host window shows the local updates.log path. Each line records a
 timestamp in UTC, the result and revision information. An applied entry

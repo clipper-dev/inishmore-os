@@ -13,7 +13,7 @@ function New-InishmoreTray {
     $window.Text = 'Inishmore OS'
     $window.Icon = [Drawing.Icon]::new((Join-Path $PSScriptRoot 'Inishmore.ico'), 32, 32)
     $window.Size = [Drawing.Size]::new(746, 572)
-    $window.MinimumSize = [Drawing.Size]::new(620, 480)
+    $window.MinimumSize = [Drawing.Size]::new(682, 480)
     $window.StartPosition = [Windows.Forms.FormStartPosition]::CenterScreen
     $window.AutoScaleMode = [Windows.Forms.AutoScaleMode]::Font
     $window.Font = $bodyFont
@@ -84,9 +84,12 @@ function New-InishmoreTray {
     $open = [Windows.Forms.Button]::new()
     $stop.Text = 'Cancel'
     $minimize.Text = 'Minimize to tray'
+    $check = [Windows.Forms.Button]::new()
+    $check.Text = 'Force update'
+    $check.Enabled = $false
     $open.Text = 'Open dashboard'
     $open.Enabled = $false
-    foreach ($button in $stop, $minimize, $open) {
+    foreach ($button in $stop, $minimize, $check, $open) {
         $button.AutoSize = $true
         $button.MinimumSize = [Drawing.Size]::new(112, 33)
         $button.ForeColor = [Drawing.Color]::FromArgb(20, 55, 58)
@@ -100,7 +103,7 @@ function New-InishmoreTray {
     $menuOpen = $menu.Items.Add('Open dashboard')
     $menuOpen.Enabled = $false
     $menuShow = $menu.Items.Add('Show host window')
-    $menuCheck = $menu.Items.Add('Check for updates now')
+    $menuCheck = $menu.Items.Add('Force update')
     $menuCheck.Enabled = $false
     [void]$menu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
     $menuStop = $menu.Items.Add('Cancel')
@@ -117,6 +120,7 @@ function New-InishmoreTray {
         Menu = $menu
         MenuOpen = $menuOpen
         MenuStop = $menuStop
+        CheckButton = $check
         MenuCheck = $menuCheck
         CheckRequested = $false
         StopButton = $stop
@@ -164,11 +168,14 @@ function New-InishmoreTray {
     $stop.Add_Click($requestStop)
     $menuStop.Add_Click($requestStop)
     $menuShow.Add_Click($restore)
-    $menuCheck.Add_Click({
+    $requestCheck = {
+        if (-not $tray.MenuCheck.Enabled -or $tray.StopRequested) { return }
         $tray.CheckRequested = $true
-        $tray.MenuCheck.Enabled = $false
+        $tray.CheckButton.Enabled = $tray.MenuCheck.Enabled = $false
         & $restore
-    }.GetNewClosure())
+    }.GetNewClosure()
+    $check.Add_Click($requestCheck)
+    $menuCheck.Add_Click($requestCheck)
     $notify.Add_DoubleClick($restore)
     $minimize.Add_Click({ $tray.Window.WindowState = [Windows.Forms.FormWindowState]::Minimized }.GetNewClosure())
     $window.Add_Resize({
@@ -239,6 +246,7 @@ function Show-InishmoreTrayStatus {
     $canOpen = [Uri]::TryCreate($Url, [UriKind]::Absolute, [ref]$address) -and $address.Scheme -in 'http','https'
     $Tray.Url = if ($canOpen) { $address.AbsoluteUri } else { '' }
     $Tray.OpenButton.Enabled = $Tray.MenuOpen.Enabled = $canOpen
+    $Tray.CheckButton.Enabled = $Tray.MenuCheck.Enabled -and -not $Tray.StopRequested
     $Tray.StopButton.Text = $Tray.MenuStop.Text = $stopText
     $Tray.StopButton.Enabled = $Tray.MenuStop.Enabled = -not $Tray.StopRequested -and $Phase -ne 'Git'
 
