@@ -2,7 +2,7 @@
 
 Design for a crew member moving between jobs, registers and plans. Keep navigation predictable, make the current record easy to identify and give the work most of the screen. Use the [Apple Human Interface Guidelines for macOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos) as a reference for hierarchy, sidebars, toolbars and feedback. Inishmore OS runs in a browser on the ship's network. Keep browser shortcuts, Windows keyboard conventions and native form behaviour.
 
-[Overview](images/overview.png) · [Ship plans](images/ship-plans.png) · [Inventory on a phone](images/inventory-phone.png)
+[Launcher](images/launcher.png) · [Overview](images/overview.png) · [Ship plans](images/ship-plans.png) · [Inventory on a phone](images/inventory-phone.png)
 
 ![Overview with navigation, vessel illustration and tool shortcuts](images/overview.png)
 
@@ -56,3 +56,9 @@ The `--os-*` properties in shell.css are the source of truth. Use them in new to
 - Run the normal checks in the [README](../README.md). With Playwright and Chromium available in a development environment, run `node scripts/check-ui.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable. These are optional development tools. The shipped app needs neither package.
 - The browser check uses an in-memory database. It exercises the overview and every destination at 1440, 1150, 820, 390 and 320 px, keyboard dismissal, sidebar persistence, host status and print margins.
 - Manually check the main task, empty and error states, dialogs, zoom and any printed output. Include one or two actual screenshots with the review. Use sample records and omit personal or operational data. Update the reference images when a shared pattern changes.
+
+## Windows host
+
+Use the blue ship mark for the EXE, window and tray icon. Keep the ferry visible from mast to waterline at every width. The launcher and dashboard share the same local SVG artwork. Keep the author credit legible below the controls. Closing or minimising the window hides it. Reserve shutdown for **Stop host**.
+
+The [launcher screenshot](images/launcher.png) shows an isolated test under Mono. Windows supplies its own title bar and font rendering.

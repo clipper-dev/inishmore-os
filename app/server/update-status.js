@@ -4,7 +4,7 @@ const path = require('node:path');
 const { createInterface } = require('node:readline');
 const { version } = require('../version.json');
 
-const states = new Set(['checking', 'current', 'restarting', 'applied', 'failed', 'rollback', 'manual']);
+const states = new Set(['checking', 'ahead', 'current', 'restarting', 'applied', 'failed', 'rollback', 'manual']);
 const revision = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value) ? value : null;
 const date = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
   ? new Date(value).toISOString() : null;

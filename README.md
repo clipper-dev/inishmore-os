@@ -5,8 +5,10 @@ Deck operations workspace for the Isle of Inishmore.
 ## Start on Windows
 
 Download the repository ZIP, extract the entire folder to a short local path
-on Windows x64 and double-click Start-Inishmore.cmd. The dashboard opens in
-your browser. The command window exits after starting the tray launcher.
+on Windows 10 or 11 x64 and double-click Inishmore OS.exe (blue ship icon).
+The dashboard opens in your browser. The Windows GUI uses the built-in .NET
+Framework and the bundled Node runtime. Start-Inishmore.cmd also starts the
+same EXE. Only explicit --console mode uses PowerShell.
 Double-click the notification area icon to see the host details and LAN
 addresses. Closing the host window hides it. Choose Stop host to shut down.
 Keep the host on a trusted network.
@@ -16,7 +18,10 @@ minutes. Changes to app/ automatically restart the host and briefly interrupt
 clients. Refresh open pages after an update. The launcher keeps working offline
 using the last successful release under %LOCALAPPDATA%\InishmoreOS\updates.
 Use --skip-update to run the extracted app instead. Download a new ZIP for
-launcher or runtime changes. Developer Git checkouts retain manual review.
+launcher or runtime changes. The GUI checks for changes in a ZIP install.
+When the bundled version is newer than main, the launcher keeps it and
+continues checking for matching or newer releases. Git worktrees use manual
+updates. Use --console in a Git checkout for the Git review prompt.
 
 To upgrade an old launcher, stop the old host and extract the complete ZIP
 into a new folder. Keep the configured database path. Preview ZIPs with
@@ -29,7 +34,7 @@ last check time. The display refreshes within 15 seconds. A matching app
 means the app files match main. A commit outside app/ requires no restart.
 After a restart, Reload app refreshes the open dashboard.
 
-The host window shows the local updates.log path. Each line records a
+Choose View update log in the host window to open updates.log. Each line records a
 timestamp in UTC, the result and revision information. An applied entry
 requires a new host to report ready. A rollback restores the previous
 app. A failed check leaves it running and retries in five minutes. The
@@ -80,7 +85,8 @@ See the [interface guide and screenshots](docs/UI.md) before changing a screen. 
 | `app/web/` | Dashboard, tool pages, ship drawings and bundled reference files |
 | `app/server/` | SQLite storage and tool APIs |
 | `runtime/` | Node 26.13.1 with npm and MinGit 2.56.1.2 x64 |
-| `scripts/` | Windows launcher, Git updater and tray window |
+| `launcher/` | Windows GUI source, icon, ship illustration and build instructions |
+| `scripts/` | Tray supervisor, Git updater and console mode |
 | `docs/` | Operating guide, interface guidelines and screenshots |
 | `reference/` | Original order-calculator spreadsheets |
 | `archive/` | Earlier ZIPs and files from the previous distribution layout |

@@ -7,6 +7,7 @@
   const reload = panel.querySelector('button');
   const labels = {
     checking: 'Checking GitHub for updates…',
+    ahead: 'Installed version is newer than main',
     current: 'App matches main',
     restarting: 'Update downloaded · Restarting host…',
     applied: 'Update installed · Host restarted',

@@ -1,21 +1,14 @@
 param([switch]$ConsoleMode, [switch]$StartTray)
 
 $ErrorActionPreference = 'Stop'
-# Only this short bootstrap shares the CMD window. Create the tray supervisor
-# without a console, including on PCs using Windows Terminal by default.
-if ($StartTray) {
-    $info = [Diagnostics.ProcessStartInfo]::new()
-    $info.FileName = Join-Path $PSHOME 'powershell.exe'
-    $info.Arguments = '-NoLogo -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"'
-    $info.UseShellExecute = $false
-    $info.CreateNoWindow = $true
-    $supervisor = [Diagnostics.Process]::Start($info)
-    $supervisor.Dispose()
+# Compatibility with older CMD launchers. Only --console runs the terminal supervisor.
+if (-not $ConsoleMode) {
+    $launcher = Join-Path (Split-Path -Parent $PSScriptRoot) 'Inishmore OS.exe'
+    Start-Process -FilePath $launcher
     exit 0
 }
 
 . (Join-Path $PSScriptRoot 'Launcher-Git.ps1')
-. (Join-Path $PSScriptRoot 'Launcher-Tray.ps1')
 
 $root = Split-Path -Parent $PSScriptRoot
 $serverPath = Join-Path $root 'app\server.js'
@@ -23,7 +16,6 @@ $bundledNode = Join-Path $root 'runtime\node.exe'
 $nodePath = $env:INISHMORE_LAUNCHER_NODE
 if (-not $nodePath) { $nodePath = $env:INISHMORE_NODE }
 if (-not $nodePath) { $nodePath = $bundledNode }
-$tray = $null
 $restoreSignal = $null
 $frame = 0
 $lastScreen = ''
@@ -49,12 +41,6 @@ function Show-LauncherStatus {
 
     $restore = $restoreSignal -and $restoreSignal.WaitOne(0)
     if ($restore -and $Phase -eq 'Running' -and $Url) { [void](Open-LauncherBrowser $Url) }
-    if ($tray) {
-        Show-InishmoreTrayStatus -Tray $tray -Phase $Phase -Version $version -Message $Message -Details $Details -Url $Url
-        if ($restore) { & $tray.RestoreWindow }
-        return
-    }
-
     $interactive = -not [Console]::IsOutputRedirected
     $heading = "INISHMORE OS  |  $version"
     $status = "$Phase - $Message"
@@ -76,7 +62,6 @@ function Show-LauncherStatus {
 }
 
 function Test-StopRequested {
-    if ($tray) { return $tray.StopRequested }
     if ([Console]::IsInputRedirected) { return $false }
     try {
         while ([Console]::KeyAvailable) {
@@ -84,19 +69,6 @@ function Test-StopRequested {
         }
     } catch {}
     return $false
-}
-
-function Show-LauncherOutcome {
-    param([string]$Phase, [string]$Message, [string[]]$Details = @(), [string]$Url = '')
-
-    Show-LauncherStatus $Phase $Message $Details $Url
-    if ($tray) {
-        & $tray.RestoreWindow
-        while (-not $tray.StopRequested) {
-            Start-Sleep -Milliseconds 140
-            Show-LauncherStatus $Phase $Message $Details $Url
-        }
-    }
 }
 
 function Test-HostInUse {
@@ -128,14 +100,10 @@ function Confirm-LauncherUpdate {
         $script:updateHold = 'Stop the running host before updating. Continuing with the installed copy.'
         return $false
     }
-    if ($tray) {
-        $accepted = Confirm-InishmoreTrayUpdate -Tray $tray -Branch $Branch -Count $Count -Commit $Commit
-    } else {
-        Show-LauncherStatus 'Git' 'Update available.' @("$Branch is $Count commit(s) behind. Available revision $Commit.")
-        if (-not [Console]::IsOutputRedirected) { [Console]::WriteLine() }
-        Write-Host 'Install the update? [y/N] ' -NoNewline
-        $accepted = ([Console]::ReadLine() -match '^\s*y(?:es)?\s*$')
-    }
+    Show-LauncherStatus 'Git' 'Update available.' @("$Branch is $Count commit(s) behind. Available revision $Commit.")
+    if (-not [Console]::IsOutputRedirected) { [Console]::WriteLine() }
+    Write-Host 'Install the update? [y/N] ' -NoNewline
+    $accepted = ([Console]::ReadLine() -match '^\s*y(?:es)?\s*$')
     if ($accepted -and (Test-HostInUse)) {
         $script:updateHold = 'Stop the running host before updating. Continuing with the installed copy.'
         return $false
@@ -256,7 +224,7 @@ function Start-LauncherHost {
         if ($browserMessage) { $details += $browserMessage }
 
         if ($phase -eq 'Existing') {
-            Show-LauncherOutcome $phase 'Inishmore OS is already running.' $details $record.url
+            Show-LauncherStatus $phase 'Inishmore OS is already running.' $details $record.url
             return
         }
         # Commit a staged release only after the supervised host reports ready.
@@ -282,15 +250,10 @@ function Start-LauncherHost {
                 $localTime = ([DateTime]::Parse($updates.checkedAt)).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')
                 $summary += "  Last check: $localTime"
             }
-            if ($tray) { $tray.MenuCheck.Enabled = $portable -and -not $worker }
             Show-LauncherStatus $phase $summary $details $record.url
             if (Test-StopRequested) {
                 Show-LauncherStatus 'Starting' 'Stopping the host'
                 return
-            }
-            if ($portable -and $tray -and $tray.CheckRequested) {
-                $tray.CheckRequested = $false
-                $script:nextCheck = [DateTime]::UtcNow
             }
             if ($portable -and [DateTime]::UtcNow -ge $nextCheck) {
                 try {
@@ -335,7 +298,6 @@ function Start-LauncherHost {
         if ($monitor.LastError) { throw $monitor.LastError }
         throw "The host stopped unexpectedly (exit $($process.ExitCode))."
     } finally {
-        if ($tray) { $tray.MenuCheck.Enabled = $false }
         if ($worker) {
             try { if (-not $worker.HasExited) { $worker.Kill() } } catch {}
             $worker.Dispose()
@@ -349,14 +311,6 @@ function Start-LauncherHost {
 }
 
 try {
-    if (-not $ConsoleMode) {
-        try { $tray = New-InishmoreTray }
-        catch {
-            $notice = New-Object -ComObject WScript.Shell
-            [void]$notice.Popup("Cannot open the notification area icon. Run Start-Inishmore.cmd --console for diagnostics.`r`n$($_.Exception.Message)", 0, 'Inishmore OS', 16)
-            exit 1
-        }
-    }
     $version = Get-ReleaseVersion
     $hash = [Security.Cryptography.SHA256]::Create()
     try { $lockId = [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToLowerInvariant()))).Replace('-', '') }
@@ -437,8 +391,6 @@ try {
         $mutex.Dispose()
     }
 } catch {
-    Show-LauncherOutcome 'Error' 'Inishmore OS could not start or stay running.' @($_.Exception.Message)
+    Show-LauncherStatus 'Error' 'Inishmore OS could not start or stay running.' @($_.Exception.Message)
     exit 1
-} finally {
-    if ($tray) { Close-InishmoreTray -Tray $tray }
 }

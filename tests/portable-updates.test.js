@@ -12,8 +12,8 @@ const win = process.platform === 'win32';
 const shell = win ? 'powershell.exe' : process.env.PWSH;
 const root = path.resolve(__dirname, '..');
 
-test('portable launcher verifies main, restarts on a new app, rolls back a broken build and reports failed checks',
-  {skip: !shell, timeout: 90000}, async t => {
+for (const tray of [true,false]) test((tray ? 'Tray' : 'Console') + ' verifies main, restarts, rolls back and reports failed checks',
+  {skip: !tray && !shell, timeout: 90000}, async t => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'inishmore check '));
   const remote = path.join(temp, 'remote');
   const app = path.join(temp, 'app');
@@ -49,7 +49,7 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
     }
     return source;
   });
-  const child = spawn(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+  const child = spawn(tray ? process.execPath : shell, tray ? [path.join(scripts,'tray-host.cjs')] : ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
     path.join(scripts, 'Start-Inishmore.ps1'), '-ConsoleMode'], {
     cwd:temp, windowsHide:true, env:{...process.env, HOST:'127.0.0.1', PORT:'0',
       LOCALAPPDATA:temp, INISHMORE_DB_PATH:path.join(temp,'test.db'), INISHMORE_NODE:process.execPath,
@@ -65,7 +65,7 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
   });
   async function until(state, main) {
     for (let i=0; i<160 && child.exitCode === null; i++) {
-      const url = [...output.matchAll(/Open on this PC: (http:\/\/127\.0\.0\.1:\d+\/)/g)].at(-1)?.[1];
+      const url = [...output.matchAll(/(?:Open on this PC: |"url":")(http:\/\/127\.0\.0\.1:\d+\/)/g)].at(-1)?.[1];
       if (url) {
         try {
           const info = await (await fetch(url+'api/updates', {signal:AbortSignal.timeout(700)})).json();
@@ -79,8 +79,16 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
   const initial = await until('current', first);
   assert.ok(initial.checkedAt);
   assert.equal(initial.appliedAt, null);
+  if (tray) {
+    fs.writeFileSync(path.join(remote,'app','version.json'), JSON.stringify({version:'1.1.0'}));
+    const earlier = commit();
+    child.stdin.write('check\n');
+    const ahead = await until('ahead', earlier);
+    assert.equal(ahead.startedAt, initial.startedAt);
+  }
   fs.writeFileSync(path.join(remote,'app','version.json'), JSON.stringify({version:'9.0.1'}));
   const second = commit();
+  if (tray) child.stdin.write('check\n');
   const applied = await until('applied', second);
   assert.equal(applied.running, second);
   assert.equal(applied.version, '9.0.1');
@@ -88,9 +96,11 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
   assert.notEqual(applied.startedAt, initial.startedAt);
   fs.writeFileSync(path.join(remote,'app','server.js'), 'throw Error("broken build");');
   const broken = commit();
+  if (tray) child.stdin.write('check\n');
   const restored = await until('rollback', broken);
   assert.equal(restored.running, second);
   fs.renameSync(remote, remote+'-offline');
+  if (tray) child.stdin.write('check\n');
   const failed = await until('failed', broken);
   assert.equal(failed.running, second);
   const logs = fs.readdirSync(temp,{recursive:true}).filter(name=>name.endsWith('updates.log'));
@@ -99,4 +109,8 @@ test('portable launcher verifies main, restarts on a new app, rolls back a broke
   assert.match(log, /"state":"applied"/);
   assert.match(log, /"state":"rollback"/);
   assert.match(log, /"state":"failed"/);
+  if (tray) {
+    child.stdin.end();
+    assert.equal(await exited, 0);
+  }
 });

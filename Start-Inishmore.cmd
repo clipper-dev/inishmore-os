@@ -26,18 +26,19 @@ if not "%~1"=="" (
   set "INISHMORE_LAUNCHER_NODE=%~f1"
 )
 :run
+if defined CONSOLE_MODE goto console
+if not exist "%~dp0Inishmore OS.exe" goto missing_scripts
+if not exist "%SCRIPTS_DIR%\tray-host.cjs" goto missing_scripts
+start "" "%~dp0Inishmore OS.exe"
+if errorlevel 1 goto failed
+exit /b 0
+:console
 if not exist "%PS_EXE%" (
   echo Inishmore OS requires Windows PowerShell.
   goto failed
 )
 if not exist "%PS_SCRIPT%" goto missing_scripts
 if not exist "%SCRIPTS_DIR%\Launcher-Git.ps1" goto missing_scripts
-if not exist "%SCRIPTS_DIR%\Launcher-Tray.ps1" goto missing_scripts
-if defined CONSOLE_MODE goto console
-"%PS_EXE%" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%PS_SCRIPT%" -StartTray
-if errorlevel 1 goto failed
-exit /b 0
-:console
 (
   "%PS_EXE%" -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File "%PS_SCRIPT%" -ConsoleMode
   if errorlevel 1 exit /b 1
@@ -66,7 +67,7 @@ echo Add --skip-update to start the installed version right away.
 echo To make a backup, run Start-Inishmore.cmd --backup "path-to-new-backup.db"
 goto failed
 :missing_scripts
-echo Inishmore OS could not find its launcher scripts.
+echo Missing Inishmore OS.exe or launcher files.
 echo Keep the scripts folder beside this launcher.
 :failed
 echo.
