@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const stage = require('../scripts/stage-update.cjs');
+const stage = require('../app/launcher/stage-update.cjs');
 
 test('stages only app, skips unchanged main and preserves the last good release', t => {
   const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'portable test '));

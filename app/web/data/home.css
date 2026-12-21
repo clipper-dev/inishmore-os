@@ -4,10 +4,10 @@
 .vessel {
   position:relative;isolation:isolate;overflow:hidden;
   display:flex;align-items:center;height:clamp(195px,17vw,268px);
-  border-radius:18px;background:linear-gradient(#cce3fa,#edf7ff 74%,#c2e2fb);
+  border-radius:0 0 18px 18px;background:linear-gradient(#cce3fa,#edf7ff 64%,#4c98d3 91%);
   box-shadow:inset 0 0 0 1px #327fc20a;
 }
-.vessel img {position:absolute;z-index:-2;right:0;bottom:0;width:72%;height:100%;object-fit:fill;mask-image:linear-gradient(to right,transparent,#000 20%)}
+.vessel img {position:absolute;z-index:-2;right:0;top:-15px;width:72%;height:100%;object-fit:fill;mask-image:linear-gradient(to right,transparent,#000 20%)}
 .vessel::after {
   content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(95deg,#e5f2ff 1%,#e5f2ffed 20%,#e5f2ff00 44%);
@@ -17,8 +17,13 @@
 #app-main .vessel h2 {font-size:clamp(28px,2.55vw,42px);font-weight:680;letter-spacing:-.045em;line-height:1.22;margin:6px 0 14px}
 .vessel p {display:flex;align-items:center;gap:10px;color:#385d81;font-size:15px;font-weight:550}
 .vessel svg {color:#5488b9}
-.tool-heading {display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}
-#app-main #tool-title {font-size:21px}
+/* The illustration leads the page. The toolbar sticks below it on scroll. */
+body #app-main.home-wrap {padding-top:0}
+body #app-main.home-wrap > .overview-heading.os-toolbar {margin:0 0 14px;padding:16px 0 10px}
+#overview-date {margin-left:auto}
+.copyright {margin:18px 0 0;color:var(--os-muted);font-size:12px}
+
+#app-main #tool-title {font-size:22px}
 .links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tool {
   display:grid;grid-template-columns:auto minmax(0,1fr) auto;
@@ -56,13 +61,46 @@
   .overview-heading #overview-date {font-size:12px}
 }
 @media(max-width:670px) {
-  .vessel {height:248px;align-items:start}
-  .vessel>div {padding:18px 20px}
-  .vessel img {width:113%;height:57%}
-  .vessel::after {background:linear-gradient(#e6f2ff 15%,#d6ebff 43%,transparent 66%)}
+  .vessel {height:234px;align-items:start}
+  .vessel>div {padding:10px 18px}
+  .vessel img {width:111%;height:58%;top:auto;bottom:20px}
+  .vessel::after {background:linear-gradient(#e6f2ff 15%,#d6ebff 36%,transparent 46%)}
   #app-main .vessel h2 {margin:3px 0 6px;font-size:26px}
-  .vessel span {font-size:10px}
+  .vessel span {display:none}
   .vessel p {font-size:13px}
-  .tool-heading {margin:20px 0 12px}
+  #overview-date {display:none}
   #app-main #tool-title {font-size:18px}
+}
+
+/* The host reports the running release and the last completed update check. */
+.release {
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-top:20px;padding:14px 18px;background:var(--os-surface);
+  border:1px solid var(--os-line);border-radius:var(--os-radius);
+  box-shadow:var(--os-shadow);font-size:14px;
+}
+.release[hidden] {display:none}
+.release-icon {
+  display:grid;place-items:center;flex:none;width:36px;height:36px;
+  background:#edf4ff;color:var(--os-blue);border-radius:10px;
+}
+.release[data-state=current] .release-icon,.release[data-state=applied] .release-icon {
+  color:#127349;background:#e6f7ed;
+}
+.release:is([data-state=failed],[data-state=rollback],[data-state=offline]) .release-icon {
+  color:#8d4b0d;background:#fff2db;
+}
+.release div {flex:1;min-width:min(100%,210px)}
+.release strong {font-weight:620;line-height:1.45}
+.release p {font-size:13px;color:var(--os-muted);line-height:1.5;margin-top:3px}
+.release a {color:var(--os-blue);text-underline-offset:2px}
+.release button {
+  cursor:pointer;color:var(--os-blue);background:white;border:1px solid var(--os-control);
+  border-radius:var(--os-field);min-height:34px;padding:6px 12px;
+}
+.release button:hover {background:var(--os-canvas)}
+@media(max-width:550px){
+  .release {align-items:start;gap:10px;padding:12px}
+  .release-icon {width:30px;height:30px}
+  .release button {margin-left:40px}
 }

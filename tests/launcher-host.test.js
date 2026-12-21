@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { execFile, spawn } = require('node:child_process');
-const { mkdtemp, readFile, rm } = require('node:fs/promises');
+const { cp, mkdir, mkdtemp, readFile, rm, writeFile } = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -56,7 +56,7 @@ test('the Windows launcher creates a database, reports the build, prevents dupli
   };
   const supervisor = start(powershell, [
     '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass',
-    '-File', path.join(root, 'scripts', 'Start-Inishmore.ps1'), '-ConsoleMode'
+    '-File', path.join(root, 'app','launcher', 'Start-Inishmore.ps1'), '-ConsoleMode'
   ], env);
   let url;
   t.after(async () => {
@@ -116,7 +116,7 @@ test('the tray window animates and its menu restores and stops a minimized host'
 }, async () => {
   const program = String.raw`
     $ErrorActionPreference = 'Stop'
-    . (Join-Path (Get-Location).Path 'scripts\Launcher-Tray.ps1')
+    . (Join-Path (Get-Location).Path 'app\launcher\Launcher-Tray.ps1')
     $tray = New-InishmoreTray
     try {
       $tray.Presented = $true
@@ -135,6 +135,12 @@ test('the tray window animates and its menu restores and stops a minimized host'
       if (-not $tray.Window.Visible -or $tray.Window.WindowState -ne [Windows.Forms.FormWindowState]::Normal) {
         throw 'The tray restore action did not restore the form.'
       }
+      $tray.Window.Close()
+      [Windows.Forms.Application]::DoEvents()
+      if ($tray.Window.Visible -or $tray.StopRequested) { throw 'Close should hide the host window without stopping.' }
+      $tray.MenuCheck.Enabled = $true
+      $tray.MenuCheck.PerformClick()
+      if (-not $tray.CheckRequested -or -not $tray.Window.Visible) { throw 'Manual update check not requested.' }
       $tray.MenuStop.PerformClick()
       if (-not $tray.StopRequested) { throw 'The tray stop action did not request host shutdown.' }
     } finally {
@@ -145,4 +151,29 @@ test('the tray window animates and its menu restores and stops a minimized host'
     '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass',
     '-EncodedCommand', Buffer.from(program, 'utf16le').toString('base64')
   ], { cwd: root, windowsHide: true, timeout: 8000 });
+});
+
+test('double-click mode creates the tray process without a Windows console', {
+  skip: process.platform !== 'win32'
+}, async t => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'inishmore tray '));
+  t.after(() => rm(temp, {recursive:true, force:true, maxRetries:5, retryDelay:200}));
+  const scripts = path.join(temp, 'app','launcher');
+  await mkdir(scripts, {recursive:true});
+  await mkdir(path.join(temp,'scripts'));
+  await cp(path.join(root, 'Start-Inishmore.cmd'), path.join(temp, 'Start-Inishmore.cmd'));
+  await cp(path.join(root, 'app','launcher','start-tray.cjs'), path.join(scripts,'start-tray.cjs'));
+  await writeFile(path.join(temp,'scripts','Launcher-Git.ps1'), '');
+  await writeFile(path.join(scripts,'Launcher-Tray.ps1'), '');
+  // Probe the process launched by the actual CMD without opening a GUI.
+  const probe = `Add-Type -Name ConsoleProbe -Namespace Test -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow();'
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'console.txt'), [Test.ConsoleProbe]::GetConsoleWindow().ToString())
+exit 0
+`;
+  await writeFile(path.join(scripts,'Start-Inishmore.ps1'), probe);
+  await run(process.env.ComSpec, ['/d','/c','Start-Inishmore.cmd'],
+    {cwd:temp, timeout:15000, env:{...process.env, INISHMORE_NODE:process.execPath}});
+  const handle = await waitFor(async () => readFile(path.join(scripts, 'console.txt'), 'utf8').catch(()=>null),
+    'Tray bootstrap did not report a console handle');
+  assert.equal(handle,'0');
 });

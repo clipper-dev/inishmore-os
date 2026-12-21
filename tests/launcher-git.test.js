@@ -155,7 +155,7 @@ test('the console launches the installed build after No and the new build after 
 
   async function launch(answer, expectedVersion, dbName) {
     const child = spawn(powershell, [
-      '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/Start-Inishmore.ps1', '-ConsoleMode'
+      '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', 'app/launcher/Start-Inishmore.ps1', '-ConsoleMode'
     ], {
       cwd: checkout, windowsHide: true, env: withoutPathGit({
         INISHMORE_LAUNCHER_NODE: process.execPath,

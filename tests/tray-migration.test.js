@@ -1,0 +1,76 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const {EventEmitter} = require('node:events');
+const {createHash} = require('node:crypto');
+const {migrate} = require('../app/server/launcher-upgrade');
+const start = require('../app/launcher/start-tray.cjs');
+const cmd = fs.readFileSync(path.join(__dirname,'..','Start-Inishmore.cmd'),'utf8').replace(/\r\n/g,'\n');
+const old = cmd.replace('app\\launcher"', 'scripts"')
+  .replace('%~dp0scripts\\Launcher-Git.ps1','%SCRIPTS_DIR%\\Launcher-Git.ps1')
+  .replace(/if not exist "%INISHMORE_LAUNCHER_NODE%" goto missing_scripts\n.*start-tray.cjs"/,
+    'start "" "%PS_EXE%" -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "%PS_SCRIPT%"');
+
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'Deck Share '));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const env = {LOCALAPPDATA:path.join(root,'local'), PS_SCRIPT:path.join(root,'scripts','Start-Inishmore.ps1'),
+    INISHMORE_LAUNCHER_NODE:path.join(root,'runtime','node.exe')};
+  const key = createHash('sha256').update(root.toLowerCase()).digest('hex').slice(0,16).toUpperCase();
+  const staged = path.join(env.LOCALAPPDATA,'InishmoreOS','updates',key,'7'.repeat(40),'app');
+  const entry = path.join(root,'Start-Inishmore.cmd');
+  fs.mkdirSync(path.join(root,'app'));
+  fs.writeFileSync(entry,old);
+  return {root,entry,env,staged};
+}
+
+test('migrate the old stock CMD once, preserving its original bytes and the old app', t=>{
+  const {root,entry,env,staged} = fixture(t);
+  const original = old.replace(/\n/g,'\r\n');
+  fs.writeFileSync(entry,original);
+  fs.writeFileSync(path.join(root,'app','server.js'),'old app');
+  assert.equal(migrate(env,staged),'restart');
+  assert.equal(fs.readFileSync(entry,'utf8'),cmd.replace(/\n/g,'\r\n'));
+  assert.equal(fs.readFileSync(entry+'.before-tray.bak','utf8'),original);
+  assert.equal(fs.readFileSync(path.join(root,'app','server.js'),'utf8'),'old app');
+  assert.ok(fs.existsSync(path.join(root,'app','launcher','start-tray.cjs')));
+  assert.equal(migrate(env,staged),'restart');
+  env.PS_SCRIPT = path.join(root,'app','launcher','Start-Inishmore.ps1');
+  assert.equal(migrate(env,staged),undefined);
+});
+
+test('leave other launchers, worktrees, modified files and existing assets alone',t=>{
+  const {root,entry,env,staged} = fixture(t);
+  assert.equal(migrate(env,path.join(root,'app')),undefined);
+  assert.equal(migrate({...env, INISHMORE_SKIP_UPDATE:'1'},staged),undefined);
+  fs.writeFileSync(entry,old+'rem custom');
+  assert.equal(migrate(env,staged),'custom');
+  assert.equal(fs.readFileSync(entry,'utf8'),old+'rem custom');
+  fs.writeFileSync(entry,old);
+  fs.mkdirSync(path.join(root,'app','launcher'));
+  fs.writeFileSync(path.join(root,'app','launcher','start-tray.cjs'),'custom');
+  assert.equal(migrate(env,staged),'custom');
+  assert.equal(fs.readFileSync(entry,'utf8'),old);
+  fs.mkdirSync(path.join(root,'.git'));
+  assert.equal(migrate(env,staged),'custom');
+  assert.ok(!fs.existsSync(entry+'.before-tray.bak'));
+});
+
+test('tray launch ignores CMD handles and lets the bootstrap exit',()=>{
+  let released = false;
+  const child = new EventEmitter();
+  child.unref = () => {released=true;};
+  start((file,args,options)=>{
+    assert.match(file,/powershell\.exe$/i);
+    assert.deepEqual(options,{windowsHide:true,stdio:'ignore'});
+    assert.match(args.at(-1),/Start-Inishmore\.ps1$/);
+    assert.ok(!args.includes('-ConsoleMode'));
+    return child;
+  },{SystemRoot:'C:\\Windows'});
+  child.emit('spawn');
+  assert.ok(released);
+});

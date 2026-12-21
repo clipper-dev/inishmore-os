@@ -11,9 +11,9 @@ function New-InishmoreTray {
 
     $window = [Windows.Forms.Form]::new()
     $window.Text = 'Inishmore OS'
-    $window.Icon = [Drawing.SystemIcons]::Application
-    $window.Size = [Drawing.Size]::new(746, 425)
-    $window.MinimumSize = [Drawing.Size]::new(590, 368)
+    $window.Icon = [Drawing.Icon]::new((Join-Path $PSScriptRoot 'Inishmore.ico'), 32, 32)
+    $window.Size = [Drawing.Size]::new(746, 572)
+    $window.MinimumSize = [Drawing.Size]::new(620, 480)
     $window.StartPosition = [Windows.Forms.FormStartPosition]::CenterScreen
     $window.AutoScaleMode = [Windows.Forms.AutoScaleMode]::Font
     $window.Font = $bodyFont
@@ -24,29 +24,44 @@ function New-InishmoreTray {
     $layout.Dock = [Windows.Forms.DockStyle]::Fill
     $layout.Padding = [Windows.Forms.Padding]::new(21, 14, 21, 14)
     $layout.ColumnCount = 1
-    $layout.RowCount = 5
-    foreach ($height in 24, 34, 52) {
+    $layout.RowCount = 6
+    foreach ($height in 136, 24, 34, 52) {
         [void]$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute, $height))
     }
     [void]$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Percent, 100))
     [void]$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute, 51))
 
+    $picture = [Windows.Forms.PictureBox]::new()
+    $picture.Dock = [Windows.Forms.DockStyle]::Fill
+    $picture.Image = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot 'Vessel.png'))
+    $picture.SizeMode = [Windows.Forms.PictureBoxSizeMode]::StretchImage
+    $picture.AccessibleName = 'Isle of Inishmore'
+    $title = [Windows.Forms.Label]::new()
+    $title.Text = "Inishmore OS`r`nIsle of Inishmore"
+    $title.Font = [Drawing.Font]::new('Segoe UI', 13, [Drawing.FontStyle]::Bold)
+    $title.AutoSize = $true
+    $title.Location = [Drawing.Point]::new(14, 33)
+    $title.ForeColor = [Drawing.Color]::FromArgb(18,45,76)
+    $title.BackColor = [Drawing.Color]::Transparent
+    $picture.Controls.Add($title)
+    $layout.Controls.Add($picture, 0, 0)
+
     $version = [Windows.Forms.Label]::new()
     $version.Dock = [Windows.Forms.DockStyle]::Fill
     $version.ForeColor = $muted
     $version.TextAlign = [Drawing.ContentAlignment]::MiddleLeft
-    $layout.Controls.Add($version, 0, 0)
+    $layout.Controls.Add($version, 0, 1)
 
     $status = [Windows.Forms.Label]::new()
     $status.Dock = [Windows.Forms.DockStyle]::Fill
     $status.Font = $statusFont
     $status.TextAlign = [Drawing.ContentAlignment]::MiddleLeft
-    $layout.Controls.Add($status, 0, 1)
+    $layout.Controls.Add($status, 0, 2)
 
     $message = [Windows.Forms.Label]::new()
     $message.Dock = [Windows.Forms.DockStyle]::Fill
     $message.TextAlign = [Drawing.ContentAlignment]::MiddleLeft
-    $layout.Controls.Add($message, 0, 2)
+    $layout.Controls.Add($message, 0, 3)
 
     $details = [Windows.Forms.TextBox]::new()
     $details.AccessibleName = 'Host details'
@@ -57,7 +72,7 @@ function New-InishmoreTray {
     $details.Multiline = $true
     $details.ReadOnly = $true
     $details.ScrollBars = [Windows.Forms.ScrollBars]::Vertical
-    $layout.Controls.Add($details, 0, 3)
+    $layout.Controls.Add($details, 0, 4)
 
     $actions = [Windows.Forms.FlowLayoutPanel]::new()
     $actions.Dock = [Windows.Forms.DockStyle]::Fill
@@ -78,13 +93,15 @@ function New-InishmoreTray {
         $button.BackColor = [Drawing.Color]::FromArgb(234, 242, 241)
         $actions.Controls.Add($button)
     }
-    $layout.Controls.Add($actions, 0, 4)
+    $layout.Controls.Add($actions, 0, 5)
     $window.Controls.Add($layout)
 
     $menu = [Windows.Forms.ContextMenuStrip]::new()
     $menuOpen = $menu.Items.Add('Open dashboard')
     $menuOpen.Enabled = $false
     $menuShow = $menu.Items.Add('Show host window')
+    $menuCheck = $menu.Items.Add('Check for updates now')
+    $menuCheck.Enabled = $false
     [void]$menu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
     $menuStop = $menu.Items.Add('Cancel')
     $notify = [Windows.Forms.NotifyIcon]::new()
@@ -95,17 +112,20 @@ function New-InishmoreTray {
     $tray = [pscustomobject]@{
         StopRequested = $false
         Window = $window
+        ShipImage = $picture.Image
         NotifyIcon = $notify
         Menu = $menu
         MenuOpen = $menuOpen
         MenuStop = $menuStop
+        MenuCheck = $menuCheck
+        CheckRequested = $false
         StopButton = $stop
         OpenButton = $open
         VersionLabel = $version
         StatusLabel = $status
         MessageLabel = $message
         DetailsBox = $details
-        Fonts = @($bodyFont, $statusFont, $detailsFont)
+        Fonts = @($bodyFont, $statusFont, $detailsFont, $title.Font)
         Phase = 'Starting'
         Frame = 0
         Url = ''
@@ -144,6 +164,11 @@ function New-InishmoreTray {
     $stop.Add_Click($requestStop)
     $menuStop.Add_Click($requestStop)
     $menuShow.Add_Click($restore)
+    $menuCheck.Add_Click({
+        $tray.CheckRequested = $true
+        $tray.MenuCheck.Enabled = $false
+        & $restore
+    }.GetNewClosure())
     $notify.Add_DoubleClick($restore)
     $minimize.Add_Click({ $tray.Window.WindowState = [Windows.Forms.FormWindowState]::Minimized }.GetNewClosure())
     $window.Add_Resize({
@@ -152,8 +177,13 @@ function New-InishmoreTray {
     $window.Add_FormClosing({
         param($sender, $eventArgs)
         if ($tray.Closed) { return }
+        if ($eventArgs.CloseReason -ne [Windows.Forms.CloseReason]::UserClosing) {
+            $tray.StopRequested = $true
+            return
+        }
         $eventArgs.Cancel = $true
-        & $requestStop
+        if ($tray.Phase -in 'Running', 'Starting', 'Git') { $tray.Window.Hide() }
+        else { & $requestStop }
     }.GetNewClosure())
 
     return $tray
@@ -199,7 +229,7 @@ function Show-InishmoreTrayStatus {
     }
     $Tray.StatusLabel.Text = "$frame  $label"
     $Tray.StatusLabel.ForeColor = $statusColor
-    $Tray.VersionLabel.Text = if ($Version) { "Version $Version" } else { 'Inishmore OS' }
+    $Tray.VersionLabel.Text = "Version $Version     |     Copyright $([char]169) Eric Kulbiej"
     $Tray.MessageLabel.Text = $Message
     $detailText = $Details -join "`r`n"
     if ($Tray.DetailsBox.Text -cne $detailText) { $Tray.DetailsBox.Text = $detailText }
@@ -243,6 +273,8 @@ function Close-InishmoreTray {
     $Tray.NotifyIcon.Visible = $false
     $Tray.NotifyIcon.Dispose()
     $Tray.Menu.Dispose()
+    $Tray.ShipImage.Dispose()
+    $Tray.Window.Icon.Dispose()
     $Tray.Window.Dispose()
     foreach ($font in $Tray.Fonts) { $font.Dispose() }
 }

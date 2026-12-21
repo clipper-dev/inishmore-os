@@ -2,7 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 title Inishmore OS
 set "APP_SCRIPT=%~dp0app\server.js"
-set "SCRIPTS_DIR=%~dp0scripts"
+set "SCRIPTS_DIR=%~dp0app\launcher"
 set "PS_SCRIPT=%SCRIPTS_DIR%\Start-Inishmore.ps1"
 set "PS_EXE=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "INISHMORE_LAUNCHER_NODE=%~dp0runtime\node.exe"
@@ -31,10 +31,11 @@ if not exist "%PS_EXE%" (
   goto failed
 )
 if not exist "%PS_SCRIPT%" goto missing_scripts
-if not exist "%SCRIPTS_DIR%\Launcher-Git.ps1" goto missing_scripts
+if not exist "%~dp0scripts\Launcher-Git.ps1" goto missing_scripts
 if not exist "%SCRIPTS_DIR%\Launcher-Tray.ps1" goto missing_scripts
 if defined CONSOLE_MODE goto console
-start "" "%PS_EXE%" -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "%PS_SCRIPT%"
+if not exist "%INISHMORE_LAUNCHER_NODE%" goto missing_scripts
+"%INISHMORE_LAUNCHER_NODE%" "%SCRIPTS_DIR%\start-tray.cjs"
 if errorlevel 1 goto failed
 exit /b 0
 :console

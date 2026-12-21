@@ -6,15 +6,42 @@ Deck operations workspace for the Isle of Inishmore.
 
 Download the repository ZIP, extract the entire folder to a short local path
 on Windows x64 and double-click Start-Inishmore.cmd. The dashboard opens in
-your browser. Double-click the notification area icon to show the host window,
-LAN addresses and Stop host control. Keep the host on a trusted network.
+your browser. The command window exits after starting the tray launcher.
+Double-click the notification area icon to see the host details and LAN
+addresses. Closing the host window hides it. Choose Stop host to shut down.
+Keep the host on a trusted network.
 
 ZIP installs check clipper-dev/inishmore-os main at startup and every five
 minutes. Changes to app/ automatically restart the host and briefly interrupt
 clients. Refresh open pages after an update. The launcher keeps working offline
 using the last successful release under %LOCALAPPDATA%\InishmoreOS\updates.
-Use --skip-update to run the extracted app instead. Download a new ZIP for
-launcher or runtime changes. Developer Git checkouts retain manual review.
+Use --skip-update to run the extracted app instead. Developer Git
+checkouts retain manual review.
+
+The single-window upgrade arrives through the normal update check.
+On an unmodified 1.1 ZIP installation, the host adds the tray files under
+app/launcher and saves the previous CMD as Start-Inishmore.cmd.before-tray.bak.
+The host needs write access to the installation folder. Custom commands and
+Git worktrees are left alone. No separate launcher executable is required.
+
+Refresh Overview. When it shows Tray update ready, save your work, choose
+Stop host in the existing tray menu and reopen Start-Inishmore.cmd once.
+Closing the old terminal would interrupt the server. After restarting, the
+tray is the only launcher window. A brief CMD flash on startup is normal.
+
+On the host PC, right-click the tray icon and choose Check for updates now.
+This runs the same check as the timer and can restart the host. Save open
+work first. At the bottom of Overview, check the version, commit link and
+last check time. The display refreshes within 15 seconds. A matching app
+means the app files match main. A commit outside app/ requires no restart.
+After a restart, Reload app refreshes the open dashboard.
+
+The host window shows the local updates.log path. Each line records a
+timestamp in UTC, the result and revision information. An applied entry
+requires a new host to report ready. A rollback restores the previous
+app. A failed check leaves it running and retries in five minutes. The
+log starts over at 1 MB. An unavailable status means the host cannot
+report checks. Check the tray and the installation folder permissions.
 
 Use `.\Start-Inishmore.cmd --console` for the animated terminal display. Press **Q** or **Ctrl+C** to stop it. Add `--skip-update` to skip the check for this launch.
 
@@ -60,7 +87,8 @@ See the [interface guide and screenshots](docs/UI.md) before changing a screen. 
 | `app/web/` | Dashboard, tool pages, ship drawings and bundled reference files |
 | `app/server/` | SQLite storage and tool APIs |
 | `runtime/` | Node 26.13.1 with npm and MinGit 2.56.1.2 x64 |
-| `scripts/` | Windows launcher, Git updater and tray window |
+| `app/launcher/` | Tray window, console supervisor and update worker |
+| `scripts/` | Git checkout support and development tools |
 | `docs/` | Operating guide, interface guidelines and screenshots |
 | `reference/` | Original order-calculator spreadsheets |
 | `archive/` | Earlier ZIPs and files from the previous distribution layout |
