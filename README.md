@@ -62,6 +62,21 @@ Use `.\Start-Inishmore.cmd --console` for the animated terminal display. Press *
 
 For more detail, see [Operating guide](docs/Operating%20guide.txt).
 
+## Repair or update without starting the app
+
+[Download Fix-Update-Inishmore.cmd](https://github.com/clipper-dev/inishmore-os/raw/refs/heads/main/Fix-Update-Inishmore.cmd) and
+save it beside Start-Inishmore.cmd in the extracted installation. If the
+host is running, choose Stop host in the tray. Double-click the repair CMD
+with internet access and write access to the folder. It works even when
+the launcher, Node or Git is broken. It leaves the app stopped.
+
+The CMD checks the installed software and update cache against one GitHub
+main revision, including the bundled runtime. It verifies replacements
+before installing them and backs up changed files in Before-repair folders.
+For many missing files it may fetch a ZIP automatically. It leaves the
+database and unrelated files alone. After PASSED, open Start-Inishmore.cmd
+when ready. See %LOCALAPPDATA%\InishmoreOS\repair.log for details.
+
 ## Shared records and backups
 
 The first launch creates the shared SQLite database under `%LOCALAPPDATA%\InishmoreOS\data`. If this account has no local Inishmore database and the previous `C:\InishmoreOS\data\inishmore.db` exists, the launcher uses that existing database. Use the path shown in the host window to confirm which one opened.

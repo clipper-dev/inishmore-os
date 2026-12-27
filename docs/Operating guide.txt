@@ -25,6 +25,23 @@ Keep that window open while using the console host.
 If a saved update cannot load, the launcher tries the extracted app. After
 a successful fallback it sets the failed copy aside and checks main again.
 
+REPAIR OR UPDATE WITHOUT STARTING THE APP
+
+Download Fix-Update-Inishmore.cmd from the root of the main branch and
+save it beside Start-Inishmore.cmd in the extracted installation. If the
+host is running, choose Stop host in the tray. Double-click the repair CMD
+with internet access and write access to the folder. It works even when
+the launcher, Node or Git is broken. It leaves the app stopped.
+
+The CMD checks the installed software and update cache against one GitHub
+main revision, including the bundled runtime. It verifies replacements
+before installing them and backs up changed files in Before-repair folders.
+For many missing files it may fetch a ZIP automatically. It leaves the
+database and unrelated files alone. After PASSED, open Start-Inishmore.cmd
+when ready. See %LOCALAPPDATA%\InishmoreOS\repair.log for details.
+
+AUTOMATIC UPDATES
+
 ZIP installs check clipper-dev/inishmore-os main at startup and every five
 minutes. Changes to app/ automatically restart the host and briefly interrupt
 clients. Refresh open pages after an update. The launcher keeps working offline
