@@ -115,6 +115,7 @@ window.IOSShipPicker = (() => {
     if(atlas)caption.append(toggle);
     const error=el('p',undefined,'ship-error');error.setAttribute('role','status');
     outer.append(bar,view,caption,error);host.replaceChildren(outer);
+    const planner=atlas ? window.IOSPlanning.mount({outer,stage,view,hint,layer,getPin:()=>pin}) : null;
     function groups() {
       const clusters=new Map();
       for(const item of markers(section.id) || []) {
@@ -159,7 +160,7 @@ window.IOSShipPicker = (() => {
       for(const tab of tabs.querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.section===section.id));
       viewName.textContent=section.label;
       img.alt=section.label+' · Isle of Inishmore general arrangement';
-      img.src=section.src;applyZoom();
+      img.src=section.src;applyZoom();planner?.setSection(section);
       drawMarks();
     }
     function center(focus) {
@@ -182,6 +183,7 @@ window.IOSShipPicker = (() => {
       section=next;pin=point(p);
       if(changed){percent=100;view.scrollTop=0;view.scrollLeft=0;scrollEpoch++;}
       drawSection();
+      if(!changed)planner?.exit();
       if(changed)onSection(section.id);
       onChange(pin?{...pin}:null);
       if(pin)center(pin);
@@ -189,7 +191,7 @@ window.IOSShipPicker = (() => {
     selector.addEventListener('change',()=>switchSection(selector.value));
     function changeZoom(next){
       if(!next)return;
-      const anchor=pin || {x:(view.scrollLeft+view.clientWidth/2)/stage.offsetWidth,y:(view.scrollTop+view.clientHeight/2)/stage.offsetHeight};
+      const anchor=(!planner?.editing() && pin) || {x:(view.scrollLeft+view.clientWidth/2)/stage.offsetWidth,y:(view.scrollTop+view.clientHeight/2)/stage.offsetHeight};
       percent=next;applyZoom();center(anchor);
     }
     zoom.addEventListener('change',()=>changeZoom(Number(zoom.value)));
@@ -244,9 +246,12 @@ window.IOSShipPicker = (() => {
     stage.addEventListener('click',event=>{
       if(!section || (dragged && event.detail) || event.target.closest('button'))return;
       const box=stage.getBoundingClientRect();
-      if(box.width && box.height)selectPoint({x:(event.clientX-box.left)/box.width,y:(event.clientY-box.top)/box.height});
+      if(!box.width || !box.height)return;
+      const p={x:(event.clientX-box.left)/box.width,y:(event.clientY-box.top)/box.height};
+      if (!planner?.click(p,event)) selectPoint(p);
     });
     stage.addEventListener('keydown',event=>{
+      if(planner?.editing())return;
       if(event.target!==stage || !['Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
       event.preventDefault();const p=pin || {x:.5,y:.5}, step=event.shiftKey ? 0.0005 : 0.005;
       const dx=event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0;
@@ -286,7 +291,7 @@ window.IOSShipPicker = (() => {
   function pointLabel(p) {
     const s=sectionById(p?.sectionId);
     if(!s)return '';
-    return s.label+' · '+(p.x*100).toFixed(1)+'% across, '+(p.y*100).toFixed(1)+'% down';
+    return window.IOSPlanGeometry.position(s,{x:p.x*s.width,y:p.y*s.height});
   }
   function fillSelect(select,rows,selected,emptyText,group=false) {
     select.replaceChildren(opt('',emptyText));

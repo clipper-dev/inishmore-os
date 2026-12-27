@@ -144,3 +144,61 @@ button.ship-tab[aria-pressed=true],button.ship-tab[aria-pressed=true]:hover{back
   .atlas-title p{font-size:.89rem}
   .atlas-viewer .ship-zoom{margin-inline:auto}
 }
+
+/* Planning layers and controls are independent of shared pins. */
+.plan-overlay {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;overflow:hidden}
+.plan-hit,.plan-grip {pointer-events:painted;touch-action:none;cursor:move}
+.plan-grip {cursor:grab}
+.plan-grip:active {cursor:grabbing}
+.is-planning .ship-marker {pointer-events:none}
+.is-planning .ship-markers {opacity:.55}
+.plan-bar,.plan-edit,.plan-history,.plan-options,.plan-tools,.plan-bar button,.plan-colour,.plan-radius,.plan-radius label {
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap
+}
+.plan-bar,.plan-edit {font-size:13px;border-bottom:1px solid var(--os-line);padding:10px 18px;gap:10px}
+.plan-bar button,.plan-options select,.plan-edit input,.plan-edit button.ship-btn {
+  font:550 13px/1.3 var(--os-font);min-height:34px;padding:6px 9px;border-radius:var(--os-field);
+  border:1px solid var(--os-control);color:var(--os-ink);background:white;min-width:0
+}
+.plan-bar button,.plan-options select {cursor:pointer}
+.plan-tools {background:#e9ecf1;border-radius:10px;padding:3px;gap:2px}
+.plan-bar button {justify-content:center;min-width:32px;min-height:32px}
+.plan-tools button,.plan-history button,.plan-options button {border:0;background:transparent;color:var(--os-muted)}
+.plan-bar button:hover:not(:disabled) {background:var(--os-selection);color:var(--os-hover)}
+.plan-tools button[aria-pressed=true] {background:white;color:var(--os-blue);box-shadow:0 1px 3px #0f1a3426}
+.plan-history {gap:0;border-left:1px solid var(--os-line);padding-left:8px}
+.plan-bar button:disabled {opacity:.38;cursor:default}
+.plan-options {margin-left:auto;max-width:100%;gap:3px}
+.plan-options select {max-width:156px;text-overflow:ellipsis}
+.plan-edit {background:#f6f9fe;min-height:52px;padding-block:8px}
+.plan-edit .plan-instruction {font-weight:550}
+.plan-edit input.plan-label {width:140px;font-weight:400}
+.plan-colour {cursor:pointer;color:var(--os-muted)}
+.plan-colour input[type=color] {min-height:26px;height:26px;width:28px;padding:2px;border-radius:7px;cursor:pointer}
+.plan-colour input::-webkit-color-swatch-wrapper {padding:0}
+.plan-colour input::-webkit-color-swatch {border:0;border-radius:4px}
+.plan-radius input {width:80px}
+.plan-edit .plan-metric {margin-right:auto;white-space:nowrap;color:var(--os-blue);font-variant-numeric:tabular-nums}
+.plan-edit button[data-action=delete] {color:#b12a2a;background:none;border:0}
+.plan-alert:not(:empty) {padding:8px 18px;color:#93410b;background:#fff2db;font-size:14px}
+.plan-position:not(:empty) {font-size:13px;color:var(--os-blue);font-weight:600;font-variant-numeric:tabular-nums}
+.plan-dialog {width:min(380px,94vw);padding:22px;border:none;border-radius:16px;box-shadow:0 12px 50px #12213930;color:var(--os-ink);margin:auto}
+.plan-dialog::backdrop {background:#19213955}
+.plan-dialog form {display:grid;gap:16px}
+.plan-dialog p {font-size:14px;line-height:1.55;color:var(--os-muted);margin:0;overflow-wrap:anywhere}
+.plan-dialog .ship-actions {justify-content:flex-end}
+@media(max-width:780px) {
+  .plan-bar,.plan-edit {padding:8px 10px;gap:7px}
+  .plan-tools {width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .plan-history {border:0;padding:0}
+  .plan-bar button {min-height:38px;padding-inline:5px;font-size:12px}
+  .plan-options select {width:min(120px,32vw)}
+  .plan-edit .plan-instruction {flex-basis:100%}
+  .plan-tools button {flex-wrap:nowrap;line-height:1.1}
+}
+
+.atlas-position {font-size:15px;font-variant-numeric:tabular-nums;margin-right:12px}
+.plan-compact g:not(.plan-active) text {display:none}
+@media (pointer:coarse) {
+  .plan-bar button,.plan-edit button.ship-btn,.plan-options select,.plan-edit input:not([type=color]) {min-height:44px}
+}

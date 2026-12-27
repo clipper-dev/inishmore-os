@@ -22,7 +22,7 @@ window.ChiefLogPrint = (() => {
       entries:input.entries.map(e => {
         const pin = e.planPin;
         const fallbackPin = pin && Number.isFinite(pin.x) && Number.isFinite(pin.y)
-          ? [e.sectionName || pin.sectionId, Math.round(pin.x*100)+'% across, '+Math.round(pin.y*100)+'% down'].filter(Boolean).join(' · ') : '';
+          ? (window.IOSShipPicker?.pointLabel(pin) || e.sectionName || pin.sectionId) : '';
         return {
           date:clean(e.date),type:clean(e.type),title:clean(e.title),notes:visibleText('notes',e.notes),
           extraDescription:visibleText('description',e.extraDescription),

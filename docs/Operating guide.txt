@@ -208,11 +208,37 @@ completed record. In the browser print window select Save as PDF to save a file.
 
 Open Ship plans and select a deck number, Double bottom, Port, Starboard or Bow.
 Scroll or use + and - to zoom. Drag to pan. Hide pins to read the linework.
-Download SVG saves just the current base drawing. Original PDF opens all four
+Download SVG includes visible sketches. Original PDF opens all four
 sheets. Use the approved onboard plans for safety decisions. These reference
 views are based on the 2 December 2022 general arrangement, not a current
 LSA/FFE register. GA 2022 markers indicate printed labels only. Verify
 positions, equipment identities and quantities onboard.
+
+Choose Pin to read the deck, nearest frame and distance from the centreline.
+PS means port and STBD means starboard. Distances are estimates in metres.
+The short fwd or aft distance is measured from the nearest frame. The bow
+view cannot show the frame, and profiles cannot show the transverse offset.
+
+Use Line for a distance. Choose two endpoints. For an Arc, choose the
+start, a point on the desired curve and the end. For a Polygon, select
+each corner, then select the first corner again or choose Finish polygon.
+Use a simple perimeter without crossing edges for the area measurement.
+
+Choose Reach circle and select its centre or choose Use selected pin.
+Tap the edge or enter the radius in metres and choose Apply. A reach
+circle represents a straight-line distance. Allow for obstacles, routing
+and changes of level when assessing access or hose reach.
+
+Choose Edit and select a shape. Drag it to move it, drag a handle to
+reshape it or change the label or colour. Use Undo and Redo for changes.
+Choose Done or press Escape to return to Pin. Use + beside the option
+name to start a new layout. Open the option list to duplicate, rename,
+switch or delete a layout. The eye hides sketches for a clean drawing.
+
+Planning options save automatically for this drawing in this browser on
+this site. Changing computers, browser profiles or server addresses can
+show a different set of options. Download SVG to keep or share the visible
+layout. Downloads omit shared record pins and unfinished sketches.
 
 Select a point and choose New equipment here or New location here. On a
 keyboard, focus the drawing and press Enter, then adjust with the arrow keys.

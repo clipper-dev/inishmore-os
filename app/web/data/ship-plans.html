@@ -5,7 +5,9 @@
 <meta name="theme-color" content="#f6f7f9"><link rel="icon" type="image/svg+xml" href="mark.svg">
 <title>Ship plans · Inishmore OS</title>
 <link rel="stylesheet" href="plans/plans.css"><script defer src="columns.js"></script>
-<script defer src="plans/sections.js"></script><script defer src="plans/picker.js"></script><script defer src="plans/atlas.js"></script>
+<script defer src="plans/sections.js"></script><script defer src="plans/geometry.js"></script>
+<script defer src="plans/picker.js"></script><script defer src="plans/planning.js"></script>
+<script defer src="plans/atlas.js"></script>
 <link rel="stylesheet" href="shell.css">
 <script defer src="shell.js"></script>
 </head>
@@ -26,6 +28,44 @@
     </div>
   </div>
   <section class="atlas-board atlas-viewer" aria-label="General arrangement viewer">
+    <template id="planning-tools">
+      <div class="plan-bar" role="group" aria-label="Planning tools">
+        <div class="plan-tools" role="group" aria-label="Drawing mode"></div>
+        <div class="plan-history">
+          <button type="button" data-action="undo" aria-label="Undo" title="Undo (Ctrl+Z)"></button>
+          <button type="button" data-action="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"></button>
+        </div>
+        <div class="plan-options">
+          <select aria-label="Planning option" title="Planning options saved in this browser"></select>
+          <button type="button" data-action="new" aria-label="New option" title="New option"></button>
+          <button type="button" data-action="visible" title="Hide drawings" aria-label="Hide drawings"></button>
+        </div>
+      </div>
+      <div class="plan-edit" hidden>
+        <span class="plan-instruction"></span>
+        <button type="button" class="ship-btn" data-action="use-pin" hidden>Use selected pin</button>
+        <label class="plan-colour"><input type="color" aria-label="Drawing colour" title="Drawing colour">Colour</label>
+        <input class="plan-label" placeholder="Add label" aria-label="Shape label" maxlength="40" hidden>
+        <form class="plan-radius" hidden>
+          <label>Radius <input type="number" step="any" min="0.01" max="500" required placeholder="Auto" aria-label="Radius in metres"> m</label>
+          <button class="ship-btn" type="submit">Apply</button>
+        </form>
+        <strong class="plan-metric"></strong>
+        <button type="button" class="ship-btn ship-link" data-action="delete" hidden>Delete</button>
+        <button type="button" class="ship-btn" data-action="cancel">Cancel</button>
+        <button type="button" class="ship-btn ship-primary" data-action="finish" hidden>Finish polygon</button>
+      </div>
+      <div class="plan-alert" role="status"></div>
+      <dialog class="plan-dialog">
+        <form>
+          <h2></h2>
+          <label class="ship-label">Option name<input required maxlength="45" autocomplete="off"></label>
+          <p></p>
+          <div class="ship-actions"><button type="button" class="ship-btn">Cancel</button>
+          <button type="submit" class="ship-btn ship-primary">Create</button></div>
+        </form>
+      </dialog>
+    </template>
     <div id="drawing"></div>
     <div class="atlas-map-foot">
       <div class="atlas-legend" aria-label="Map key">

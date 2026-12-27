@@ -75,6 +75,18 @@ a linked diary entry. The 2022 general arrangement is a reference drawing.
 Confirm the location and identity of safety equipment against the approved
 onboard LSA/FFE plans before relying on any markers.
 
+Use Line, Arc, Polygon and Reach circle to compare planning options.
+Select a pin first to start a shape from an exact saved position. Each
+view has independent options stored in this browser. Download SVG exports
+the visible layout. Hide sketches with the eye to download the base SVG.
+See [the operating guide](docs/Operating%20guide.txt) for editing controls.
+
+Position labels use the 1:200 GA scale, with 600 mm frame spacing aft of
+frame 13 and forward of frame 199, and 825 mm between them. The per-view
+origins and centrelines in `plans/geometry.js` are registered to the SVG
+frame ticks. Changing the crops or scale requires recalibration. Measurements
+are for planning only. Reach circles ignore obstructions and elevation.
+
 The app serves standalone SVG files. To regenerate them from the bundled
 PDF, run `python scripts/export-plans.py` with PyMuPDF 1.26.6, Pillow and
 fonttools installed. No Python dependencies are needed onboard. Retain the

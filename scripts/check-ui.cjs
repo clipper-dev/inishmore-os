@@ -78,6 +78,41 @@ async function check() {
       await page.emulateMedia({media: 'screen'});
       console.log('Checked', new URL(url).pathname);
     }
+    // Exercise the real map, including the pin-to-shape workflow and SVG download.
+    await page.goto(origin+'/data/ship-plans.html?section=deck-7&x=0.4124&y=0.45');
+    const map=page.locator('.ship-stage');
+    const clickAt=async(x,y)=>{
+      const box=await map.boundingBox();
+      await page.mouse.click(box.x+x*box.width,box.y+y*box.height);
+    };
+    const mode=name=>page.locator('.plan-tools').getByRole('button',{name,exact:true}).click();
+    const action=name=>page.locator('[data-action="'+name+'"]').click();
+    const shapes=page.locator('[data-shape]');
+    const selection=await page.locator('#selected-point').innerText();
+    assert.match(selection,/Deck 7 .*Frame 100 .*PS of CL/);
+    assert.doesNotMatch(selection,/%/);
+    await mode('Reach circle');
+    await action('use-pin');
+    await page.locator('.plan-radius input').fill('12');
+    await page.locator('.plan-radius button').click();
+    assert.equal(await page.locator('.plan-metric').textContent(),'R 12.0 m');
+    await mode('Line');await clickAt(.2,.3);await clickAt(.3,.4);
+    await mode('Arc');await clickAt(.4,.6);await clickAt(.5,.3);await clickAt(.6,.65);
+    await mode('Polygon');await clickAt(.6,.3);await clickAt(.75,.35);await clickAt(.7,.6);await action('finish');
+    assert.equal(await shapes.count(),4);
+    await action('undo');assert.equal(await shapes.count(),3);
+    await action('redo');assert.equal(await shapes.count(),4);
+    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download-svg').click()]);
+    const svg=require('node:fs').readFileSync(await download.path(),'utf8');
+    assert.match(svg,/id="planning-option"/);
+    assert.match(svg,/R 12.0 m/);
+    await page.reload();await shapes.first().waitFor();
+    assert.equal(await shapes.count(),4);
+    await page.locator('[data-section="deck-5"]').click();
+    assert.equal(await shapes.count(),0);
+    await page.locator('[data-section="deck-7"]').click();
+    assert.equal(await shapes.count(),4);
+    console.log('Checked position, drawing tools, history, SVG export and option persistence');
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

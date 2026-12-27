@@ -238,7 +238,7 @@
     const override=hasPoint(place) && place.id!==gear?.locationId ? place : null;
     const pin=entry.planPin || override || gear?.planPin || (hasPoint(place)?place:hasPoint(equipmentPlace)?equipmentPlace:null);
     const name=sectionId => (window.IOSPlanSections||[]).find(s=>s.id===sectionId)?.label || sectionId;
-    const pinLabel=pin?name(pin.sectionId)+" · "+Math.round(pin.x*100)+"% across, "+Math.round(pin.y*100)+"% down":"";
+    const pinLabel=pin?(window.IOSShipPicker?.pointLabel(pin) || name(pin.sectionId)):"";
     return {equipmentName:gear?.name || (entry.equipmentId?"Equipment #"+entry.equipmentId:""),
       locationName:located?.name || (entry.locationId?"Location #"+entry.locationId:""),pinLabel,effectivePin:pin};
   }

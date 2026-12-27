@@ -95,8 +95,8 @@
         }
         content.append(p);
       }
-    }else content.append(node('strong','Selected point'),newJob(null,pin));
-    content.append(node('small',tools.pointLabel(pin)));
+      content.append(node('small',tools.pointLabel(pin)));
+    }else content.append(node('strong',tools.pointLabel(pin),'atlas-position'),newJob(null,pin));
     selected.append(content,button('Clear selection',()=>map.select(map.sectionId)));
   }
   function renderList() {
