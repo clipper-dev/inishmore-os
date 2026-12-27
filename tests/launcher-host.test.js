@@ -76,6 +76,9 @@ test('the Windows launcher creates a database, reports the build, prevents dupli
   const options = { cwd: root, env, windowsHide: true, timeout: 8000 };
   const duplicate = await run(process.env.ComSpec, ['/d', '/c', 'Start-Inishmore.cmd', '--console', '--skip-update'], options);
   assert.match(duplicate.stdout, /already starting or running/);
+  // The actual tray bootstrap must receive a reply from the console host.
+  await run(process.env.ComSpec, ['/d', '/c', 'Start-Inishmore.cmd', '--skip-update'], options);
+  assert.equal(await healthy(url),true);
   const backup = await run(process.env.ComSpec, ['/d', '/c', 'Start-Inishmore.cmd', '--backup', copy], options);
   assert.match(backup.stdout, /SQLite backup saved/);
   assert.equal((await readFile(copy)).subarray(0, 15).toString(), 'SQLite format 3');
@@ -174,6 +177,7 @@ test('double-click mode creates the tray process without a Windows console', {
   // Probe the process launched by the actual CMD without opening a GUI.
   const probe = `Add-Type -Name ConsoleProbe -Namespace Test -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow();'
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'console.txt'), [Test.ConsoleProbe]::GetConsoleWindow().ToString())
+[Console]::Out.WriteLine('INISHMORE_READY')
 exit 0
 `;
   await writeFile(path.join(scripts,'Start-Inishmore.ps1'), probe);
@@ -182,4 +186,55 @@ exit 0
   const handle = await waitFor(async () => readFile(path.join(scripts, 'console.txt'), 'utf8').catch(()=>null),
     'Tray bootstrap did not report a console handle');
   assert.equal(handle,'0');
+});
+
+test('the bootstrap exits while the host stays reachable, relaunches, and logs startup failures', {
+  skip: process.platform !== 'win32' && !process.env.PWSH, timeout:45000
+}, async t => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'inishmore relaunch '));
+  const launcher = path.join(temp,'app','launcher');
+  await cp(path.join(root,'app'),path.join(temp,'app'),{recursive:true});
+  await cp(path.join(root,'scripts'),path.join(temp,'scripts'),{recursive:true});
+  const env = {...process.env, HOST:'127.0.0.1', PORT:'0', LOCALAPPDATA:temp,
+    INISHMORE_NO_BROWSER:'1', INISHMORE_SKIP_UPDATE:'1', INISHMORE_LAUNCHER_NODE:process.execPath,
+    INISHMORE_DB_PATH:path.join(temp,'test.db')};
+  if (process.platform !== 'win32') {
+    // Use PowerShell Core without STA or Windows named events on Linux.
+    const ps = path.join(launcher,'Start-Inishmore.ps1');
+    const js = path.join(launcher,'start-tray.cjs');
+    await writeFile(ps,(await readFile(ps,'utf8')).replace(/, 'Local\\InishmoreOS-restored?-' \+ \$lockId/g,''));
+    await writeFile(js,(await readFile(js,'utf8')).replace(/const shell = .+;/,'const shell = env.PWSH;').replace("'-STA',",''));
+  }
+  // Stand in for the desktop only. The supervisor, server and pipes are real.
+  await writeFile(path.join(launcher,'Launcher-Tray.ps1'),String.raw`
+function New-InishmoreTray { return @{MenuCheck=@{}; StopRequested=$false} }
+function Show-InishmoreTrayStatus {
+    param($Tray,$Phase,$Version,$Message,$Details,$Url)
+    $address = Join-Path $root 'address'
+    if ($Phase -eq 'Running' -and -not [IO.File]::Exists($address)) {
+        [IO.File]::WriteAllText($address,$Url)
+    }
+    $Tray.StopRequested = [IO.File]::Exists((Join-Path $root 'stop'))
+}
+function Close-InishmoreTray {}
+`);
+  const stop = path.join(temp,'stop');
+  const address = path.join(temp,'address');
+  t.after(async ()=>{
+    await writeFile(stop,'');
+    await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  });
+  const launch = () => run(process.execPath,[path.join(launcher,'start-tray.cjs')],{cwd:temp,env,timeout:12000});
+  for (let i=0; i<2; i++) {
+    await launch();
+    const url = await readFile(address,'utf8');
+    assert.ok(await healthy(url));
+    await writeFile(stop,'');
+    await waitFor(async ()=>!(await healthy(url)), 'Server did not stop');
+    await rm(stop);
+    await rm(address);
+  }
+  env.PORT = 'invalid';
+  await assert.rejects(launch(), error => error.code===1 && /PORT must be/.test(error.stderr));
+  assert.match(await readFile(path.join(temp,'InishmoreOS','startup.log'),'utf8'),/PORT must be/);
 });

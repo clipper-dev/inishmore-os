@@ -60,35 +60,64 @@ test('leave other launchers, worktrees, modified files and existing assets alone
   assert.ok(!fs.existsSync(entry+'.before-tray.bak'));
 });
 
-test('tray launch ignores CMD handles and lets the bootstrap exit',()=>{
-  let released = false;
+function fakeTray() {
+  const {PassThrough} = require('node:stream');
   const child = new EventEmitter();
-  child.unref = () => {released=true;};
-  start((file,args,options)=>{
+  child.stdout = new PassThrough();
+  child.stderr = new PassThrough();
+  child.unref = () => {child.released=true;};
+  return child;
+}
+const env = {SystemRoot:'C:\\Windows'};
+test('CMD waits for a complete ready signal before closing its pipes',async ()=>{
+  const child = fakeTray();
+  const result = start((file,args,options)=>{
     assert.match(file,/powershell\.exe$/i);
-    assert.deepEqual(options,{windowsHide:true,stdio:'ignore'});
+    assert.equal(options.windowsHide,true);
+    assert.deepEqual(options.stdio,['ignore','pipe','pipe']);
+    assert.equal(options.env.INISHMORE_BOOTSTRAP,'1');
     assert.match(args.at(-1),/Start-Inishmore\.ps1$/);
     assert.ok(!args.includes('-ConsoleMode'));
     return child;
-  },{SystemRoot:'C:\\Windows'});
+  },env);
   child.emit('spawn');
-  assert.ok(released);
+  child.stdout.write('INISHMORE_RE');
+  assert.ok(!child.released);
+  child.stdout.write('ADY\r\n');
+  await result;
+  assert.ok(child.released && child.stdout.destroyed && child.stderr.destroyed);
 });
 
-test('refresh only stock 1.2.2 tray scripts and preserve backups across retries', t=>{
+test('early exits, launcher errors and hangs keep CMD open for diagnostics', async ()=>{
+  for (const code of [0,1]) {
+    const child = fakeTray();
+    const result = start(()=>child,env);
+    if (code) child.stderr.write('Cannot open the database');
+    child.emit('close',code);
+    await assert.rejects(result, code ? /Cannot open the database/ : /before confirming startup/);
+  }
+  const child = fakeTray();
+  const result = start(()=>child,env);
+  child.emit('error',Error('PowerShell unavailable'));
+  await assert.rejects(result,/PowerShell unavailable/);
+  await assert.rejects(start(fakeTray,env,10),/No response/);
+});
+
+for (const [version,revision] of [['1.2.2','68f752288e82241bfeea287917f7f465be939767'],['1.3.0','d2e6f4d1f475f5ed7e626e91d4421ffe10f3a061']])
+test('refresh only stock '+version+' tray scripts and preserve backups across retries', t=>{
   const {root,entry,env,staged} = fixture(t);
   fs.writeFileSync(entry,cmd);
   const tray = path.join(root,'app','launcher');
   fs.mkdirSync(tray);
   env.PS_SCRIPT = path.join(tray,'Start-Inishmore.ps1');
-  const files = ['Launcher-Tray.ps1','Start-Inishmore.ps1'];
+  const files = ['Launcher-Tray.ps1','Start-Inishmore.ps1','start-tray.cjs'];
   // The release fixtures are read from history only in a repository checkout.
   let previous;
   try {
     previous = files.map(name=>require('node:child_process').execFileSync('git',
-      ['show','68f752288e82241bfeea287917f7f465be939767:app/launcher/'+name],
+      ['show',revision+':app/launcher/'+name],
       {cwd:path.resolve(__dirname,'..'),encoding:'utf8',stdio:['ignore','pipe','ignore']}).replace(/\n/g,'\r\n'));
-  } catch { return t.skip('Requires 1.2.2 in Git history'); }
+  } catch { return t.skip('Requires '+version+' in Git history'); }
   files.forEach((name,i)=>fs.writeFileSync(path.join(tray,name),previous[i]));
   fs.appendFileSync(env.PS_SCRIPT,'# custom');
   assert.equal(migrate(env,staged),'custom');
@@ -97,6 +126,7 @@ test('refresh only stock 1.2.2 tray scripts and preserve backups across retries'
   assert.equal(migrate(env,staged),'restart');
   const backup = fs.readdirSync(root).find(n=>n.startsWith('Before-tray-update-'));
   files.forEach((name,i)=>{
+    if (version === '1.3.0' && i === 0) return; // Unchanged asset.
     assert.equal(fs.readFileSync(path.join(root,backup,name),'utf8'),previous[i]);
     assert.deepEqual(fs.readFileSync(path.join(tray,name)),fs.readFileSync(path.join(__dirname,'../app/launcher',name)));
   });

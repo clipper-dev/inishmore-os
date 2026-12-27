@@ -63,10 +63,14 @@ function install(root) {
 }
 
 // The app runs from the per-user cache. Windows loads its tray scripts from
-// the original ZIP folder on the next launch. Replace only stock 1.2.2 files.
+// the original ZIP folder on the next launch. Replace only known stock files.
 const previous = {
-  'Launcher-Tray.ps1': '8aff6c03736da11eb2de0ca8db02f41f61d0d4a173bd48e1c71df28ffdf08607',
-  'Start-Inishmore.ps1': '7732a649d26cdd0a5d7488d95fc3f26d96d305e4e04b85797a19050024716ca7'
+  'Launcher-Tray.ps1': ['8aff6c03736da11eb2de0ca8db02f41f61d0d4a173bd48e1c71df28ffdf08607'],
+  'Start-Inishmore.ps1': [
+    '7732a649d26cdd0a5d7488d95fc3f26d96d305e4e04b85797a19050024716ca7',
+    '2559677bd90cdc2127f19f205563f797785ccc57c391cae4da3ecf78d12c9d9a'
+  ],
+  'start-tray.cjs': ['dae95e1b3991e3623ef14a3ad0ae5ff94955ab905c53fe4b100c5c1b4ca1f12a']
 };
 function refreshTray(root) {
   const entry = path.join(root,'Start-Inishmore.cmd');
@@ -84,12 +88,12 @@ function refreshTray(root) {
     if (!fs.lstatSync(file).isFile()) return 'custom';
     const current = hash(file);
     if (current === hash(next)) continue;
-    if (current !== old) return 'custom';
-    pending.push({name,old,file,next});
+    if (!old.includes(current)) return 'custom';
+    pending.push({name,old:current,file,next});
   }
   if (!pending.length) return;
-  // Either script is compatible with its predecessor if a share disconnects
-  // between the two renames. The next launch can finish the interrupted copy.
+  // Install the supervisor before the bootstrap that waits for its signal.
+  // The next launch can finish a copy interrupted by a share disconnect.
   const backup = fs.mkdtempSync(path.join(root,'Before-tray-update-'));
   for (const {name,old,file,next} of pending) {
     const staged = path.join(backup,name+'.new');

@@ -10,10 +10,20 @@ For an existing installation, make a database backup as shown in section 5
 before the first start of this release. Stop the old host first.
 Download the repository ZIP, extract the entire folder to a short local path
 on Windows x64 and double-click Start-Inishmore.cmd. The dashboard opens in
-your browser. The command window exits after starting the tray launcher.
+your browser. The command window closes when the host confirms startup.
+Opening Start-Inishmore.cmd again asks the running launcher to reopen the
+dashboard. If the host is stopping, the launcher waits for it to finish.
 Double-click the notification area icon to see the host details and LAN
 addresses. Closing the host window hides it. Choose Stop host to shut down.
 Keep the host on a trusted network.
+
+If startup fails, read the message in the command window before closing it.
+The tray bootstrap saves failures to %LOCALAPPDATA%\InishmoreOS\startup.log.
+From a command prompt in the installation folder, run
+Start-Inishmore.cmd --console --skip-update to try the extracted app directly.
+Keep that window open while using the console host.
+If a saved update cannot load, the launcher tries the extracted app. After
+a successful fallback it sets the failed copy aside and checks main again.
 
 ZIP installs check clipper-dev/inishmore-os main at startup and every five
 minutes. Changes to app/ automatically restart the host and briefly interrupt
@@ -39,9 +49,9 @@ open work first. This checks main immediately and restarts the host
 only if the app has changed. Check the version and Last check time
 to confirm the result. Other workstations can view the status.
 
-When upgrading from v1.2.2, refresh Overview. If it says Tray update
+When upgrading the launcher, refresh Overview. If it says Tray update
 ready, choose Stop host in the tray and reopen Start-Inishmore.cmd
-once to load the buttons. The upgrade saves the old stock scripts in
+once to load the new launcher. The upgrade saves the old stock scripts in
 a Before-tray-update folder. It needs write access to the installation.
 Custom launchers are left in place.
 

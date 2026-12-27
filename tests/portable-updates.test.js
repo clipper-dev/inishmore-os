@@ -43,7 +43,7 @@ for (const manual of [true,false]) test((manual ? 'Force update' : 'Automatic up
     if (!manual) source = source.replaceAll('AddMinutes(5)', 'AddSeconds(2)');
     if (!win) {
       // Named events and Windows file separators are platform specific.
-      source = source.replace(/, 'Local\\InishmoreOS-restore-' \+ \$lockId/, '')
+      source = source.replace(/, 'Local\\InishmoreOS-restored?-' \+ \$lockId/g, '')
         .replaceAll('\\app\\server.js', '/app/server.js')
         .replaceAll('$cache\\$', '$cache/$');
     }
@@ -51,15 +51,30 @@ for (const manual of [true,false]) test((manual ? 'Force update' : 'Automatic up
   });
   fs.cpSync(app, path.join(remote,'app'), {recursive:true});
   const first = commit();
-  const child = spawn(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-    path.join(scripts, 'Start-Inishmore.ps1'), '-ConsoleMode'], {
-    cwd:temp, windowsHide:true, env:{...process.env, HOST:'127.0.0.1', PORT:'0',
-      LOCALAPPDATA:temp, INISHMORE_DB_PATH:path.join(temp,'test.db'), INISHMORE_NODE:process.execPath,
-      INISHMORE_LAUNCHER_NODE:process.execPath, INISHMORE_SKIP_UPDATE:'0', INISHMORE_NO_BROWSER:'1'}
-  });
-  let output = '';
-  for (const stream of [child.stdout, child.stderr]) stream.on('data', data => {output += data;});
-  const exited = new Promise(resolve => child.once('close', resolve));
+  let child, exited, output;
+  function launch() {
+    child = spawn(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+      path.join(scripts, 'Start-Inishmore.ps1'), '-ConsoleMode'], {
+      cwd:temp, windowsHide:true, env:{...process.env, HOST:'127.0.0.1', PORT:'0',
+        LOCALAPPDATA:temp, INISHMORE_DB_PATH:path.join(temp,'test.db'), INISHMORE_NODE:process.execPath,
+        INISHMORE_LAUNCHER_NODE:process.execPath, INISHMORE_SKIP_UPDATE:'0', INISHMORE_NO_BROWSER:'1'}
+    });
+    output = '';
+    for (const stream of [child.stdout, child.stderr]) stream.on('data', data => {output += data;});
+    exited = new Promise(resolve => child.once('close', resolve));
+  }
+  launch();
+  async function stop() {
+    const url = currentUrl();
+    child.kill();
+    await exited;
+    for (let i=0; i<60; i++) {
+      try { await fetch(url+'api/health', {signal:AbortSignal.timeout(500)}); }
+      catch { return; }
+      await wait(100);
+    }
+    assert.fail('Host was still running after closing the launcher');
+  }
   t.after(async () => {
     child.kill();
     await exited;
@@ -102,6 +117,25 @@ for (const manual of [true,false]) test((manual ? 'Force update' : 'Automatic up
   assert.equal(applied.version, '9.0.1');
   assert.ok(applied.appliedAt);
   assert.notEqual(applied.startedAt, initial.startedAt);
+  if (manual) {
+    const cache = path.join(temp,'InishmoreOS','updates',fs.readdirSync(path.join(temp,'InishmoreOS','updates'))[0]);
+    const entry = path.join(cache,second,'app','server.js');
+    const original = fs.readFileSync(entry);
+    for (const damaged of [false,true]) {
+      await stop();
+      assert.equal(fs.readFileSync(path.join(cache,'active'),'utf8'),second);
+      if (damaged) fs.writeFileSync(entry, 'throw Error("damaged cache");');
+      launch();
+      const resumed = await until(damaged ? 'applied' : 'current',second);
+      assert.equal(resumed.running,second);
+      assert.match(output,/Database: .*test\.db/);
+      assert.doesNotMatch(output,/Database created:/);
+      assert.deepEqual(fs.readFileSync(entry),original);
+    }
+    const rejected = fs.readdirSync(cache).find(name=>name.startsWith('rejected-') && !name.endsWith('.active'));
+    assert.ok(rejected);
+    assert.match(fs.readFileSync(path.join(cache,rejected,'app','server.js'),'utf8'), /damaged cache/);
+  }
   fs.writeFileSync(path.join(remote,'app','server.js'), 'throw Error("broken build");');
   const broken = commit();
   await force();
