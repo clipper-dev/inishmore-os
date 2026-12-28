@@ -228,6 +228,8 @@ function Close-InishmoreTray {}
   for (let i=0; i<2; i++) {
     await launch();
     const url = await readFile(address,'utf8');
+    // A non-detached Windows supervisor can die just after CMD exits.
+    await sleep(1000);
     assert.ok(await healthy(url));
     await writeFile(stop,'');
     await waitFor(async ()=>!(await healthy(url)), 'Server did not stop');

@@ -8,10 +8,13 @@ const fs = require('node:fs');
 function startTray(spawnProcess = spawn, env = process.env, timeout = 120000) {
   return new Promise((resolve, reject) => {
     const shell = path.join(env.SystemRoot, 'System32','WindowsPowerShell','v1.0','powershell.exe');
+    // On Windows, libuv kills non-detached children when this bootstrap
+    // exits. unref() alone only lets the event loop finish. Keep PowerShell
+    // independent of CMD, but keep the server supervised by PowerShell.
     const tray = spawnProcess(shell, [
       '-NoLogo', '-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy','Bypass',
       '-File', path.join(__dirname, 'Start-Inishmore.ps1')
-    ], {windowsHide:true, stdio:['ignore','pipe','pipe'], env:{...env, INISHMORE_BOOTSTRAP:'1'}});
+    ], {detached:true, windowsHide:true, stdio:['ignore','pipe','pipe'], env:{...env, INISHMORE_BOOTSTRAP:'1'}});
     let output = '', errors = '', done = false;
     const timer = setTimeout(() => finish(Error('No response from the launcher. Check the tray and the installation folder.')), timeout);
     function finish(error) {

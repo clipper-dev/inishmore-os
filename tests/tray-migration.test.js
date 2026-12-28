@@ -74,6 +74,7 @@ test('CMD waits for a complete ready signal before closing its pipes',async ()=>
   const result = start((file,args,options)=>{
     assert.match(file,/powershell\.exe$/i);
     assert.equal(options.windowsHide,true);
+    assert.equal(options.detached,true);
     assert.deepEqual(options.stdio,['ignore','pipe','pipe']);
     assert.equal(options.env.INISHMORE_BOOTSTRAP,'1');
     assert.match(args.at(-1),/Start-Inishmore\.ps1$/);
@@ -103,7 +104,7 @@ test('early exits, launcher errors and hangs keep CMD open for diagnostics', asy
   await assert.rejects(start(fakeTray,env,10),/No response/);
 });
 
-for (const [version,revision] of [['1.2.2','68f752288e82241bfeea287917f7f465be939767'],['1.3.0','d2e6f4d1f475f5ed7e626e91d4421ffe10f3a061']])
+for (const [version,revision] of [['1.2.2','68f752288e82241bfeea287917f7f465be939767'],['1.3.0','d2e6f4d1f475f5ed7e626e91d4421ffe10f3a061'],['1.3.1','4487d458d6deb6452081a72a010dec2cb8ee043b']])
 test('refresh only stock '+version+' tray scripts and preserve backups across retries', t=>{
   const {root,entry,env,staged} = fixture(t);
   fs.writeFileSync(entry,cmd);
@@ -126,7 +127,11 @@ test('refresh only stock '+version+' tray scripts and preserve backups across re
   assert.equal(migrate(env,staged),'restart');
   const backup = fs.readdirSync(root).find(n=>n.startsWith('Before-tray-update-'));
   files.forEach((name,i)=>{
-    if (version === '1.3.0' && i === 0) return; // Unchanged asset.
+    const installed = fs.readFileSync(path.join(tray,name),'utf8').replace(/\r\n/g,'\n');
+    if (installed === previous[i].replace(/\r\n/g,'\n')) {
+      assert.ok(!fs.existsSync(path.join(root,backup,name)));
+      return;
+    }
     assert.equal(fs.readFileSync(path.join(root,backup,name),'utf8'),previous[i]);
     assert.deepEqual(fs.readFileSync(path.join(tray,name)),fs.readFileSync(path.join(__dirname,'../app/launcher',name)));
   });

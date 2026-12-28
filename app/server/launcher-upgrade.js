@@ -70,7 +70,10 @@ const previous = {
     '7732a649d26cdd0a5d7488d95fc3f26d96d305e4e04b85797a19050024716ca7',
     '2559677bd90cdc2127f19f205563f797785ccc57c391cae4da3ecf78d12c9d9a'
   ],
-  'start-tray.cjs': ['dae95e1b3991e3623ef14a3ad0ae5ff94955ab905c53fe4b100c5c1b4ca1f12a']
+  'start-tray.cjs': [
+    'dae95e1b3991e3623ef14a3ad0ae5ff94955ab905c53fe4b100c5c1b4ca1f12a',
+    '025d4368ce2562beeb351d8a21f36c33a3f7818f612493d76080b58765a230df'
+  ]
 };
 function refreshTray(root) {
   const entry = path.join(root,'Start-Inishmore.cmd');
