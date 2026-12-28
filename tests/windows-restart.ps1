@@ -141,10 +141,15 @@ try {
 $env:INISHMORE_SKIP_UPDATE = '0'
 $folder = Join-Path $work 'Older ZIP'
 Export-Install 'bdc7397' $folder
+# Baseline diagnosis on a clean runner, before installing the candidate.
 if ($env:GITHUB_REF -ne 'refs/heads/main') {
-    # Exercise the candidate updater against the published app.
-    Copy-Item 'app\launcher\*' (Join-Path $folder 'app\launcher') -Force
+    Push-Location $folder
+    try {
+        & .\runtime\node.exe -e "try{console.log('Stock stage:',require('./app/launcher/stage-update.cjs')(process.argv[1],''))}catch(e){console.log('Stock updater error:',e.message.slice(0,800))}" (Join-Path $work 'Stock')
+    } finally { Pop-Location }
 }
+# Keep the old app and use the launcher under test.
+Copy-Item 'app\launcher\*' (Join-Path $folder 'app\launcher') -Force
 $expected = (git rev-parse origin/main).Trim()
 Push-Location $folder
 try {
@@ -176,3 +181,24 @@ try {
     Get-ChildItem "$env:LOCALAPPDATA\InishmoreOS\updates" -Filter updates.log -Recurse | ForEach-Object { Get-Content $_.FullName -Tail 5 }
     Pop-Location
 }
+
+# Test the independent one-file update on a copy without an active cache.
+$folder = Join-Path $work 'Offline & Share'
+Export-Install 'bdc7397' $folder
+$patch = Join-Path $folder 'Inishmore-Offline-Update.cmd'
+python scripts/build-offline-repair.py $patch
+if ($LASTEXITCODE) { throw 'Could not package the offline repair' }
+$version = (Get-Content 'app\version.json' -Raw | ConvertFrom-Json).version
+Push-Location $folder
+try {
+    [IO.File]::WriteAllText((Join-Path $folder 'app\launcher\stage-update.cjs'),'corrupted')
+    & $env:ComSpec /d /c 'Inishmore-Offline-Update.cmd <nul'
+    if ($LASTEXITCODE -or (Test-Online)) { throw 'Offline patch failed or started the host' }
+    if ((Get-Content 'app\version.json' -Raw | ConvertFrom-Json).version -ne $version) { throw 'Offline patch installed the wrong version' }
+    if (!(Select-String 'copyRelease' 'app\launcher\stage-update.cjs' -Quiet)) { throw 'Offline patch did not restore updater' }
+    $env:INISHMORE_SKIP_UPDATE = '1'
+    Start-Dashboard
+    if (!(Invoke-RestMethod "$url/api/data/restartTest").saved) { throw 'Offline patch lost the saved record' }
+    Stop-Dashboard
+    Write-Host "PASSED offline update from 1.6.0 to $version with saved data"
+} finally { Pop-Location }

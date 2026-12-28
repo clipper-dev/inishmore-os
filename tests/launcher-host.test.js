@@ -69,6 +69,7 @@ test('the Windows launcher creates a database, reports the build, prevents dupli
     supervisor.diagnostics);
   assert.equal(await healthy(url), true);
   assert.match(supervisor.output(), /INISHMORE OS\s+\|\s+v\d+\.\d+\.\d+/);
+  await waitFor(() => /Node\.js v/.test(supervisor.output()), supervisor.diagnostics);
   assert.match(supervisor.output(), /Database created:/);
   assert.match(supervisor.output(), /Node\.js v/);
   assert.equal((await readFile(db)).subarray(0, 15).toString(), 'SQLite format 3');

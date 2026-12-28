@@ -5,6 +5,7 @@ const { createInterface } = require('node:readline');
 const { version } = require('../version.json');
 
 const states = new Set(['checking', 'current', 'restarting', 'applied', 'failed', 'rollback', 'manual']);
+const reasons = new Set(['network','timeout','certificate','access','limit','space','folder','verification','changed','download','worker']);
 const revision = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value) ? value : null;
 const date = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
   ? new Date(value).toISOString() : null;
@@ -26,6 +27,7 @@ function updateStatus(input) {
       if (['current', 'applied', 'restarting'].includes(event.state) && !(main && checkedAt)) return;
       if (event.state === 'applied' && (running !== main || !appliedAt)) return;
       Object.assign(status, { state: event.state, main, checkedAt, appliedAt,
+        reason: event.state === 'failed' && reasons.has(event.reason) ? event.reason : undefined,
         canForce: event.canForce === true && event.state !== 'manual' });
     });
   }

@@ -190,11 +190,28 @@ function Open-LauncherBrowser {
     }
 }
 
+# Only these messages can leave the update worker. Never forward raw Git
+# output, paths, credentials or proxy settings to dashboard clients.
+$updateErrors = @{
+    network = 'Cannot reach GitHub. Check the host connection or proxy.'
+    timeout = 'GitHub timed out. Check the connection on this PC.'
+    certificate = 'GitHub certificate check failed. Check the PC clock and network.'
+    access = 'GitHub access denied. Check the host network or proxy.'
+    limit = 'GitHub request limit reached. Wait before retrying.'
+    space = 'Free some space on the Windows user drive.'
+    folder = 'Update folder locked or read-only. Check access on this PC.'
+    verification = 'Downloaded files failed verification. Keeping the current app.'
+    changed = 'Main changed during download. Try Force update again.'
+    download = 'GitHub download failed. Check GitHub access on this PC.'
+    worker = 'Updater could not run. Check the launcher files with Fix-Update-Inishmore.cmd.'
+}
+
 function Publish-UpdateStatus {
     param($Process, [string]$State, [string]$Message)
 
     $updates.time = [DateTime]::UtcNow.ToString('o')
     $updates.state = $State
+    if ($State -ne 'failed') { $updates.reason = '' }
     $updates.message = $Message
     $json = $updates | ConvertTo-Json -Compress
     # The supervisor alone stages releases and decides when to restart.
@@ -336,9 +353,10 @@ function Start-LauncherHost {
                 try {
                     if (-not $worker) {
                         Publish-UpdateStatus $process 'checking' 'Checking GitHub main for updates...'
+                        $failure = 'worker'
                         $worker = [Diagnostics.Process]::new()
                         $worker.StartInfo.FileName = $bundledNode
-                        $worker.StartInfo.Arguments = '"' + (Join-Path $PSScriptRoot 'stage-update.cjs') + '" "' + $cache + '" "' + $checked + '" "' + $revision + '"'
+                        $worker.StartInfo.Arguments = '--use-system-ca --use-env-proxy "' + (Join-Path $PSScriptRoot 'stage-update.cjs') + '" "' + $cache + '" "' + $checked + '" "' + $revision + '"'
                         $worker.StartInfo.UseShellExecute = $false
                         $worker.StartInfo.CreateNoWindow = $true
                         $worker.StartInfo.RedirectStandardOutput = $true
@@ -346,6 +364,7 @@ function Start-LauncherHost {
                     } elseif ($worker.HasExited) {
                         $result = $worker.StandardOutput.ReadToEnd() | ConvertFrom-Json
                         if ($worker.ExitCode -ne 0 -or $result.head -cnotmatch '^[0-9a-f]{40}$' -or $result.changed -isnot [bool]) {
+                            if ($result.reason -and $updateErrors.ContainsKey($result.reason)) { $failure = $result.reason }
                             throw 'Invalid update response'
                         }
                         $worker.Dispose()
@@ -365,7 +384,8 @@ function Start-LauncherHost {
                 } catch {
                     if ($worker) { $worker.Dispose(); $worker = $null }
                     $updates.checkedAt = [DateTime]::UtcNow.ToString('o')
-                    Publish-UpdateStatus $process 'failed' 'Update check failed. Retrying in five minutes.'
+                    $updates.reason = $failure
+                    Publish-UpdateStatus $process 'failed' ($updateErrors[$failure] + ' Retrying in five minutes.')
                     $script:nextCheck = [DateTime]::UtcNow.AddMinutes(5)
                 }
             }
@@ -437,7 +457,7 @@ try {
             Show-LauncherStatus 'Starting' 'Checking the installation'
             $portable = -not (Test-Path -LiteralPath (Join-Path $root '.git')) -and $env:INISHMORE_SKIP_UPDATE -ne '1'
             $updates = [ordered]@{
-                canForce = $portable
+                canForce = $portable; reason = ''
                 state = 'checking'; message = ''; running = ''; main = ''
                 checkedAt = ''; appliedAt = ''; time = ''
             }

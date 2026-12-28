@@ -104,14 +104,14 @@ test('early exits, launcher errors and hangs keep CMD open for diagnostics', asy
   await assert.rejects(start(fakeTray,env,10),/No response/);
 });
 
-for (const [version,revision] of [['1.2.2','68f752288e82241bfeea287917f7f465be939767'],['1.3.0','d2e6f4d1f475f5ed7e626e91d4421ffe10f3a061'],['1.3.1','4487d458d6deb6452081a72a010dec2cb8ee043b'],['1.3.2','dd40c1af367d3434984cd84be39cf1c24a6fb2ef']])
+for (const [version,revision] of [['1.7.0','79877051f6e6ae0d8d14218e822c9eae1e662fb9'],['1.2.2','68f752288e82241bfeea287917f7f465be939767'],['1.3.0','d2e6f4d1f475f5ed7e626e91d4421ffe10f3a061'],['1.3.1','4487d458d6deb6452081a72a010dec2cb8ee043b'],['1.3.2','dd40c1af367d3434984cd84be39cf1c24a6fb2ef']])
 test('refresh only stock '+version+' tray scripts and preserve backups across retries', t=>{
   const {root,entry,env,staged} = fixture(t);
   fs.writeFileSync(entry,cmd);
   const tray = path.join(root,'app','launcher');
   fs.mkdirSync(tray);
   env.PS_SCRIPT = path.join(tray,'Start-Inishmore.ps1');
-  const files = ['Launcher-Tray.ps1','Start-Inishmore.ps1','start-tray.cjs'];
+  const files = ['Launcher-Tray.ps1','Start-Inishmore.ps1','start-tray.cjs','stage-update.cjs'];
   // The release fixtures are read from history only in a repository checkout.
   let previous;
   try {

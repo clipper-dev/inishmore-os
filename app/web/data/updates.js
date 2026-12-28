@@ -53,6 +53,19 @@
     manual: 'Automatic updates off for this launch',
     unreported: 'Update status unavailable'
   };
+  const reasons = {
+    network: 'Check the host PC’s connection to GitHub and its proxy settings.',
+    timeout: 'GitHub timed out. Check the connection on the host PC.',
+    certificate: 'GitHub certificate check failed. Check the host PC’s clock and network.',
+    access: 'GitHub access denied. Check the host network or proxy.',
+    limit: 'GitHub request limit reached. Allow the automatic retry.',
+    space: 'Free space on the host PC’s Windows user drive.',
+    folder: 'Update folder locked or read-only. Check the host PC’s folder permissions.',
+    verification: 'Downloaded files failed verification. The current app is still running.',
+    changed: 'GitHub main changed during download. Try Force update again.',
+    download: 'Download failed. Check that the host PC can reach GitHub.',
+    worker: 'Updater could not run. Check the launcher files with Fix-Update-Inishmore.cmd.'
+  };
   const time = stamp => new Date(stamp).toLocaleString('en-GB', {dateStyle:'medium', timeStyle:'medium'});
   function commit(hash) {
     const link = document.createElement('a');
@@ -109,9 +122,10 @@
       panel.dataset.state = state;
       title.textContent = 'Inishmore OS v' + version + ' · ' + labels[state];
       detail.replaceChildren();
-      if (running) detail.append('Running ', commit(running));
+      if (state === 'failed' && Object.hasOwn(reasons,info.reason)) detail.append(reasons[info.reason]);
+      if (running) detail.append(detail.textContent ? ' · Running ' : 'Running ', commit(running));
       if (main && main !== running) {
-        if (running) detail.append(' · ');
+        if (detail.textContent) detail.append(' · ');
         detail.append(state === 'failed' ? 'Last known main ' : 'GitHub main ', commit(main));
       }
       if (checkedAt) detail.append((detail.textContent ? ' · ' : '') + 'Last check ' + time(checkedAt));

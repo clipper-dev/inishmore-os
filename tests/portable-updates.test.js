@@ -145,6 +145,8 @@ for (const manual of [true,false]) test((manual ? 'Force update' : 'Automatic up
   await force();
   const failed = await until('failed', broken);
   assert.equal(failed.running, second);
+  assert.equal(failed.reason, 'download');
+  assert.match(output, /GitHub download failed/);
   const logs = fs.readdirSync(temp,{recursive:true}).filter(name=>name.endsWith('updates.log'));
   assert.equal(logs.length, 1);
   const log = fs.readFileSync(path.join(temp,logs[0]), 'utf8');
