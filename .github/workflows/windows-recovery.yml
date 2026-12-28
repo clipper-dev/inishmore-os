@@ -1,0 +1,23 @@
+name: Windows CMD recovery and restart
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/windows-cmd-restart]
+    paths:
+      - '.github/workflows/windows-recovery.yml'
+      - '*.cmd'
+      - 'app/launcher/**'
+      - 'tests/**'
+permissions:
+  contents: read
+jobs:
+  restart:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test Windows launcher lifetime and recovery
+        shell: powershell
+        run: .\runtime\node.exe --test --test-reporter=tap tests/launcher-host.test.js tests/recovery.test.js
