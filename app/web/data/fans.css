@@ -1,0 +1,57 @@
+* {box-sizing:border-box}
+.fan-actions,.fan-actions label,.fan-info,.fan-plans header {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fan-actions {font-size:14px}
+.fan-actions :is(select,button) {
+  min-height:36px;border:1px solid var(--os-control);border-radius:8px;
+  background:white;padding:6px 12px;color:var(--os-ink);cursor:pointer
+}
+.fan-actions button:is(:hover,[aria-pressed=true]) {color:var(--os-blue);background:var(--os-selection)}
+.fan-plans {display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.fan-plans header {padding:18px 22px 4px;color:var(--os-muted);font-size:13px}
+.fan-plans h2 {margin:0;color:var(--os-ink)}
+.fan-scroll {overflow:auto;padding:0 6px 10px;scroll-padding:16px}
+.fan-scroll svg {width:100%;display:block;min-width:940px;font-family:Arial,sans-serif}
+.fan-plans.enlarged svg {width:160%;min-width:1560px}
+.structure {stroke:#0a1946;fill:none;stroke-width:2.7;stroke-linejoin:round}
+.structure .hull {stroke-width:4}
+.structure .centre {stroke:#7786b4;stroke-width:1.6;stroke-dasharray:18 11}
+.fan {cursor:pointer;outline:none}
+.fan circle {fill:#c4fa36;stroke:#0a1946;stroke-width:2.6}
+.fan text {text-anchor:middle;dominant-baseline:central;font-weight:800;font-size:26px;fill:#09183c;pointer-events:none}
+.fan[data-fan="E27?"] text {font-size:22px}
+.fan:hover circle,.fan:focus-visible circle {stroke:#0865d8;stroke-width:6}
+.fan[aria-pressed=true] circle {fill:#0865d8;stroke:#072e71;stroke-width:4}
+.fan[aria-pressed=true] text {fill:white}
+.fan:focus-visible circle {stroke:#c35400}
+.fan-info {justify-content:space-between;margin-top:16px;font-size:14px;color:var(--os-muted)}
+#fan-selection {font-weight:600;color:var(--os-ink)}
+.bow-up {display:none}
+/* Turn the two drawings bow-up on phones and keep the labels upright.
+   Both source views have the same 1774 × 304 aspect ratio. */
+@media screen and (max-width:720px) {
+  body:not(:has(.enlarged)) .bow-right {display:none}
+  body:not(:has(.enlarged)) .bow-up {display:inline}
+  .fan-plans:not(.enlarged) {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fan-plans:not(.enlarged) header {padding:14px 6px 0;justify-content:center;gap:6px}
+  .fan-plans:not(.enlarged) .fan-scroll {
+    position:relative;overflow:hidden;padding:0;aspect-ratio:304/1774;max-width:182px;margin:auto
+  }
+  .fan-plans:not(.enlarged) svg {
+    position:absolute;min-width:0;width:583.55%;height:auto;
+    transform-origin:0 0;transform:rotate(-90deg) translateX(-100%)
+  }
+  .fan-plans:not(.enlarged) .fan text {transform:rotate(90deg)}
+  .fan-actions {gap:8px}
+  .fan-actions :is(select,button) {min-height:44px}
+  .fan-plans.enlarged svg {min-width:1260px}
+}
+@page {size:A4 landscape;margin:12mm}
+@media print {
+  .fan-actions,.fan-plans header span,#fan-selection {display:none}
+  .fan-scroll {overflow:visible}
+  .fan-plans svg,.fan-plans.enlarged svg {min-width:0;width:100%;print-color-adjust:exact}
+  .fan[aria-pressed=true] circle {fill:#c4fa36;stroke:#0a1946;stroke-width:2.6}
+  .fan[aria-pressed=true] text {fill:#09183c}
+  h1,.fan-plans header {text-align:center;justify-content:center}
+  .page-head p {display:none}
+}

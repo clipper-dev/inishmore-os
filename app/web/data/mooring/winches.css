@@ -1,0 +1,61 @@
+.winch-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,24vw,340px);border-block:1px solid var(--os-line)}
+.winch-plans {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:8px;padding:24px 12px}
+.winch-plans figure {margin:0;min-width:0;text-align:center}
+.winch-plans figcaption {color:#273b58;font-weight:650;font-size:15px;letter-spacing:.065em;text-transform:uppercase}
+.winch-plans svg {display:block;width:100%;margin:16px auto 0;max-width:510px}
+.winch-plans .outline,.winch-plans .axis {fill:none;stroke:#233651;stroke-width:3.3}
+.winch-plans .axis {stroke:#76859b;stroke-dasharray:15 9}
+.winch-plans text {fill:#162841;text-anchor:middle;font:650 46px Arial,sans-serif}
+.winch-plans g text {dominant-baseline:central;font-size:36px}
+.winch-plans figure+figure g text {font-size:30px;letter-spacing:1px}
+.winch-plans g {cursor:pointer;outline:none}
+.winch-plans rect {stroke:#162841;stroke-width:5}
+.winch-plans g circle {display:none;fill:#0a946d;stroke:white;stroke-width:4}
+.winch-plans .assigned circle {display:block}
+.winch-plans g:is(:hover,:focus-visible,[aria-pressed=true]) rect {
+  stroke:#0865d8;stroke-width:7;filter:drop-shadow(0 0 8px #007bff66)
+}
+.winch-plans g:is(:hover,:focus-visible,[aria-pressed=true]) text {fill:#075ac0}
+.winch-plans g[aria-pressed=true] rect[fill=white] {fill:#e2f0ff}
+.winch-plans g:focus-visible rect {stroke:#a94600}
+#position-panel {padding:18px;border-left:1px solid var(--os-line)}
+#position-panel h2 {margin:0 6px 12px}
+#position-list {display:grid;gap:2px}
+#position-list .position-row {
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;text-align:left;align-items:center;
+  border:0;border-radius:7px;padding:7px 8px;background:transparent;
+  font-size:13px;font-weight:600;min-height:33px;color:#21324a
+}
+#position-list .position-row:nth-child(7) {margin-top:7px}
+#position-list .position-row:hover {background:#f1f5fa}
+#position-list .position-row[aria-pressed=true] {background:var(--os-selection);color:#075ac0}
+#position-list .position-row span+span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
+#position-list .vacant {font-weight:400;color:#647185}
+#position-list .line-name {color:#067353}
+#position-detail {margin-top:12px;padding:15px;border-radius:10px;background:#f4f7fb;font-size:14px;overflow-wrap:anywhere}
+#position-detail p {margin:4px 0 8px;font-size:13px;color:var(--os-muted)}
+#position-detail select {width:100%;margin:4px 0}
+#position-detail .actions {margin-top:10px}
+.plan-footer {display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:14px 20px;font-size:13px;color:var(--os-muted)}
+.plan-footer button {margin-left:auto}
+.plan-footer i {display:inline-block;width:10px;height:10px;background:#0a946d;border-radius:50%;margin-right:4px}
+@media (max-width:930px) {
+  .winch-layout {display:block}
+  #position-panel {display:flex;flex-direction:column;gap:10px;border:0;border-top:1px solid var(--os-line);padding:12px}
+  #position-detail {order:-1;margin:0}
+  #position-panel h2 {margin:8px 0 0}
+  #position-list .position-row {min-height:42px}
+}
+@media (max-width:620px) {
+  .winch-plans {grid-template-columns:1fr;gap:26px}
+  .winch-plans svg {max-width:350px;margin-top:8px}
+  .winch-plans figure+figure svg {margin-block:-6%}
+  .plan-footer {padding:14px}
+}
+@media print {
+  .winch-plans {grid-template-columns:1fr 1fr;padding:6mm 0;print-color-adjust:exact}
+  .winch-plans figure+figure svg {margin:16px 0 0}
+  .winch-plans g[aria-pressed] rect {stroke:#162841;stroke-width:5;filter:none}
+  .winch-plans g[aria-pressed] rect[fill=white] {fill:white}
+  .winch-plans g[aria-pressed] text {fill:#162841}
+}

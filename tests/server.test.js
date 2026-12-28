@@ -79,7 +79,7 @@ test('the host serves the health check, all tool pages and bundled resources', a
   await request('/api/updates', 405, {method:'POST'});
 
   const pages = ['/', '/index.html', '/Inishmore-OS.html', ...[
-    'chief-log', 'changeover', 'Inishmore-LSA-Planner', 'fire-doors', 'inventory', 'mooring', 'ship-plans'
+    'chief-log', 'changeover', 'Inishmore-LSA-Planner', 'fire-doors', 'inventory', 'mooring', 'ship-plans', 'car-deck-fans', 'drencher'
   ].map(name => `/data/${name}.html`)];
   const assets = new Set(sections.map(section => '/data/' + section.src));
   for (const page of pages) {
@@ -98,6 +98,41 @@ test('the host serves the health check, all tool pages and bundled resources', a
   }
   await request('/api/unknown', 404);
   await request('/server.js', 404);
+});
+
+test('deleting a task checks edits and files, removes its pin and never reuses the task ID', async t => {
+  const {request,json,close} = await start();
+  t.after(close);
+  const {workbooks} = await json('/api/workbooks',200);
+  const body = {
+    tabId:workbooks[0].tabs[0].id, date:'2026-06-15', type:'job', title:'Check line',
+    planPin:{sectionId:'deck-5',x:0.4,y:0.5},
+    checklist:[{id:'one',text:'Inspect',done:false}]
+  };
+  const create = {method:'POST',headers:{'Idempotency-Key':'new-test-entry'},body};
+  const {entry} = await json('/api/entries',201,create);
+  const route = '/api/entries/'+entry.id;
+  const hasPin = async () => (await json('/api/ship/pins',200)).pins.some(p=>p.entryId===entry.id);
+  assert.ok(await hasPin());
+  await json(route,400,{method:'DELETE',body:{}});
+  const edited = await json(route,200,{method:'PATCH',body:{revision:entry.revision,title:'New title'}});
+  const stale = await json(route,409,{method:'DELETE',body:{revision:entry.revision}});
+  assert.equal(stale.current.title,'New title');
+  const revision = edited.entry.revision;
+  const file = await (await request(route+'/attachments?name=notes.txt',201,{
+    method:'POST',body:Buffer.from('abc')
+  })).json();
+  await json(route,409,{method:'DELETE',body:{revision}});
+  await request(file.downloadUrl,200);
+  await request(route,204,{method:'DELETE',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({revision,attachmentIds:[file.id]})});
+  await request(route,404);
+  await request(file.downloadUrl,404);
+  assert.equal(await hasPin(),false);
+  const next = await json('/api/entries',201,{method:'POST',body:{...body,type:'todo',planPin:null}});
+  assert.ok(next.entry.id > entry.id);
+  await json('/api/entries',404,create);
+  await request(route,404);
 });
 
 test('log entries, attachments and legacy settings survive an online backup and reopen', async t => {

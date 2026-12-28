@@ -95,6 +95,68 @@ async function check() {
       await page.emulateMedia({media: 'screen'});
       console.log('Checked', new URL(url).pathname);
     }
+    await page.goto(origin+'/data/car-deck-fans.html');
+    assert.equal(await page.locator('.fan').count(),17);
+    await page.locator('#fan-picker').selectOption('E27?');
+    assert.match(await page.locator('#fan-selection').innerText(),/E27[?] .*Deck 3 .*Port/);
+    await page.locator('#fan-zoom').click();
+    await page.locator('[data-fan="S40"]').press('Enter');
+    assert.match(await page.locator('#fan-selection').innerText(),/S40 .*Deck 5 .*Starboard/);
+
+    await page.goto(origin+'/data/mooring.html');
+    await page.waitForSelector('.position-row');
+    const drums=page.locator('#winches [data-station]');
+    assert.equal(await drums.count(),10);
+    await page.locator('#winches [data-station="8"]').click();
+    const detail=page.locator('#position-detail');
+    assert.match(await detail.innerText(),/Red .*PS/);
+    await detail.getByText('Add rope').click();
+    assert.equal(await page.locator('#r-stationId').inputValue(),'8');
+    await page.locator('#r-name').fill('Browser test rope');
+    await page.locator('#save-rope').click();
+    await page.locator('#history-dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await page.locator('#winches [data-station="8"].assigned').waitFor();
+    await page.locator('#go-register').click();
+    await page.locator('#rope-table [data-col="station"] button').click();
+    assert.match(await detail.innerText(),/Browser test rope/);
+    assert.equal(await page.locator('#winches [data-station][aria-pressed=true]').getAttribute('data-station'),'8');
+
+    await detail.getByText('Edit rope').click();
+    await page.locator('#r-status').selectOption('spare');
+    await page.locator('#save-rope').click();
+    await page.locator('#history-dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#winches [data-station="5"]').click();
+    await detail.locator('select').selectOption({index:1});
+    await detail.getByText('Assign rope').click();
+    assert.equal(await page.locator('#r-stationId').inputValue(),'5');
+    assert.equal(await page.locator('#r-status').inputValue(),'in-service');
+    await page.locator('#save-rope').click();
+    await page.locator('#history-dialog').waitFor();
+    const register=await (await page.request.get(origin+'/api/mooring')).json();
+    assert.deepEqual(register.ropes.map(r=>r.stationId),['5']);
+
+    await page.goto(origin+'/data/chief-log.html');
+    await page.locator('#add').click();
+    const remove=page.locator('#delete-entry');
+    assert.equal(await remove.isVisible(),false);
+    await page.locator('#etitleinput').fill('Browser test task');
+    await page.locator('#esave').click();
+    const task=page.locator('.record-title',{hasText:'Browser test task'});
+    await task.click();
+    page.once('dialog',dialog=>dialog.dismiss());
+    await remove.click();
+    assert.ok(await remove.isVisible());
+    page.once('dialog',dialog=>dialog.accept());
+    await remove.click();
+    await task.waitFor({state:'detached'});
+    await page.reload();
+    await page.locator('#add:enabled').waitFor();
+    assert.equal(await task.count(),0);
+    console.log('Checked fan locator, winch assignment, rope register and task deletion');
+
     // Exercise the real map, including the pin-to-shape workflow and SVG download.
     await page.goto(origin+'/data/ship-plans.html?section=deck-7&x=0.4124&y=0.45');
     const map=page.locator('.ship-stage');

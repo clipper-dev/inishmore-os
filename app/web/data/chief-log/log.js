@@ -480,6 +480,8 @@
     for(const id of [...Object.values(fields),"files","choose","ex","ecancel","applymine","reloadentry"]) $(id).disabled=flag;
     $("step-fields").disabled=flag;
     assignment?.setDisabled?.(flag);
+    $("delete-entry").hidden=!draft?.base;
+    $("delete-entry").disabled=flag || Boolean(draft?.conflict);
     $("esave").disabled=flag || Boolean(draft?.conflict);
     $("esave").textContent=flag?"Saving…":"Save entry";
     $("entryform").setAttribute("aria-busy",String(flag));
@@ -538,6 +540,7 @@
     const tab=tabName(current.tabId);
     const links=describe(current);
     for(const s of [current.title,dayLabel(current.date)+" · "+tab+" · "+types[current.type]+" · "+priorities[current.priority]+" · "+progress[current.progress],current.notes||"No notes",current.extraDescription,links.equipmentName,links.locationName,links.pinLabel,...(current.checklist||[]).map(row=>(row.done?"[x] ":"[ ] ")+row.text)].filter(Boolean))out.append(el("p",s,"version"));
+    for(const file of current.attachments||[])out.append(el("p","Attachment · "+file.name,"version"));
     $("conflict").scrollIntoView({block:"nearest"});
   }
   function adoptBase(entry,updateFields) {
@@ -545,6 +548,30 @@
     draft.removed=new Set([...draft.removed].filter(id=>draft.attachments.some(a=>a.id===id)));
     if(updateFields)fillFields(entry);
     $("etitle").textContent="Edit entry";draft.conflict=null;$("conflict").hidden=true;
+  }
+  async function deleteEntry() {
+    if(!draft?.base || busy || draft.conflict)return;
+    const {id,title,revision}=draft.base;
+    const attachmentIds=draft.attachments.map(file=>file.id).sort((a,b)=>a-b);
+    if(!window.confirm('Delete “'+title+'” from the shared log?\n\nThis permanently removes the task, checklist, attachments and job pin for everyone. Unsaved changes will also be lost.'))return;
+    lockEditor(true);
+    $("esave").textContent="Save entry";
+    $("savehint").textContent="Deleting…";
+    alertText("eerror","");
+    try {
+      await request("/api/entries/"+id,{method:"DELETE",json:{revision,attachmentIds}});
+      expandedChecks.delete(id);
+      state.entries=state.entries.filter(entry=>entry.id!==id);
+      finishEditor();
+      render();
+      announce("Task deleted.");
+    } catch(err) {
+      if(err.status===409 && err.current)conflictInfo(err.current);
+      alertText("eerror",err.message);
+    } finally {
+      lockEditor(false);
+      $("savehint").textContent="";
+    }
   }
   async function sendEntry(event) {
     event?.preventDefault();
@@ -708,6 +735,7 @@
   $("add").addEventListener("click",()=>openEntry());
   $("undo-progress").addEventListener("click",()=>{if(undoProgress)changeProgress(undoProgress.entry,undoProgress.previous,$("undo-progress"));});
   $("dismiss-feedback").addEventListener("click",()=>{announce("");$("add").focus({preventScroll:true});});
+  $("delete-entry").addEventListener("click",deleteEntry);
   $("entryform").addEventListener("submit",sendEntry);
   for(const id of ["ecancel","ex"])$(id).addEventListener("click",cancelEditor);
   $("editor").addEventListener("cancel",e=>{e.preventDefault();cancelEditor();});

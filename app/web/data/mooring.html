@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f7f9"><link rel="icon" type="image/svg+xml" href="mark.svg">
-<title>Mooring ropes · Inishmore OS</title>
+<title>Mooring winches · Inishmore OS</title>
 <link rel="stylesheet" href="inventory/inventory.css"><link rel="stylesheet" href="mooring/mooring.css">
 <script defer src="columns.js"></script><script defer src="mooring/mooring.js"></script>
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="mooring/winches.css">
 <script defer src="shell.js"></script>
 </head>
 <body>
@@ -18,11 +19,88 @@
   </div>
 </header>
 <main id="app-main" tabindex="-1" class="wrap">
-<div class="page-head"><div><h1>Mooring ropes</h1><p>Line assignments, maintenance and weekly inspections.</p></div><button id="refresh-data" class="quiet" type="button">Refresh</button></div>
+<div class="page-head"><div><h1>Mooring winches</h1><p id="mooring-hint">Select a drum to view or assign a rope.</p></div><button id="refresh-data" class="quiet" type="button">Refresh</button></div>
 <div id="status" role="status" aria-live="polite">Loading mooring records…</div>
 <div class="surface">
-<nav class="categories" aria-label="Mooring views"><button type="button" id="go-register" class="category-tab" aria-pressed="true">Rope register</button><button type="button" id="go-inspections" class="category-tab" aria-pressed="false">Weekly inspections</button></nav>
-<section id="register" aria-label="Rope register">
+<nav class="categories" aria-label="Mooring views"><button type="button" id="go-winches" class="category-tab" aria-pressed="true">Winch plan</button><button type="button" id="go-register" class="category-tab" aria-pressed="false">Rope register</button><button type="button" id="go-inspections" class="category-tab" aria-pressed="false">Weekly inspections</button></nav>
+<section id="winches" aria-label="Winch plan">
+<div class="winch-layout">
+<div class="winch-plans">
+<figure>
+<figcaption>FWD moorings</figcaption>
+<svg viewBox="130 120 795 740" role="group" aria-label="Forward moorings, port on left">
+  <path class="outline" d="M225 842V577C225 430 345 243 527 145C709 243 827 430 827 577V842 M232 842V577C232 434 349 250 527 153C705 250 820 434 820 577V842"/>
+  <path class="axis" d="M527 155V842"/>
+  <text x="395" y="790">1</text><text x="659" y="790">2</text>
+  <g data-station="3" role="button" aria-pressed="false" tabindex="0">
+    <rect x="382" y="359" width="104" height="84" fill="white"/>
+    <text x="434" y="401">3</text>
+    <circle cx="481" cy="364" r="13"/>
+  </g>
+  <g data-station="4" role="button" aria-pressed="false" tabindex="0">
+    <rect x="568" y="359" width="104" height="84" fill="white"/>
+    <text x="620" y="401">4</text>
+    <circle cx="667" cy="364" r="13"/>
+  </g>
+  <g data-station="2" role="button" aria-pressed="false" tabindex="0">
+    <rect x="307" y="585" width="176" height="77" fill="white"/>
+    <text x="395" y="623">FWD</text>
+    <circle cx="478" cy="590" r="13"/>
+  </g>
+  <g data-station="1" role="button" aria-pressed="false" tabindex="0">
+    <rect x="307" y="662" width="176" height="77" fill="white"/>
+    <text x="395" y="700">AFT</text>
+    <circle cx="478" cy="667" r="13"/>
+  </g>
+  <g data-station="5" role="button" aria-pressed="false" tabindex="0">
+    <rect x="571" y="585" width="176" height="77" fill="white"/>
+    <text x="659" y="623">FWD</text>
+    <circle cx="742" cy="590" r="13"/>
+  </g>
+  <g data-station="6" role="button" aria-pressed="false" tabindex="0">
+    <rect x="571" y="662" width="176" height="77" fill="white"/>
+    <text x="659" y="700">AFT</text>
+    <circle cx="742" cy="667" r="13"/>
+  </g>
+</svg>
+</figure>
+<figure>
+<figcaption>AFT moorings</figcaption>
+<svg viewBox="130 878 795 740" role="group" aria-label="Aft moorings, port on left">
+  <path class="outline" d="M173 989V1298L236 1381C360 1469 694 1469 818 1381L881 1298V989 M181 989V1296L242 1376C363 1461 691 1461 812 1376L874 1296V989"/>
+  <path class="axis" d="M527 989V1447"/>
+  <g data-station="7" role="button" aria-pressed="false" tabindex="0">
+    <rect x="231" y="1072" width="116" height="64" fill="#fff600"/>
+    <text x="289" y="1176">YELLOW</text>
+    <circle cx="342" cy="1077" r="13"/>
+  </g>
+  <g data-station="10" role="button" aria-pressed="false" tabindex="0">
+    <rect x="707" y="1072" width="116" height="64" fill="#ff9400"/>
+    <text x="765" y="1176">ORANGE</text>
+    <circle cx="818" cy="1077" r="13"/>
+  </g>
+  <g data-station="8" role="button" aria-pressed="false" tabindex="0">
+    <rect x="352" y="1266" width="116" height="64" fill="#ff0800"/>
+    <text x="410" y="1370">RED</text>
+    <circle cx="463" cy="1271" r="13"/>
+  </g>
+  <g data-station="9" role="button" aria-pressed="false" tabindex="0">
+    <rect x="587" y="1266" width="116" height="64" fill="#0300fb"/>
+    <text x="645" y="1370">BLUE</text>
+    <circle cx="698" cy="1271" r="13"/>
+  </g>
+</svg>
+</figure>
+</div>
+<aside id="position-panel" aria-label="Rope assignment">
+  <h2>Rope assignments</h2>
+  <div id="position-list"></div>
+  <div id="position-detail" aria-live="polite"></div>
+</aside>
+</div>
+<div class="plan-footer"><span><i></i> Assigned rope</span><span>Port on the left · Starboard on the right</span><button type="button" id="print-winches">Print / PDF</button></div>
+</section>
+<section id="register" aria-label="Rope register" hidden>
 <div class="controls"><label class="search"><span class="field-label">Search ropes</span><input id="search" type="search" placeholder="Name, tag, code or station"></label><label><span class="field-label">Status</span><select id="state-filter"><option value="">All statuses</option><option value="in-service">In service</option><option value="spare">Spare</option><option value="withdrawn">Withdrawn</option></select></label><div class="columnhost" id="rope-columns"></div></div>
 <div class="table-head"><div class="title-row"><h2>Rope register</h2><span class="summary" id="count"></span></div><div class="actions"><button id="print-register" type="button" disabled>Print / PDF</button><button type="button" id="new-rope" class="primary" disabled>+ Add rope</button></div></div>
 <div class="scroll"><table id="rope-table"><thead><tr></tr></thead><tbody></tbody></table></div><p id="no-ropes" class="empty" hidden></p>

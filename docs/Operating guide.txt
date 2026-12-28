@@ -114,6 +114,11 @@ workbook. Use Mark done in the list and Undo if you need to restore the
 previous progress. Choose dates opens the single-day and date-range controls.
 Search also matches attachment filenames.
 
+To delete a saved to-do or job, open its title, choose Delete task and confirm.
+This permanently removes the entry, checklist, attachments and job pin for
+everyone. Linked equipment and locations remain. If the task or its files have
+changed on another PC, review the saved version first.
+
 Set the tab or workbook, dates and filters, then choose Print / PDF under
 Log options. The report uses the selected entries and can include photos.
 Other attachments appear by filename and remain downloadable in the log.
@@ -221,9 +226,23 @@ browser for this page. Restore defaults brings the original fields back.
 Some identifying fields stay visible. Show tools on the home page manages
 the tool cards for that browser.
 
-10  MOORING ROPES AND WEEKLY INSPECTIONS
+10  EQUIPMENT
 
-On the home page, open Mooring ropes. Use Add rope for each identifiable line,
+Under Equipment, open Mooring winches. Select a drum on the Winch plan or a
+row under Rope assignments. A green dot means a rope is assigned. Open its
+diary, edit the rope, or choose an available line for an empty position and
+save the assignment. Select Print / PDF for the plan and list of assignments.
+
+The plan labels winches, while the inspection form numbers individual drums.
+Check these matches against the onboard arrangement before using them.
+
+  Winch 1 PS      FWD 2, AFT 1       Winch 2 STBD    FWD 5, AFT 6
+  Winch 3 PS      3                  Winch 4 STBD    4
+  Yellow PS       7 outboard         Orange STBD     10 outboard
+  Red PS          8 inboard          Blue STBD       9 inboard
+
+The four extra positions remain in the register and weekly sheets.
+Open Rope register and use Add rope for each identifiable line,
 including spares. Record its tag, station and available particulars.
 Colour, product code, price and currency, certificate reference and certified
 breaking force in kN are optional. Use Columns to show the fields you need. An
@@ -239,6 +258,11 @@ the weekly inspection when complete. A saved sheet retains that week's line
 assignments if the crew later moves or replaces a rope. Print blank sheet
 produces a paper form. Open a dated sheet and choose Print / PDF for the
 completed record. In the browser print window select Save as PDF to save a file.
+
+Under Equipment, open Car deck fans. Choose a fan on deck 5 or 3 or use
+Locate fan to see its side. Enlarge lets you scroll along a deck. Print / PDF
+shows both decks with the bow to the right. The supplied drawing marks E27?
+as uncertain. Check the identification onboard.
 
 11  GENERAL ARRANGEMENT AND JOB PINS
 

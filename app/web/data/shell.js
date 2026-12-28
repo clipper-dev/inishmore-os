@@ -10,6 +10,8 @@
     log:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v18m3-13h5m-5 4h5',
     inventory:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4',
     mooring:'M3 20h18M4 17h16M7 17v-6m10 6v-6M5 9a7 3 0 1 1 14 0A7 3 0 0 1 5 9ZM5 12c0 4 14 4 14 0M10 3h4',
+    fans:'M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M10 11C6 7 9 2 14 2c4 0 2 5-1 8 M14 11c5-2 9 3 6 8-2 3-5-1-7-5 M11 14c-1 5-7 6-9 1-1-4 4-4 8-3',
+    drencher:'M3 4h18M12 4v4M8 11l2-3h4l2 3z M6 14l-2 3m6-3-1 3m5-3 1 3m3-3 2 3M7 20l-.5 1m5.5-1v1m5-1 .5 1',
     plans:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
     crew:'M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M16 4a3.5 3.5 0 0 1 0 7m1 3q5 0 5 6',
     fire:'M3 21h18M6 21V3h12v18M9 6h6v15M12 13h.5',
@@ -31,11 +33,13 @@
     ['overview','../Inishmore-OS.html','Overview'],
     ['log','chief-log.html','Chief’s Log Book'],
     ['inventory','inventory.html','Inventory'],
-    ['mooring','mooring.html','Mooring ropes'],
     ['plans','ship-plans.html','Ship plans'],
+    ['mooring','mooring.html','Mooring winches'],
+    ['fans','car-deck-fans.html','Car deck fans'],
     ['crew','changeover.html','Crew changeover'],
     ['fire','fire-doors.html','Fire doors'],
-    ['lsa','Inishmore-LSA-Planner.html','LSA launch planner']
+    ['lsa','Inishmore-LSA-Planner.html','LSA launch planner'],
+    ['drencher','drencher.html','Drencher system']
   ];
   const inner=shell.querySelector('.app-shell-inner');
   const brand=inner.querySelector('.app-brand');
@@ -50,10 +54,11 @@
   toggle.setAttribute('aria-controls',nav.id);
   toggle.append(icon('sidebar'));
   const home=!!document.querySelector('.home-wrap');
+  const groups = {log:'Operations',mooring:'Equipment',crew:'Crew & safety'};
   for(const [key,file,label] of tools){
-    if(key==='log' || key==='crew'){
+    if(groups[key]){
       const group=document.createElement('span');
-      group.textContent=key==='log'?'Operations':'Crew & safety';
+      group.textContent=groups[key];
       nav.append(group);
     }
     const link=document.createElement('a');

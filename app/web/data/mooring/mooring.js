@@ -75,7 +75,7 @@
   function visibleRegister(){
     const search=$('search').value.trim().toLocaleLowerCase();
     return data.ropes.filter(r=>(!$('state-filter').value || r.status===$('state-filter').value) &&
-      (!search || [r.name,r.tag,r.brand,r.material,r.location,r.code,r.colour,r.certificate,stationName(r.stationId)].some(v=>String(v || '').toLocaleLowerCase().includes(search))));
+      (!search || [r.name,r.tag,r.brand,r.material,r.location,r.code,r.colour,r.certificate,stationName(r.stationId),positionLabels.get(r.stationId)].some(v=>String(v || '').toLocaleLowerCase().includes(search))));
   }
   function ropeValue(r,key){
     if(key==='status')return statusNames[r.status];
@@ -92,6 +92,73 @@
     if(key==='lastInspection')return r.lastInspection?dateLabel(r.lastInspection):'';
     return r[key];
   }
+  // Plan labels are winch numbers. Register IDs identify individual drums.
+  const positionLabels=new Map([
+    ['2','1 FWD · PS'],['1','1 AFT · PS'],['5','2 FWD · STBD'],['6','2 AFT · STBD'],
+    ['3','3 · PS'],['4','4 · STBD'],
+    ['7','Yellow · PS'],['10','Orange · STBD'],['8','Red · PS'],['9','Blue · STBD']
+  ]);
+  let position='2';
+  const assignedAt=id=>data.ropes.find(r=>r.stationId===id);
+  const drums=document.querySelectorAll('#winches [data-station]');
+  for(const drum of drums){
+    const select=()=>{
+      selectPosition(drum.dataset.station);
+      if(window.matchMedia('(max-width: 930px)').matches) $('position-detail').scrollIntoView({block:'nearest'});
+    };
+    drum.addEventListener('click',select);
+    drum.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}
+    });
+  }
+  function drawPositions(){
+    const list=$('position-list');list.replaceChildren();
+    for(const [id,label] of positionLabels){
+      const rope=assignedAt(id);
+      const row=button('',()=>selectPosition(id));
+      row.className='position-row';
+      row.dataset.position=id;
+      row.append(node('span',label),node('span',rope?.name || 'Unassigned',rope?'line-name':'vacant'));
+      list.append(row);
+    }
+    selectPosition(position);
+  }
+  function selectPosition(id){
+    position=id;
+    for(const drum of drums){
+      const key=drum.dataset.station,rope=assignedAt(key);
+      drum.classList.toggle('assigned',!!rope);
+      drum.setAttribute('aria-label',positionLabels.get(key)+' · '+(rope?.name || 'Unassigned'));
+      drum.setAttribute('aria-pressed',String(key===position));
+    }
+    for(const row of document.querySelectorAll('.position-row')) row.setAttribute('aria-pressed',String(row.dataset.position===id));
+    const detail=$('position-detail'),rope=assignedAt(id);
+    detail.replaceChildren(node('strong',positionLabels.get(id)),node('p',stationName(id).replace(/^\d+ /,'')));
+    if(!stationName(id))return;
+    const actions=node('div','','actions');
+    if(rope){
+      detail.append(node('b',rope.name),node('p',[rope.tag,rope.diameter && rope.diameter+' mm',rope.length && rope.length+' m'].filter(Boolean).join(' · ')));
+      if(rope.lastInspection)detail.append(node('p','Last inspection · '+dateLabel(rope.lastInspection)));
+      const diary=button('Rope diary',()=>openHistory(rope.id));
+      diary.className='primary';
+      const edit=button('Edit rope',()=>openRope(rope));edit.className='quiet';
+      actions.append(diary,edit);
+    }else{
+      const available=data.ropes.filter(r=>!r.stationId && r.status!=='withdrawn');
+      if(available.length){
+        const select=node('select');select.setAttribute('aria-label','Available rope');
+        select.append(option('','Choose an available rope'));
+        for(const r of available)select.append(option(r.id,[r.name,r.tag,statusNames[r.status]].filter(Boolean).join(' · ')));
+        const assign=button('Assign rope',()=>openRope(available.find(r=>r.id===select.value),id));
+        assign.disabled=true;assign.className='primary';
+        select.onchange=()=>assign.disabled=!select.value;
+        detail.append(select);actions.append(assign);
+      }
+      const add=button('Add rope',()=>openRope(null,id));
+      add.className=available.length?'quiet':'primary';actions.append(add);
+    }
+    detail.append(actions);
+  }
   function drawRegister(){
     const body=$('rope-table').tBodies[0],items=visibleRegister();body.replaceChildren();
     $('count').textContent=items.length+' '+(items.length===1?'rope':'ropes');
@@ -99,7 +166,12 @@
       const tr=node('tr');
       for(const [k] of ropeFields) {
         if(k==='name')fieldCell(tr,k,button(r.name,()=>openHistory(r.id)));
-        else if(k==='colour' && r.swatch){
+        else if(k==='station' && positionLabels.has(r.stationId)){
+          fieldCell(tr,k,button(stationName(r.stationId),()=>{
+            tab('winches');selectPosition(r.stationId);
+            $('go-winches').focus();
+          }));
+        }else if(k==='colour' && r.swatch){
           const content=node('span','','color-cell'),dot=node('i','','dot');dot.style.backgroundColor=r.swatch;
           content.append(dot,node('span',r.colour || r.swatch));fieldCell(tr,k,content);
         }else if(k==='status'){
@@ -129,7 +201,7 @@
       const next=await api();
       if(seq!==loadNumber)return;
       if(!Array.isArray(next.stations) || !Array.isArray(next.ropes) || !Array.isArray(next.inspections))throw Error('The mooring service is unavailable on this server.');
-      data=next;drawRegister();drawDiary();message('status','');
+      data=next;drawRegister();drawDiary();drawPositions();message('status','');
       ['new-rope','new-sheet','blank-print','print-register'].forEach(id=>$(id).disabled=false);
     }catch(e){if(seq===loadNumber)message('status',e.message,true);}
   }
@@ -141,25 +213,37 @@
     return true;
   }
   function tab(to){
-    if(to==='register' && !discardSheet())return;
-    $('register').hidden=to!=='register';$('inspections').hidden=to!=='inspections';
-    $('go-register').setAttribute('aria-pressed',String(to==='register'));$('go-inspections').setAttribute('aria-pressed',String(to==='inspections'));
+    if(to!=='inspections' && !discardSheet())return;
+    $('mooring-hint').textContent={
+      winches:'Select a drum to view or assign a rope.',
+      register:'Select a rope for its diary or a winch position to locate it on the plan.',
+      inspections:'Open a dated sheet to record the weekly inspection.'
+    }[to];
+    for(const id of ['winches','register','inspections']){
+      $(id).hidden=to!==id;
+      $('go-'+id).setAttribute('aria-pressed',String(to===id));
+    }
   }
-  $('go-register').onclick=()=>tab('register');$('go-inspections').onclick=()=>tab('inspections');
+  for(const id of ['winches','register','inspections']) $('go-'+id).onclick=()=>tab(id);
   $('refresh-data').onclick=refresh;
   $('search').oninput=drawRegister;$('state-filter').onchange=drawRegister;
   const ropeKeys=['name','tag','status','stationId','location','brand','material','diameter','length','inService','endForEnd','notes','code','colour','unitPrice','currency','certificate','breakingForce'];
-  function openRope(r){
+  function openRope(r,position=''){
     editRope=r || {id:uniqueId(),revision:0,status:'in-service'};
     $('rope-title').textContent=r?'Edit rope':'Add rope';formError('rope-error','');
     const station=$('r-stationId');station.replaceChildren(option('','Unassigned'));
     data.stations.forEach(s=>{
       const assigned=data.ropes.find(i=>i.stationId===s.id && i.id!==editRope.id);
-      const opt=option(s.id,s.name+(assigned?' · '+assigned.name:''));opt.disabled=!!assigned;station.append(opt);
+      const label=positionLabels.has(s.id)?positionLabels.get(s.id)+' · '+s.name.replace(/^\d+ /,''):s.name;
+      const opt=option(s.id,label+(assigned?' · '+assigned.name:''));opt.disabled=!!assigned;station.append(opt);
     });
     ropeKeys.forEach(key=>$('r-'+key).value=editRope[key]??'');
+    if(position){
+      $('r-status').value='in-service';
+      station.value=position;
+    }
     $('r-use-swatch').checked=Boolean(editRope.swatch);$('r-swatch').value=editRope.swatch || '#25594c';$('r-swatch').disabled=!editRope.swatch;
-    station.disabled=editRope.status!=='in-service';
+    station.disabled=$('r-status').value!=='in-service';
     $('r-date').value=today();$('r-reason').value='';ropeDirty=false;$('rope-dialog').showModal();$('r-name').focus();
   }
   $('new-rope').onclick=()=>openRope(null);
@@ -368,12 +452,22 @@
     prepare();explicitPrint=true;
     try{window.print();}finally{explicitPrint=false;}
   }
+  function prepareWinches(){
+    const out=newPrint('Mooring winches', 'Port on the left · Starboard on the right');
+    out.append(document.querySelector('.winch-plans').cloneNode(true));
+    printGrid(out,['Position','Rope','Tag'],[...positionLabels].map(([id,label])=>{
+      const rope=assignedAt(id);
+      return [label,rope?.name || (data.stations.length?'Unassigned':'Unavailable'),rope?.tag || ''];
+    }));
+  }
+  $('print-winches').onclick=()=>print(prepareWinches);
   $('blank-print').onclick=()=>print(()=>prepareSheet(true));
   $('sheet-print').onclick=()=>print(()=>prepareSheet());
   $('print-register').onclick=()=>print(prepareRegister);
   window.addEventListener('beforeprint',()=>{
     if(explicitPrint)return;
-    if(!$('register').hidden)prepareRegister();
+    if(!$('winches').hidden)prepareWinches();
+    else if(!$('register').hidden)prepareRegister();
     else prepareSheet(!activeSheet);
   });
   window.addEventListener('beforeunload',e=>{if(ropeDirty || eventDirty || sheetDirty){e.preventDefault();e.returnValue='';}});

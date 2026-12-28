@@ -44,6 +44,14 @@ The `--os-*` properties in shell.css are the source of truth. Use them in new to
 
 ![Ship plans with primary controls above the drawing and a separate directory](images/ship-plans.png)
 
+## Equipment plans
+
+- Use local SVG linework with keyboard-accessible controls. Keep the printed identifiers and mark uncertain ones. Use a visible label as well as a colour or status dot.
+- Keep the selected position in sync with its record in the existing register. Separate drawing labels from register IDs when a winch has several drums. Use the same editor and history for both views.
+- Preserve port and starboard when rotating a plan for a narrow screen. Keep labels upright, indicate bow direction and restore the original orientation for printing.
+
+[Mooring winches with sample assignments](images/mooring-winches.png) · [Car deck fans](images/car-deck-fans.png)
+
 ## Status and safety
 
 - Use plain text alongside colour. Preserve the meaning of safety colours, port and starboard markings, deadlines and plan symbols. Keep drawing dates and reference-only notices visible. Leave official drawings and print geometry intact.

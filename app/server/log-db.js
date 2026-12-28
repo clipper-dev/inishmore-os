@@ -110,6 +110,9 @@ function createLogStore(file) {
           revision INTEGER NOT NULL CHECK(revision>=1), created_at TEXT NOT NULL, updated_at TEXT NOT NULL
         ) STRICT;
         CREATE INDEX IF NOT EXISTS co_entries_tab_date ON co_entries(tab_id,date DESC,id DESC);
+        -- Old databases use INTEGER PRIMARY KEY without AUTOINCREMENT.
+        -- Reserve deleted IDs so stale links and retried requests stay safe.
+        CREATE TABLE IF NOT EXISTS co_deleted_ids (id INTEGER PRIMARY KEY) STRICT;
         CREATE TABLE IF NOT EXISTS co_create_requests (
           scope TEXT NOT NULL, request_key TEXT NOT NULL, fingerprint TEXT NOT NULL, resource_id INTEGER NOT NULL,
           PRIMARY KEY(scope, request_key)
@@ -281,13 +284,36 @@ function createLogStore(file) {
       activeTab(values.tabId);
       linkedRecordsExist(db,values);
       const now = new Date().toISOString();
-      return db.prepare(`INSERT INTO co_entries(tab_id,date,type,title,notes,priority,progress,revision,created_at,updated_at,
-          extra_description,checklist,equipment_id,location_id,plan_pin) VALUES(?,?,?,?,?,?,?,1,?,?,?,?,?,?,?)`)
-        .run(values.tabId,values.date,values.type,values.title,values.notes,values.priority,values.progress,now,now,
+      const nextId = db.prepare(`SELECT max(
+        coalesce((SELECT max(id) FROM co_entries),0),
+        coalesce((SELECT max(id) FROM co_deleted_ids),0)
+      ) + 1 AS id`).get().id;
+      return db.prepare(`INSERT INTO co_entries(id,tab_id,date,type,title,notes,priority,progress,revision,created_at,updated_at,
+          extra_description,checklist,equipment_id,location_id,plan_pin) VALUES(?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?)`)
+        .run(nextId,values.tabId,values.date,values.type,values.title,values.notes,values.priority,values.progress,now,now,
           values.extraDescription??'',JSON.stringify(values.checklist??[]),values.equipmentId??null,values.locationId??null,
           values.planPin ? JSON.stringify(values.planPin) : null).lastInsertRowid;
     });
     return {created: result.created, entry: getEntry(result.id)};
+  }
+  function deleteEntry(id,body) {
+    validateObject(body,['revision','attachmentIds']);
+    const revision = positiveId(body.revision,'entry revision');
+    const ids = body.attachmentIds ?? [];
+    if (!Array.isArray(ids) || !ids.every(Number.isSafeInteger)) throw problem(400,'Invalid attachment list.');
+    return transaction(() => {
+      const current = getEntry(id);
+      activeTab(current.tabId);
+      // Uploads and removals are separate requests and do not bump revision.
+      if (revision !== current.revision || ids.length !== current.attachments.length ||
+          current.attachments.some((file,i) => file.id !== ids[i])) {
+        const error = problem(409,'This entry or its attachments changed. Review the saved version before deleting.');
+        error.current = current;
+        throw error;
+      }
+      db.prepare('INSERT INTO co_deleted_ids(id) VALUES(?)').run(id);
+      db.prepare('DELETE FROM co_entries WHERE id=?').run(id); // Cascades to the entry's attachments.
+    });
   }
   function updateEntry(id,body) {
     const changed = entryValues(body,false);
@@ -317,7 +343,7 @@ function createLogStore(file) {
   }
 
   return {db, close: () => db.close(), setAttachments: a => { attachments = a; }, requireEntry: getEntry, getEntry,
-    catalog, listEntries, listPlanPins:()=>listPlanPins(db), createWorkbook, createTab, rename, createEntry, updateEntry, transaction};
+    catalog, listEntries, listPlanPins:()=>listPlanPins(db), createWorkbook, createTab, rename, createEntry, updateEntry, deleteEntry, transaction};
 }
 
 async function routeLog(req,res,url,store,{readJson,sendJson}) {
@@ -365,11 +391,18 @@ async function routeLog(req,res,url,store,{readJson,sendJson}) {
   }
   const entry = /^\/api\/entries\/([^/]+)$/.exec(path);
   if (entry) {
-    methods(['GET','PATCH']);
+    methods(['GET','PATCH','DELETE']);
     const id = positiveId(entry[1]);
     if (req.method === 'GET') sendJson(res,200,{entry:store.getEntry(id)});
     else {
-      try { sendJson(res,200,{entry:store.updateEntry(id,await readJson(req))}); }
+      try {
+        const body = await readJson(req);
+        if (req.method === 'DELETE') {
+          store.deleteEntry(id,body);
+          res.writeHead(204);
+          res.end();
+        } else sendJson(res,200,{entry:store.updateEntry(id,body)});
+      }
       catch(error) {
         if (!error.current || error.status !== 409) throw error;
         sendJson(res,409,{error:error.message,current:error.current});
