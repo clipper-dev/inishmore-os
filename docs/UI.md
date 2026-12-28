@@ -4,7 +4,7 @@ Design for a crew member moving between jobs, registers and plans. Keep navigati
 
 [Overview](images/overview.png) · [Ship plans](images/ship-plans.png) · [Inventory on a phone](images/inventory-phone.png)
 
-![Overview with navigation, vessel illustration and tool shortcuts](images/overview.png)
+![Overview with navigation, original vessel photograph and tool shortcuts](images/overview.png)
 
 ## Start with the shared layout
 
@@ -12,7 +12,7 @@ Design for a crew member moving between jobs, registers and plans. Keep navigati
 2. Load the tool stylesheet first, then [shell.css](../app/web/data/shell.css) and deferred [shell.js](../app/web/data/shell.js). Link the local `mark.svg` icon. Bundle fonts, icons and illustrations locally or use system resources. A disconnected ship must still be able to load the interface from the host.
 3. Register a new destination in the `tools` list and `paths` icon map in shell.js. Match its key, URL, label and order in [the overview](../app/web/Inishmore-OS.html), including the Show tools options. Use a short description of what the crew can do there. Keep existing preference keys stable.
 4. Put the title and optional one-line context on the left. Put the main action on the right. Use sentence case and verb labels such as **New entry**, **Add item** or **Save changes**. Give one action per task the strongest emphasis. Place filters next to the data they affect.
-5. Use a single white surface for related tools, filters and results. Avoid nesting cards. Reserve the vessel artwork and multicolour icons for the overview. Keep working screens quiet.
+5. Use a single white surface for related tools, filters and results. Avoid nesting cards. Use the supplied `app/web/data/isle-of-inishmore.png` on Overview and in the Windows tray. Align the photograph to the bottom so the ship remains visible. Reserve the multicolour icons for Overview. Keep working screens quiet.
 
 ## Visual defaults
 

@@ -7,7 +7,7 @@ $work = Join-Path $env:RUNNER_TEMP ('Inishmore ' + [Guid]::NewGuid().ToString('N
 $env:LOCALAPPDATA = Join-Path $work 'Local'
 $env:INISHMORE_DB_PATH = Join-Path $work 'host data\test.db'
 $env:INISHMORE_NO_BROWSER = '1'
-$env:HOST = '127.0.0.1'
+$env:HOST = '0.0.0.0'
 $env:PORT = '3000'
 $url = 'http://127.0.0.1:3000'
 $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
@@ -96,12 +96,22 @@ try {
         Start-Dashboard
         $status = Invoke-RestMethod "$url/api/updates"
         if ($status.version -ne $version) { throw "Unexpected host version $($status.version)" }
+        if (!$status.lan) { throw 'No onboard URL advertised on the Windows host' }
+        $onboard = $status.lan[0]
+        $client = Invoke-RestMethod ($onboard + 'api/updates') -TimeoutSec 10
+        if ($client.local -or $client.lan -or $client.startedAt -ne $status.startedAt) {
+            throw 'The onboard URL must reach the same host without exposing host controls'
+        }
         if ($cycle -eq 1) {
             $firstStart = $status.startedAt
             Invoke-RestMethod "$url/api/data/restartTest" -Method Put -ContentType 'application/json' -Body '{"saved":true}' | Out-Null
         } elseif ($status.startedAt -eq $firstStart -or !(Invoke-RestMethod "$url/api/data/restartTest").saved) {
             throw 'Restart did not reopen the saved data in a new host'
         }
+        if (!(Invoke-RestMethod ($onboard + 'api/data/restartTest') -TimeoutSec 10).saved) {
+            throw 'The LAN client could not read the shared test record'
+        }
+        Write-Host "Cycle $cycle verified the same saved record over the Windows LAN address."
         $profile = Join-Path $work "Chrome$cycle"
         $argsChrome = @('--headless=new','--disable-gpu','--no-first-run','--virtual-time-budget=5000',"--user-data-dir=$profile")
         $dom = & $chrome @argsChrome --dump-dom "$url/" | Out-String

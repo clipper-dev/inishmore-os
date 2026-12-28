@@ -33,14 +33,25 @@ function New-InishmoreTray {
 
     $picture = [Windows.Forms.PictureBox]::new()
     $picture.Dock = [Windows.Forms.DockStyle]::Fill
-    $picture.Image = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot 'Vessel.png'))
+    $photo = Join-Path $PSScriptRoot '..\web\data\isle-of-inishmore.png'
+    if (Test-Path -LiteralPath $photo) {
+        # Frame the bottom of the portrait without locking the original file.
+        $source = [Drawing.Bitmap]::new($photo)
+        try {
+            $height = [Math]::Min($source.Height, [int]($source.Width / 5))
+            $frame = [Drawing.Rectangle]::new(0, ($source.Height - $height), $source.Width, $height)
+            $picture.Image = $source.Clone($frame, $source.PixelFormat)
+        } finally { $source.Dispose() }
+    } else {
+        $picture.Image = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot 'Vessel.png'))
+    }
     $picture.SizeMode = [Windows.Forms.PictureBoxSizeMode]::StretchImage
     $picture.AccessibleName = 'Isle of Inishmore'
     $title = [Windows.Forms.Label]::new()
     $title.Text = "Inishmore OS`r`nIsle of Inishmore"
     $title.Font = [Drawing.Font]::new('Segoe UI', 13, [Drawing.FontStyle]::Bold)
     $title.AutoSize = $true
-    $title.Location = [Drawing.Point]::new(14, 33)
+    $title.Location = [Drawing.Point]::new(14, 10)
     $title.ForeColor = [Drawing.Color]::FromArgb(18,45,76)
     $title.BackColor = [Drawing.Color]::Transparent
     $picture.Controls.Add($title)

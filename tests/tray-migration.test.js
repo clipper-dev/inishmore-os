@@ -104,7 +104,7 @@ test('early exits, launcher errors and hangs keep CMD open for diagnostics', asy
   await assert.rejects(start(fakeTray,env,10),/No response/);
 });
 
-for (const [version,revision] of [['1.2.2','68f752288e82241bfeea287917f7f465be939767'],['1.3.0','d2e6f4d1f475f5ed7e626e91d4421ffe10f3a061'],['1.3.1','4487d458d6deb6452081a72a010dec2cb8ee043b']])
+for (const [version,revision] of [['1.2.2','68f752288e82241bfeea287917f7f465be939767'],['1.3.0','d2e6f4d1f475f5ed7e626e91d4421ffe10f3a061'],['1.3.1','4487d458d6deb6452081a72a010dec2cb8ee043b'],['1.3.2','dd40c1af367d3434984cd84be39cf1c24a6fb2ef']])
 test('refresh only stock '+version+' tray scripts and preserve backups across retries', t=>{
   const {root,entry,env,staged} = fixture(t);
   fs.writeFileSync(entry,cmd);

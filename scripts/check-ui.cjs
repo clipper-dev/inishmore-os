@@ -22,6 +22,23 @@ async function check() {
       if (response.status() >= 400) errors.push(response.url());
     });
     await page.goto(origin);
+    const photo = page.locator('.vessel img');
+    await photo.evaluate(img => img.decode());
+    assert.equal(await photo.getAttribute('src'), 'data/isle-of-inishmore.png');
+    await page.getByRole('button', {name:'Onboard access'}).click();
+    assert.match(await page.locator('#onboard-access').innerText(), /No onboard address/);
+    const address = 'http://192.0.2.10:3000/';
+    await page.route('**/api/updates', async route => {
+      const response = await route.fetch();
+      await route.fulfill({response, json:{...await response.json(), lan:[address]}});
+    });
+    await page.reload();
+    await page.getByRole('button', {name:'Onboard access'}).click();
+    const [shortcut] = await Promise.all([page.waitForEvent('download'),page.locator('#onboard-access a').click()]);
+    assert.equal(shortcut.suggestedFilename(), 'Open Inishmore OS.url');
+    assert.equal(require('node:fs').readFileSync(await shortcut.path(),'utf8'), '[InternetShortcut]\r\nURL='+address+'\r\n');
+    await page.unroute('**/api/updates');
+    await page.reload();
     const nav = page.locator('#os-navigation');
     const toggle = page.locator('.os-toggle');
     const tools = await page.locator('.tool').evaluateAll(links => links.map(a => a.href));

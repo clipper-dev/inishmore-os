@@ -75,6 +75,7 @@ test('the host serves the health check, all tool pages and bundled resources', a
   assert.equal(updates.version, require('../app/version.json').version);
   assert.equal(updates.state, 'manual');
   assert.equal(updates.checkedAt, null);
+  assert.deepEqual(updates.lan, [], 'Loopback binding must not advertise LAN access');
   await request('/api/updates', 405, {method:'POST'});
 
   const pages = ['/', '/index.html', '/Inishmore-OS.html', ...[

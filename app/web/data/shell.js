@@ -139,7 +139,7 @@
 
   function unavailable() {
     setStatus('offline', 'Host unavailable');
-    showHelp('On the host PC, open Start-Inishmore.cmd and leave its window open. On another PC, use the address shown in that window.');
+    showHelp('Keep Inishmore OS running in the host PC’s tray. On another PC, use the address under Overview → Onboard access on the host.');
   }
 
   async function checkHost() {

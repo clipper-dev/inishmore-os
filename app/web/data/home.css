@@ -4,20 +4,20 @@
 .vessel {
   position:relative;isolation:isolate;overflow:hidden;
   display:flex;align-items:center;height:clamp(195px,17vw,268px);
-  border-radius:0 0 18px 18px;background:linear-gradient(#cce3fa,#edf7ff 64%,#4c98d3 91%);
-  box-shadow:inset 0 0 0 1px #327fc20a;
+  border-radius:0 0 18px 18px;background:linear-gradient(145deg,#fcf8f6,#ebeff1);
 }
-.vessel img {position:absolute;z-index:-2;right:0;top:-15px;width:72%;height:100%;object-fit:fill;mask-image:linear-gradient(to right,transparent,#000 20%)}
-.vessel::after {
-  content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(95deg,#e5f2ff 1%,#e5f2ffed 20%,#e5f2ff00 44%);
+/* The vessel is at the very bottom of the original portrait photograph. */
+.vessel img {
+  position:absolute;z-index:-1;right:0;bottom:0;width:85%;height:100%;
+  object-fit:cover;object-position:center bottom;
+  mask-image:linear-gradient(to right,transparent,#000 30%);
 }
 .vessel>div {padding:0 clamp(22px,3vw,52px);color:#122d4c}
 .vessel span {font-size:12px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:#38648c}
 #app-main .vessel h2 {font-size:clamp(28px,2.55vw,42px);font-weight:680;letter-spacing:-.045em;line-height:1.22;margin:6px 0 14px}
 .vessel p {display:flex;align-items:center;gap:10px;color:#385d81;font-size:15px;font-weight:550}
 .vessel svg {color:#5488b9}
-/* The illustration leads the page. The toolbar sticks below it on scroll. */
+/* The photograph leads the page. The toolbar sticks below it on scroll. */
 body #app-main.home-wrap {padding-top:0}
 body #app-main.home-wrap > .overview-heading.os-toolbar {margin:0 0 14px;padding:16px 0 10px}
 #overview-date {margin-left:auto}
@@ -61,10 +61,9 @@ body #app-main.home-wrap > .overview-heading.os-toolbar {margin:0 0 14px;padding
   .overview-heading #overview-date {font-size:12px}
 }
 @media(max-width:670px) {
-  .vessel {height:234px;align-items:start}
-  .vessel>div {padding:10px 18px}
-  .vessel img {width:111%;height:58%;top:auto;bottom:20px}
-  .vessel::after {background:linear-gradient(#e6f2ff 15%,#d6ebff 36%,transparent 46%)}
+  .vessel {height:clamp(178px,44vw,220px);align-items:start}
+  .vessel>div {padding:18px}
+  .vessel img {width:123%;max-width:none;right:-11.5%;mask-image:linear-gradient(transparent 8%,#000 65%)}
   #app-main .vessel h2 {margin:3px 0 6px;font-size:26px}
   .vessel span {display:none}
   .vessel p {font-size:13px}
@@ -98,6 +97,12 @@ body #app-main.home-wrap > .overview-heading.os-toolbar {margin:0 0 14px;padding
   cursor:pointer;color:var(--os-blue);background:white;border:1px solid var(--os-control);
   border-radius:var(--os-field);min-height:34px;padding:6px 12px;
 }
+#onboard-access {width:100%;border-top:1px solid var(--os-line);padding:14px 0 2px}
+#onboard-access h3 {font-size:15px;margin-bottom:4px}
+#onboard-access ul {list-style:none;padding:0;margin:10px 0}
+#onboard-access li {display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;padding:6px 0}
+#onboard-access code {font-size:14px;user-select:all;overflow-wrap:anywhere}
+#onboard-access a {color:var(--os-blue);font-weight:550}
 .release-actions {display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .release-actions:not(:has(> button:not([hidden]))),.release button[hidden] {display:none}
 .release button:hover {background:var(--os-canvas)}
@@ -109,5 +114,6 @@ body #app-main.home-wrap > .overview-heading.os-toolbar {margin:0 0 14px;padding
   .release {align-items:start;gap:10px;padding:12px}
   .release-icon {width:30px;height:30px}
   .release-actions {width:100%;padding-left:40px}
-  .release button {flex:1;min-height:44px}
+  .release button {flex:auto;min-height:44px}
+  #onboard-access a {padding-block:12px}
 }

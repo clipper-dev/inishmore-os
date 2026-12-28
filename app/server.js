@@ -175,8 +175,11 @@ function createApp({
               throw fail(405, 'Method not allowed');
             }
             res.setHeader('X-Inishmore-Instance', instance);
-            sendJson(res, 200, url.pathname === '/api/health' ? health :
-              {...updates, local: localDashboard(req), canForce: Boolean(localDashboard(req) && requestUpdate && updates.canForce)});
+            const local = localDashboard(req);
+            sendJson(res, 200, url.pathname === '/api/health' ? health : {
+              ...updates, local, canForce: Boolean(local && requestUpdate && updates.canForce),
+              lan: local ? onboardAddresses(server.address()) : undefined
+            });
             return;
           }
           if (await ship.handle(req,res,url,services)) return;
@@ -221,6 +224,18 @@ function backup(dbPath, destination) {
 function hostUrl(host, port) {
   const display = host === '0.0.0.0' || host === '::' ? 'localhost' : host;
   return 'http://' + (display.includes(':') ? '[' + display + ']' : display) + ':' + port + '/';
+}
+
+// Offer the same addresses in the Windows tray and the host's Overview.
+// Only advertise interfaces the server actually listens on.
+function onboardAddresses({address, port}) {
+  if (address !== '0.0.0.0' && address !== '::') return [];
+  let interfaces;
+  try { interfaces = os.networkInterfaces(); }
+  catch { return []; } // Address discovery must never stop the host.
+  return [...new Set(Object.values(interfaces).flat()
+    .filter(item => item?.family === 'IPv4' && !item.internal)
+    .map(item => hostUrl(item.address, port)))];
 }
 
 function openBrowser(url) {
@@ -298,11 +313,7 @@ async function main() {
   }
   const actual = server.address().port;
   const address = hostUrl(host, actual);
-  const lan = host === '0.0.0.0' || host === '::'
-    ? [...new Set(Object.values(os.networkInterfaces()).flat()
-      .filter(item => item?.family === 'IPv4' && !item.internal)
-      .map(item => hostUrl(item.address, actual)))]
-    : [];
+  const lan = onboardAddresses(server.address());
 
   let stopping = false;
   function stop() {

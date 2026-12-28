@@ -6,6 +6,43 @@
   const detail = panel.querySelector('p');
   const reload = panel.querySelector('.release-reload');
   const force = panel.querySelector('.release-force');
+  const share = panel.querySelector('.release-share');
+  const access = panel.querySelector('#onboard-access');
+  const addresses = access.querySelector('ul');
+  share.addEventListener('click', () => {
+    access.hidden = !access.hidden;
+    share.setAttribute('aria-expanded', String(!access.hidden));
+  });
+
+  function showAddresses(lan) {
+    share.hidden = !Array.isArray(lan);
+    if (share.hidden) {
+      access.hidden = true;
+      share.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    addresses.replaceChildren();
+    for (const url of lan) {
+      // Only a literal IPv4 HTTP URL can be written to a Windows shortcut.
+      if (!/^http:\/\/(?:\d{1,3}\.){3}\d{1,3}:\d{1,5}\/$/.test(url)) continue;
+      const row = document.createElement('li');
+      const address = document.createElement('code');
+      address.textContent = url;
+      const shortcut = document.createElement('a');
+      shortcut.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('[InternetShortcut]\r\nURL=' + url + '\r\n');
+      shortcut.download = 'Open Inishmore OS.url';
+      shortcut.textContent = 'Save shortcut';
+      shortcut.setAttribute('aria-label', 'Save shortcut for ' + url);
+      row.append(address, shortcut);
+      addresses.append(row);
+    }
+    if (!addresses.children.length) {
+      const row = document.createElement('li');
+      row.textContent = 'No onboard address available. Check the network connection and host settings.';
+      addresses.append(row);
+    }
+  }
+
   const labels = {
     checking: 'Checking GitHub for updates…',
     current: 'App matches main',
@@ -64,6 +101,7 @@
       last = key;
       firstStart ??= startedAt;
       reload.hidden = firstStart === startedAt;
+      showAddresses(info.local ? info.lan : undefined);
       force.hidden = !info.local;
       force.disabled = !info.canForce || working;
       force.title = info.canForce ? 'Check main now and restart the host if the app has changed' :
@@ -93,6 +131,7 @@
       last = '';
       delay = 3000;
       force.disabled = true;
+      showAddresses();
       panel.dataset.state = 'offline';
       title.textContent = 'Waiting for the host…';
       detail.textContent = 'Update status will refresh when the host reconnects.';

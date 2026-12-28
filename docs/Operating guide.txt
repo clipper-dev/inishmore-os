@@ -88,9 +88,16 @@ fonts and PDF tools are included.
 2  OPEN ON THE SHIP
 
 On the host PC the launcher opens http://localhost:3000 by default.
-On another onboard PC use the host’s usual LAN address on port 3000. The
-host window displays the available LAN addresses at startup. Other PCs only
-need their browser. Use the server address to work with shared records.
+Keep that PC awake and its tray launcher running. Use the same host and
+Windows account each time. Running Start-Inishmore.cmd separately on other
+PCs can create independent databases, even from the same shared folder.
+
+Choose Onboard access at the bottom of Overview on the host. Test the
+displayed LAN address in a browser on another PC. Use Save shortcut for
+the working address and put Open Inishmore OS.url in the shared folder.
+If the address changes, replace the shortcut. If the LAN address does not
+open, check the ship network and the host firewall for the port shown
+(default 3000). Only the host PC should use localhost.
 
 Anyone who can reach this service can read and edit shipboard records,
 including the crew roster, log and attachments. Use the trusted onboard LAN.
@@ -129,8 +136,10 @@ If your existing database uses a different path, set it before startup.
 $env:INISHMORE_DB_PATH = 'C:\path\to\your\existing\inishmore.db'
 .\Start-Inishmore.cmd
 
-Use a disk local to the Node host for the database. Crew access it through
-the server URL. Keep the database outside the public web files. For additional
+SQLite uses write-ahead logging (WAL). Keep the live database on a local
+disk on the host. A Windows share is suitable for the shortcut and for
+completed backups in a restricted folder. Avoid copying a live .db file
+because recent changes may still be in the write-ahead log. Keep the database outside the public web files. For additional
 pages from a previous installation, put the pages in app/web/public/ or set
 INISHMORE_PUBLIC_DIR to the absolute path of the existing public directory.
 

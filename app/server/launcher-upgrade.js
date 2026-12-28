@@ -65,7 +65,10 @@ function install(root) {
 // The app runs from the per-user cache. Windows loads its tray scripts from
 // the original ZIP folder on the next launch. Replace only known stock files.
 const previous = {
-  'Launcher-Tray.ps1': ['8aff6c03736da11eb2de0ca8db02f41f61d0d4a173bd48e1c71df28ffdf08607'],
+  'Launcher-Tray.ps1': [
+    '8aff6c03736da11eb2de0ca8db02f41f61d0d4a173bd48e1c71df28ffdf08607',
+    'a6176d9b746c6caf9c29b680209c15aa601011f8e64ae1b9c195b05d8d895aaf'
+  ],
   'Start-Inishmore.ps1': [
     '7732a649d26cdd0a5d7488d95fc3f26d96d305e4e04b85797a19050024716ca7',
     '2559677bd90cdc2127f19f205563f797785ccc57c391cae4da3ecf78d12c9d9a'

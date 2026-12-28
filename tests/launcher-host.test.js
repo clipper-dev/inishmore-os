@@ -122,6 +122,7 @@ test('the tray window animates and its menu restores and stops a minimized host'
     . (Join-Path (Get-Location).Path 'app\launcher\Launcher-Tray.ps1')
     $tray = New-InishmoreTray
     try {
+      if ($tray.ShipImage.Width -ne 1993 -or $tray.ShipImage.Height -ne 399) { throw 'Expected the original vessel photo in the tray.' }
       $tray.Presented = $true
       $tray.Window.Opacity = 0
       $tray.Window.ShowInTaskbar = $false

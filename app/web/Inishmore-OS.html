@@ -22,7 +22,7 @@
 </header>
 <main class="home-wrap" id="app-main" tabindex="-1">
 <section class="vessel" aria-label="Vessel">
-  <img src="data/vessel.svg" alt="Isle of Inishmore crossing the Channel">
+  <img src="data/isle-of-inishmore.png" alt="Isle of Inishmore at sea">
   <div><span>Deck operations</span><h2>Isle of Inishmore</h2>
     <p>Dover <svg width="37" height="12" viewBox="0 0 37 12" aria-label="to and from" role="img"><path d="M1 4h34l-4-3M36 8H2l4 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> Calais</p>
   </div>
@@ -66,9 +66,16 @@
   </span>
   <div role="status"><strong></strong><p></p></div>
   <span class="release-actions">
+    <button class="release-share" type="button" aria-controls="onboard-access" aria-expanded="false" hidden>Onboard access</button>
     <button class="release-reload" type="button" hidden>Reload app</button>
     <button class="release-force" type="button" hidden disabled>Force update</button>
   </span>
+  <section id="onboard-access" aria-label="Onboard access" hidden>
+    <h3>Open the same records on another PC</h3>
+    <p>Keep this host running. Open its onboard address in a browser or save the Windows shortcut to the shared drive. Run the launcher only on this PC.</p>
+    <ul></ul>
+    <p>Use the trusted ship network only. Anyone who can reach the host can read and edit shared records.</p>
+  </section>
 </section>
 <footer class="copyright">Copyright © Eric Kulbiej</footer>
 </main>

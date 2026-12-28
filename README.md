@@ -79,9 +79,13 @@ when ready. See %LOCALAPPDATA%\InishmoreOS\repair.log for details.
 
 ## Shared records and backups
 
+Run **Start-Inishmore.cmd on one host PC** under the same Windows account each time. At the bottom of Overview on that PC, choose **Onboard access**. Test the displayed address in another PC's browser, then use **Save shortcut** to place `Open Inishmore OS.url` on the shared drive. Other PCs can open the shortcut while the host stays awake and the tray is running. Running a separate launcher on each PC can create separate databases.
+
+If the host address changes, save the shortcut again. The ship network and host firewall must allow the host's HTTP port (default 3000). Anyone who can reach the app can read and edit shared records. Restrict access to the trusted ship network. Fire-door work and display preferences remain in each browser.
+
 The first launch creates the shared SQLite database under `%LOCALAPPDATA%\InishmoreOS\data`. If this account has no local Inishmore database and the previous `C:\InishmoreOS\data\inishmore.db` exists, the launcher uses that existing database. Use the path shown in the host window to confirm which one opened.
 
-To use a database at another location, set `INISHMORE_DB_PATH` before launching. Keep the shared database on the host's local disk. All other workstations use the browser to get to it.
+To use a database at another location, set `INISHMORE_DB_PATH` before launching. Keep the live database on the host's local disk. [SQLite write-ahead logging](https://sqlite.org/wal.html) requires local filesystem coordination. Use a restricted shared folder for completed backups. Do not copy a live database or point multiple launchers at it.
 
 From PowerShell in this folder, make a backup to a fresh filename.
 
