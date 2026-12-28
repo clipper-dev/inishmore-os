@@ -135,3 +135,44 @@ try {
         if (Test-Path $path) { Get-Content $path -Tail 10 }
     }
 }
+
+# A repaired cache already points at main. Start a real older ZIP with no
+# cache as well, so the test has to transfer app/ and activate a new host.
+$env:INISHMORE_SKIP_UPDATE = '0'
+$folder = Join-Path $work 'Older ZIP'
+Export-Install 'bdc7397' $folder
+if ($env:GITHUB_REF -ne 'refs/heads/main') {
+    # Exercise the candidate updater against the published app.
+    Copy-Item 'app\launcher\*' (Join-Path $folder 'app\launcher') -Force
+}
+$expected = (git rev-parse origin/main).Trim()
+Push-Location $folder
+try {
+    Start-Dashboard
+    function Wait-Update([string]$State, [string]$Previous) {
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        while ($timer.Elapsed.TotalSeconds -lt 240) {
+            $info = $null
+            try { $info = Invoke-RestMethod "$url/api/updates" -TimeoutSec 3 -DisableKeepAlive } catch {}
+            if ($info.state -in 'failed','rollback') { throw "Update $($info.state): $($info.reason)" }
+            if ($info.state -eq $State -and $info.checkedAt -ne $Previous -and $info.running -eq $expected) {
+                Write-Host "PASSED $State v$($info.version) $expected"
+                return $info
+            }
+            Start-Sleep -Milliseconds 500
+        }
+        throw "Expected $State at $expected. Last status: $($info | ConvertTo-Json -Compress)"
+    }
+    $applied = Wait-Update 'applied' ''
+    if (!(Invoke-RestMethod "$url/api/data/restartTest").saved) { throw 'Upgrade lost the saved record' }
+    Stop-Dashboard
+    Start-Dashboard
+    $current = Wait-Update 'current' ''
+    Invoke-RestMethod "$url/api/updates/check" -Method Post -Headers @{'Origin'=$url;'X-Inishmore-Update'='check'} | Out-Null
+    $forced = Wait-Update 'current' $current.checkedAt
+    if ($forced.startedAt -ne $current.startedAt) { throw 'Unchanged host restarted on force update' }
+    Stop-Dashboard
+} finally {
+    Get-ChildItem "$env:LOCALAPPDATA\InishmoreOS\updates" -Filter updates.log -Recurse | ForEach-Object { Get-Content $_.FullName -Tail 5 }
+    Pop-Location
+}
