@@ -313,6 +313,57 @@ test('the 11 registered fire views are standalone SVGs with the source sheet inc
   assert.match((await request('/data/plans/assets/fire-control.pdf',200,{method:'HEAD'})).headers.get('content-type'),/^application\/pdf/);
 });
 
+test('fire symbols have unique, persistent equipment and independent log histories', async t=>{
+  const symbols=require('../app/web/data/plans/fire-symbols');
+  const dir=await mkdtemp(path.join(tmpdir(),'inis-fire-'));
+  const dbPath=path.join(dir,'host.db');
+  let host=await start({dbPath});
+  t.after(async()=>{await host.close();await rm(dir,{recursive:true,force:true});});
+  const get=key=>host.json('/api/ship/schematic/'+key,200);
+  const framesText=await (await host.request('/data/plans/fire-frames.js',200)).text();
+  const frames=JSON.parse(framesText.split(' = ')[1].split(';')[0]);
+  const {equipment}=await host.json('/api/ship/catalog',200);
+  const registered=equipment.filter(e=>e.fireCode);
+  assert.equal(registered.length,symbols.length);
+  assert.equal(new Set(symbols.map(s=>s.sectionId)).size,11);
+  assert.equal(new Set(symbols.map(s=>s.code)).size,symbols.length);
+  assert.equal(new Set(symbols.map(s=>s.key)).size,symbols.length);
+  for(const s of symbols){
+    const [,,width,height]=frames[s.sectionId];
+    assert.ok(s.name && s.width>0 && s.height>0);
+    assert.ok(s.x>0 && s.x<width && s.y>0 && s.y<height,s.code);
+    const row=registered.find(e=>e.fireCode===s.code);
+    assert.ok(row,s.code);
+    if(s.key.startsWith('fire-')){
+      assert.equal(row.planPin,null);
+      assert.equal(row.category,s.category);
+    }
+  }
+  assert.equal((await get('lsa-lb1')).equipment.name,'Lifeboat 1');
+  await host.request('/api/ship/schematic/fire-D1-999',404);
+  const {workbooks}=await host.json('/api/workbooks',200);
+  const records=[];
+  for(const key of ['fire-D7-091','fire-D7-093','lsa-lb1']){
+    const {equipment:e}=await get(key);
+    await host.json('/api/ship/equipment/'+e.id,200,{method:'PATCH',body:{
+      name:'Revised '+key,revision:e.revision,notes:'Note '+key
+    }});
+    const {entry}=await host.json('/api/entries',201,{method:'POST',body:{
+      tabId:workbooks[0].tabs[0].id,type:'job',date:'2026-03-01',title:'Inspect '+key,equipmentId:e.id
+    }});
+    records.push({key,id:e.id,entryId:entry.id});
+  }
+  await host.close();
+  host=await start({dbPath});
+  for(const {key,id,entryId} of records){
+    const {equipment:e,jobs}=await get(key);
+    assert.equal(e.id,id);
+    assert.equal(e.notes,'Note '+key);
+    assert.equal(e.name,'Revised '+key);
+    assert.deepEqual(jobs.map(j=>j.id),[entryId]);
+  }
+});
+
 test('each schematic item has a stable record with shared notes and live log jobs',async t=>{
   const dir=await mkdtemp(path.join(tmpdir(),'inis-schematic-'));
   const dbPath=path.join(dir,'host.db');

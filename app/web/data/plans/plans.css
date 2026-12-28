@@ -209,3 +209,29 @@ button.ship-tab[aria-pressed=true],button.ship-tab[aria-pressed=true]:hover{back
 .plan-sources button{border:0;background:transparent;color:#475569;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer;border-radius:7px}
 .plan-sources [aria-pressed=true]{color:#172238;background:white;box-shadow:0 1px 3px #102e4c24}
 @media(max-width:420px){.plan-sources button{padding-inline:6px;font-size:12px}}
+
+/* Targets follow the fire sheet at every zoom, including margin callouts. */
+.fire-targets {position:absolute;inset:0;pointer-events:none}
+.is-planning .fire-targets,.is-planning #fire-tools {display:none}
+.fire-targets .fire-target {
+  position:absolute;transform:translate(-50%,-50%);pointer-events:auto;
+  border:0;background:transparent;padding:0;cursor:pointer;border-radius:3px;
+  min-height:0;min-width:0;box-shadow:none
+}
+.fire-targets.highlight .fire-target {outline:1px solid #0065cb;outline-offset:1px}
+.fire-targets .fire-target:is(:hover,:focus-visible,[aria-pressed=true]){
+  z-index:1;outline:2px solid #0065cb;outline-offset:2px;
+  box-shadow:0 0 0 2px white,0 0 0 8px #007bff26
+}
+#fire-tools {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 18px;
+  border-bottom:1px solid var(--os-line);color:var(--os-muted);font-size:13px}
+#fire-find {width:min(320px,100%);height:34px;padding:0 8px;background:white;border:1px solid var(--os-control)}
+#fire-tools span {margin-left:auto}
+#fire-highlight[aria-pressed=true] {background:#e8f2ff;color:#075fc4}
+.atlas-viewer .equipment-work {margin:14px 18px 0;background:#f7f9fc;scroll-margin-block:14px}
+@media(max-width:600px){
+  #fire-tools {padding:8px 12px}
+  #fire-find {flex:1;min-width:120px}
+  #fire-tools span {margin-left:0}
+  .atlas-viewer .equipment-work {margin:10px 12px 0;padding:12px}
+}

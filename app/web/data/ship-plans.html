@@ -7,9 +7,13 @@
 <link rel="stylesheet" href="plans/plans.css"><script defer src="columns.js"></script>
 <script defer src="plans/sections.js"></script><script defer src="plans/geometry.js"></script>
 <script defer src="plans/fire-frames.js"></script>
+<script defer src="plans/fire-symbols.js"></script>
+<script defer src="equipment-work.js"></script>
+<script defer src="plans/fire-work.js"></script>
 <script defer src="plans/picker.js"></script><script defer src="plans/planning.js"></script>
 <script defer src="plans/atlas.js"></script>
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="equipment-work.css">
 <script defer src="shell.js"></script>
 </head>
 <body class="ship-atlas">
@@ -72,6 +76,12 @@
       </dialog>
     </template>
     <div id="drawing"></div>
+    <div id="fire-tools" hidden>
+      <select aria-label="Find a safety symbol on this deck" id="fire-find"></select>
+      <button type="button" class="ship-btn" aria-pressed="false" id="fire-highlight">Show targets</button>
+      <span>Choose a symbol for notes and jobs. Grouped items share a record.</span>
+    </div>
+    <section class="equipment-work" hidden aria-label="Fire and safety equipment" aria-live="polite"></section>
     <div class="atlas-map-foot">
       <div class="atlas-legend" aria-label="Map key">
         <span><i class="ship-location">L</i>Location</span><span><i class="ship-equipment">E</i>Equipment</span><span><i class="ship-job">J</i>Job</span>

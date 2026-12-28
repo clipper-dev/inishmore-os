@@ -114,8 +114,20 @@ onboard LSA/FFE plans before relying on any markers.
 Choose **Fire & safety** for the post-scrubber fire plan dated 31 January
 2023. The 11 deck SVGs trace the scanned sheet and include its surrounding
 callouts. **Original PDF** opens the selected source, including the fire
-symbol legend. Fine details and lettering may be lost in tracing. The symbols
-are reference graphics. They do not establish verified equipment records.
+symbol legend. Fine details and lettering may be lost in tracing.
+
+In Pin mode, click a safety symbol or choose it in **Find equipment**.
+**Show targets** outlines the mapped areas. **Add note** saves shared
+equipment notes. **New job** creates a linked job in the Chief’s Log Book.
+A callout showing several items has one shared history. Check the original
+plan and verify the identity and quantity onboard before recording work.
+
+The symbol register in `app/web/data/plans/fire-symbols.js` uses coordinates
+relative to the full fire sheet. A reference such as D7-091 identifies a
+callout in the app. It carries no serial number or surveyed position.
+Preserve existing references and shared directory keys across revisions,
+including corrections to a symbol’s bounds. Allocate new references for
+new callouts. Renumbering can attach existing notes or jobs to the wrong item.
 
 Use Line, Arc, Polygon and Reach circle to compare planning options.
 Select a pin first to start a shape from an exact saved position. Each

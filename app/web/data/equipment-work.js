@@ -120,6 +120,7 @@ window.IOSEquipmentWork = (() => {
           await request('ship/equipment/'+equipment.id,'PATCH',{revision:equipment.revision,notes:notes.value});
         }
         dialog.close();
+        window.dispatchEvent(new Event('equipmentworksaved'));
         if(selected===item)await select(item.key,item.label);
       }catch(err){
         busy=false;
@@ -140,5 +141,5 @@ window.IOSEquipmentWork = (() => {
   window.addEventListener('pageshow',e=>{
     if(e.persisted && selected)select(selected.key,selected.label);
   });
-  return {select};
+  return {select,refresh(){if(selected)select(selected.key,selected.label);}};
 })();

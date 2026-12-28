@@ -18,6 +18,7 @@
   let selectedGroup=[];
   const q=new URLSearchParams(location.search);
   const initial=tools.point({sectionId:q.get('section'),x:q.has('x')?Number(q.get('x')):null,y:q.has('y')?Number(q.get('y')):null});
+  let fireWork;
   function mapMatches(row) {
     if(type.value==='lsa' || type.value==='ffe'){
       const categories=type.value==='lsa'?['life-saving appliances','davits','lsa']:['fire-fighting equipment','ffe','fire fighting equipment'];
@@ -33,6 +34,7 @@
     markers:id=>rows.filter(r=>r.sectionId===id && tools.point(r) && mapMatches(r)),
     onSection:()=>{updateDownload();page=0;},
     onChange:pin=>{
+      fireWork?.clear();
       if(location.protocol!=='file:'){
         const params=new URLSearchParams({section:map.sectionId});
         if(map.fire)params.set('plan','fire');
@@ -44,6 +46,7 @@
     onMark:group=>{selectedGroup=group;showSelection(map.pin);}
   });
   function updateDownload(){
+    fireWork?.draw();
     const download=byId('download-svg');
     download.href=map.source;
     download.download='Inishmore-'+(map.fire?'fire-':'')+map.sectionId+'.svg';
@@ -59,7 +62,10 @@
     else url.searchParams.delete('plan');
     if(location.protocol!=='file:')history.replaceState(null,'',url);
   };
+  fireWork=window.IOSFireWork(map);
   updateDownload();
+  if(map.fire && q.has('symbol'))fireWork.open(q.get('symbol'));
+  window.addEventListener('equipmentworksaved',load);
   function rebuildRows(){
     const locations=new Map(directory.locations.map(l=>[l.id,l]));
     rows=directory.locations.map(l=>({...l,name:l.name,type:'location',locationName:l.name,category:'',original:l}));
@@ -114,6 +120,7 @@
   function renderList() {
     const visible=rows.filter(row=>{
       if(!mapMatches(row))return false;
+      if(scope.value==='section' && map.fire && fireWork.onDeck(row.original?.fireCode))return true;
       if(scope.value==='unpinned')return !tools.point(row);
       if(scope.value==='unassigned')return !row.sectionId;
       return scope.value==='all' || row.sectionId===map.sectionId;
@@ -140,6 +147,7 @@
           tr.append(td);
         }
         const td=node('td');td.dataset.col='actions';const actions=node('div',undefined,'ship-actions');
+        if(row.original?.fireCode)actions.append(button('View symbol',()=>fireWork.open(row.original.fireCode)));
         if(tools.point(row))actions.append(button('View pin',()=>{
           map.select(row.sectionId,tools.point(row));selectedGroup=[row];showSelection(map.pin);
           byId('drawing').scrollIntoView({block:'start'});
@@ -210,7 +218,7 @@
   });
   byId('previous').addEventListener('click',()=>{page--;renderList();});
   byId('next').addEventListener('click',()=>{page++;renderList();});
-  window.addEventListener('shipcatalogchange',e=>{directory=e.detail;rebuildRows();});
+  window.addEventListener('shipcatalogchange',e=>{directory=e.detail;rebuildRows();window.IOSEquipmentWork.refresh();});
   window.IOSColumns?.mount({host:byId('directory-columns'),root:byId('atlas-rows'),key:'ship-directory',
     columns:[['name','Name',true],['type','Type'],['location','Location'],['drawing','Drawing'],['actions','Actions']]});
   window.addEventListener('pageshow',event=>{if(event.persisted)void load();});

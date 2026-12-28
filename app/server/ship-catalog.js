@@ -3,6 +3,8 @@
 const sections = new Set(require('../web/data/plans/sections').map(section => section.id));
 const {description, details} = require('./log-details');
 const seed = require('./ship-seed.json');
+const symbols = require('../web/data/plans/fire-symbols');
+const fireByKey = new Map(symbols.map(item => [item.key, item]));
 const isSectionId = id => sections.has(id);
 const fail = (status,message) => Object.assign(new Error(message),{status});
 function singleLine(value, max, label) {
@@ -41,13 +43,19 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[],listEquipmentJo
       AND section_id=excluded.section_id AND name=excluded.name`);
   const addEq=db.prepare('INSERT INTO ios_ship_equipment(source_key,name,category,location_id,plan_pin) VALUES(?,?,?,?,?) ON CONFLICT(source_key) DO NOTHING');
   const allLocations=db.prepare('SELECT id,name,section_id AS sectionId,x,y,notes,revision FROM ios_ship_locations ORDER BY name COLLATE NOCASE,id');
-  const eqFields='id,name,category,location_id AS locationId,active,notes,plan_pin AS planPin,revision';
+  const eqFields='source_key,id,name,category,location_id AS locationId,active,notes,plan_pin AS planPin,revision';
   const allEquipment=db.prepare('SELECT '+eqFields+' FROM ios_ship_equipment ORDER BY active DESC,category COLLATE NOCASE,name COLLATE NOCASE,id');
   const location=db.prepare('SELECT id,name,section_id AS sectionId,x,y,notes,revision FROM ios_ship_locations WHERE id=?');
   const gear=db.prepare('SELECT '+eqFields+' FROM ios_ship_equipment WHERE id=?');
   const keyLocation=db.prepare('SELECT id FROM ios_ship_locations WHERE source_key=?');
   const ropeByKey=db.prepare('SELECT id,source_state FROM ios_ship_equipment WHERE source_key=?');
-  const toGear=r=>r && {...r,active:!!r.active,planPin:r.planPin ? JSON.parse(r.planPin) : null};
+  function toGear(row) {
+    if(!row)return;
+    const {source_key,...item}=row;
+    const fire=fireByKey.get(source_key);
+    if(fire)item.fireCode=fire.code;
+    return {...item,active:!!item.active,planPin:item.planPin ? JSON.parse(item.planPin) : null};
+  }
   function transaction(fn) {
     db.exec('BEGIN IMMEDIATE');
     try {const result=fn(); db.exec('COMMIT'); return result;}
@@ -76,6 +84,12 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[],listEquipmentJo
     }
     for(const row of seed.equipment)
       addEq.run(row.key,row.name,row.category,row.locationKey?keyLocation.get(row.locationKey).id:null,row.planPin?JSON.stringify(row.planPin):null);
+    // Callouts may be outside the hull. Only a crew-assigned pin should
+    // attach a physical position to the symbol or to its log entries.
+    for(const {key,name,code,category,sectionId} of symbols) {
+      if(key.startsWith('fire-'))
+        addEq.run(key,name+' · '+code,category,keyLocation.get(sectionId).id,null);
+    }
     const renameStock=db.prepare(`UPDATE ios_ship_equipment SET name=?,revision=revision+1
       WHERE source_key=? AND revision=1 AND name=? AND category='Mooring winches'`);
     for(const station of stations.filter(s=>names[s.id])){
@@ -146,7 +160,7 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[],listEquipmentJo
   const bySymbol=db.prepare('SELECT '+eqFields+' FROM ios_ship_equipment WHERE source_key=?');
   async function handle(req,res,url,{readJson,sendJson}) {
     if(!url.pathname.startsWith('/api/ship/'))return false;
-    const schematic=/^\/api\/ship\/schematic\/(winch-\d+|fan-[ES]\d+)$/.exec(url.pathname);
+    const schematic=/^\/api\/ship\/schematic\/(winch-\d+|fan-[ES]\d+|fire-D\d{1,2}-\d{3}|lsa-lb[1-6]|lsa-frc|lsa-rc|ga-emergency-generator)$/.exec(url.pathname);
     if(schematic && req.method==='GET'){
       const equipment=toGear(bySymbol.get(schematic[1]));
       if(!equipment)throw fail(404,'This symbol is not in the ship directory.');

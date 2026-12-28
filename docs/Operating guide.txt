@@ -281,6 +281,20 @@ Choose General arrangement (2 December 2022) or Fire & safety (31 January
 The margins around the fire plan show callouts. Place pins on the equipment
 itself within the deck drawing. Other ship views use the general arrangement.
 
+In Fire & safety, select Pin and click a printed equipment symbol, including
+those in the margins. Show targets outlines the mapped areas. On a small
+screen use Find equipment to zoom to a symbol. Choose Add note or Edit notes
+to save shared notes. Choose New job, select the log book and tab, and save.
+Open the linked job to update it in the Chief’s Log Book. The directory's
+View symbol action returns to the drawing.
+
+A code such as D7-091 identifies a printed symbol on Deck 7. A group shown
+by one symbol shares one history. Include the individual item's tag in
+the note or job when necessary. Use the approved plan and onboard markings
+to confirm the item. For equipment missing from the drawing, select its
+actual location and choose New equipment here. Check the directory first
+to avoid duplicating a record.
+
 Download SVG includes visible sketches. Original PDF opens the selected
 source. The fire plan PDF includes the legend and quantities at the right.
 Fine symbols or labels may be unclear in the traced views. GA 2022 markers

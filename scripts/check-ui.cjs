@@ -224,9 +224,40 @@ async function check() {
       const img=page.locator('.ship-sheet img');
       await img.evaluate(el=>el.decode());
       assert.equal(await img.getAttribute('src'),'plans/assets/fire-'+i+'.svg');
+      const missed=await page.locator('.fire-target').evaluateAll(targets=>{
+        if(!targets.length)return ['empty deck'];
+        return targets.filter(target=>{
+          const b=target.getBoundingClientRect();
+          return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)!==target;
+        }).map(t=>t.dataset.symbol);
+      });
+      assert.deepEqual(missed,[]);
     }
     await page.locator('#show-ga').click();
     assert.equal(await page.locator('.ship-sheet img').getAttribute('src'),'plans/assets/deck-11.svg');
+    assert.equal(await page.locator('.fire-target').count(),0);
+    await page.goto(origin+'/data/ship-plans.html?section=deck-7');
+    await page.locator('#search').fill('D7-091');
+    await page.getByText('View symbol',{exact:true}).click();
+    assert.equal(new URL(page.url()).searchParams.get('plan'),'fire');
+    await page.reload();
+    await page.locator('.equipment-work').getByText('Lifebuoy with light · D7-091').waitFor();
+    await page.goto(origin+'/data/ship-plans.html?section=deck-7&plan=fire');
+    await page.locator('[data-boat="lb2"]').click();
+    await page.locator('.equipment-work').getByText('Lifeboat 2 · D8-087').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('section'),'deck-8');
+    await page.locator('[data-section="deck-7"]').click();
+    await page.locator('#fire-highlight').click();
+    await page.locator('[data-symbol="D7-091"]').click();
+    await checkWork('Lifebuoy','[data-symbol="D7-091"]');
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#fire-find').selectOption('D7-093');
+    await checkWork('Hose box','[data-symbol="D7-093"]');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.locator('[data-section="deck-8"]').click();
+    assert.equal(await page.locator('.equipment-work').isVisible(),false);
+    assert.equal(new URL(page.url()).searchParams.has('symbol'),false);
+    console.log('Checked fire plan targets, desktop and mobile notes and log jobs');
     console.log('Checked position, drawing tools, history, SVG export and option persistence');
     assert.deepEqual(errors, []);
   } finally {

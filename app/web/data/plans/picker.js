@@ -232,7 +232,7 @@ window.IOSShipPicker = (() => {
     view.addEventListener('pointerdown',event=>{
       dragged=false;
       if(!section || pan || ![0,1].includes(event.button) || event.pointerType==='touch' ||
-        event.target.closest('button') || !sheet.contains(event.target))return;
+        event.target.closest('button:not(.fire-target)') || !sheet.contains(event.target))return;
       if(event.button===1)event.preventDefault();
       pan={id:event.pointerId,x:event.clientX,y:event.clientY};
     });
@@ -273,6 +273,18 @@ window.IOSShipPicker = (() => {
     });
     drawSection();
     return {get fire(){return !!fireFrame();},get source(){return source();},
+      focusSymbol(item){
+        // Use the entire fire sheet for a printed symbol, not the GA pin frame.
+        const frame=fireFrame();
+        if(!frame || item.sectionId!==section.id)return;
+        planner?.exit();
+        if(pin){pin=null;drawMarks();onChange(null);}
+        const [left,top,width]=frame;
+        const minimum=3200*width/(view.clientWidth*Math.min(item.width,item.height));
+        percent=Math.max(percent,zoomLevels.find(level=>level>=minimum) || zoomLevels.at(-1));
+        applyZoom();
+        center({x:(left+item.x)/section.width,y:(top+item.y)/section.height});
+      },
       setFire(next){
         fire=next;
         if(fire && section.kind!=='deck'){switchSection('deck-1');return;}
