@@ -141,13 +141,6 @@ try {
 $env:INISHMORE_SKIP_UPDATE = '0'
 $folder = Join-Path $work 'Older ZIP'
 Export-Install 'bdc7397' $folder
-# Baseline diagnosis on a clean runner, before installing the candidate.
-if ($env:GITHUB_REF -ne 'refs/heads/main') {
-    Push-Location $folder
-    try {
-        & .\runtime\node.exe -e "try{console.log('Stock stage:',require('./app/launcher/stage-update.cjs')(process.argv[1],''))}catch(e){console.log('Stock updater error:',e.message.slice(0,800))}" (Join-Path $work 'Stock')
-    } finally { Pop-Location }
-}
 # Keep the old app and use the launcher under test.
 Copy-Item 'app\launcher\*' (Join-Path $folder 'app\launcher') -Force
 $expected = (git rev-parse origin/main).Trim()

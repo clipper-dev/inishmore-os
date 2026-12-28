@@ -49,6 +49,21 @@ using the last successful release under %LOCALAPPDATA%\InishmoreOS\updates.
 Use --skip-update to run the extracted app instead. Developer Git
 checkouts retain manual review.
 
+The launcher checks main using the bundled Git client. If Git cannot
+connect, it tries the GitHub API over HTTPS. For a new release, it
+checks file contents against the pinned GitHub tree and reuses matching
+files. If GitHub's API or raw file downloads are unavailable, it can
+also fetch app/ through Git. A failed transfer leaves the host running.
+Overview and the tray show the reason for the last failed check.
+
+If an older launcher cannot fetch its own fix, choose Stop host, save
+Inishmore-Offline-Update.cmd beside Start-Inishmore.cmd and run it once.
+This version-specific package backs up replaced files and updates the
+installed app, launcher and local update cache. It uses the existing
+runtime and leaves the database alone. After PASSED, reopen
+Start-Inishmore.cmd. For missing runtime files, use the online repair
+CMD instead.
+
 The single-window upgrade arrives through the normal update check.
 On an unmodified 1.1 ZIP installation, the host adds the tray files under
 app/launcher and saves the previous CMD as Start-Inishmore.cmd.before-tray.bak.

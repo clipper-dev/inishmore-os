@@ -146,11 +146,11 @@ for (const manual of [true,false]) test((manual ? 'Force update' : 'Automatic up
   const failed = await until('failed', broken);
   assert.equal(failed.running, second);
   assert.equal(failed.reason, 'download');
-  assert.match(output, /GitHub download failed/);
   const logs = fs.readdirSync(temp,{recursive:true}).filter(name=>name.endsWith('updates.log'));
   assert.equal(logs.length, 1);
   const log = fs.readFileSync(path.join(temp,logs[0]), 'utf8');
   assert.match(log, /"state":"applied"/);
   assert.match(log, /"state":"rollback"/);
   assert.match(log, /"state":"failed"/);
+  assert.match(log, /GitHub download failed/);
 });
