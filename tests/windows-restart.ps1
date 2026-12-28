@@ -1,0 +1,127 @@
+# Exercise the distributed CMD files and the real WinForms Stop host button.
+# Run on a disposable Windows Actions runner with full history and Chrome.
+$ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') { throw 'Requires Windows CI' }
+$work = Join-Path $env:RUNNER_TEMP ('Inishmore ' + [Guid]::NewGuid().ToString('N').Substring(0,8))
+[void][IO.Directory]::CreateDirectory($work)
+$env:LOCALAPPDATA = Join-Path $work 'Local'
+$env:INISHMORE_DB_PATH = Join-Path $work 'host data\test.db'
+$env:INISHMORE_NO_BROWSER = '1'
+$env:HOST = '127.0.0.1'
+$env:PORT = '3000'
+$url = 'http://127.0.0.1:3000'
+$chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Export-Install([string]$Revision, [string]$Folder) {
+    $zip = "$Folder.zip"
+    git -c core.autocrlf=false archive --format=zip -o $zip $Revision -- Start-Inishmore.cmd Fix-Update-Inishmore.cmd app scripts/Launcher-Git.ps1 runtime
+    if ($LASTEXITCODE) { throw 'Could not export ZIP installation' }
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip,$Folder)
+}
+function Test-Online {
+    try { return (Invoke-RestMethod "$url/api/health" -TimeoutSec 2 -DisableKeepAlive).app -eq 'inishmore-os' }
+    catch { return $false }
+}
+function Start-Dashboard {
+    & $env:ComSpec /d /c 'Start-Inishmore.cmd <nul'
+    if ($LASTEXITCODE) { throw "Start-Inishmore.cmd exited with $LASTEXITCODE" }
+    Start-Sleep -Seconds 2
+    if (!(Test-Online)) { throw 'The dashboard went offline after CMD exited' }
+}
+
+# Identify the window by this test's PowerShell script path, not its title alone.
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class TrayButton {
+    private delegate bool Callback(IntPtr window, IntPtr state);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, Callback callback, IntPtr state);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, StringBuilder text);
+    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    public static bool Stop(IntPtr parent) {
+        if (parent == IntPtr.Zero) return false;
+        bool sent = false;
+        EnumChildWindows(parent, delegate(IntPtr h, IntPtr state) {
+            var text = new StringBuilder(128);
+            SendMessage(h, 0x000D, (IntPtr)text.Capacity, text);
+            if (text.ToString() == "Stop host") sent = PostMessage(h, 0x00F5, IntPtr.Zero, IntPtr.Zero);
+            return !sent;
+        }, IntPtr.Zero);
+        return sent;
+    }
+}
+'@
+
+function Stop-Dashboard {
+    # Double-click again to show the host window, then click Stop host.
+    Start-Dashboard
+    $scriptPath = Join-Path (Get-Location).Path 'app\launcher\Start-Inishmore.ps1'
+    $owner = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
+        Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptPath) })
+    if ($owner.Count -ne 1) { throw "Expected one tray supervisor, found $($owner.Count)" }
+    $process = Get-Process -Id $owner[0].ProcessId
+    if (![TrayButton]::Stop($process.MainWindowHandle)) { throw 'Stop host button not found' }
+    if (!$process.WaitForExit(15000) -or (Test-Online)) { throw 'Stop host failed to close the launcher and server' }
+    Write-Host 'Stop host closed the tray and released port 3000.'
+}
+
+if (Test-Online) { throw 'Port already serves Inishmore OS' }
+$folder = Join-Path $work 'Deck & Share (F)'
+Export-Install 'origin/main' $folder
+Copy-Item 'Fix-Update-Inishmore.cmd' $folder -Force
+Push-Location $folder
+try {
+    [IO.File]::WriteAllText((Join-Path $folder 'app\launcher\start-tray.cjs'),'corrupted')
+    [IO.File]::Delete((Join-Path $folder 'Start-Inishmore.cmd'))
+    & $env:ComSpec /d /c 'Fix-Update-Inishmore.cmd <nul'
+    if ($LASTEXITCODE -or (Test-Online)) { throw 'Recovery failed or started the host' }
+    if (!(Test-Path 'Start-Inishmore.cmd') -or !(Select-String 'INISHMORE_READY' 'app\launcher\start-tray.cjs' -Quiet)) {
+        throw 'Recovery did not replace the damaged files'
+    }
+} finally { Pop-Location }
+
+# Repair targets published main. Before merging, exercise the candidate
+# separately so the automatic updater cannot replace it with the older main.
+if ($env:GITHUB_REF -ne 'refs/heads/main') {
+    $folder = Join-Path $work 'Candidate & Share (F)'
+    Export-Install 'HEAD' $folder
+    $env:INISHMORE_SKIP_UPDATE = '1'
+}
+Push-Location $folder
+try {
+    $version = (Get-Content 'app\version.json' -Raw | ConvertFrom-Json).version
+    foreach ($cycle in 1,2) {
+        Start-Dashboard
+        $status = Invoke-RestMethod "$url/api/updates"
+        if ($status.version -ne $version) { throw "Unexpected host version $($status.version)" }
+        if ($cycle -eq 1) {
+            $firstStart = $status.startedAt
+            Invoke-RestMethod "$url/api/data/restartTest" -Method Put -ContentType 'application/json' -Body '{"saved":true}' | Out-Null
+        } elseif ($status.startedAt -eq $firstStart -or !(Invoke-RestMethod "$url/api/data/restartTest").saved) {
+            throw 'Restart did not reopen the saved data in a new host'
+        }
+        $profile = Join-Path $work "Chrome$cycle"
+        $argsChrome = @('--headless=new','--disable-gpu','--no-first-run','--virtual-time-budget=5000',"--user-data-dir=$profile")
+        $dom = & $chrome @argsChrome --dump-dom "$url/" | Out-String
+        if (!$dom.Contains("Inishmore OS v$version") -or !$dom.Contains('Shipboard tools')) {
+            throw 'Chrome did not render the dashboard and live version'
+        }
+        if ($cycle -eq 2) {
+            $shot = Join-Path $env:RUNNER_TEMP 'reopened.png'
+            & $chrome @argsChrome '--window-size=1440,1080' "--screenshot=$shot" "$url/" | Out-Host
+            if (!(Test-Path $shot)) { throw 'Missing Chrome screenshot' }
+        }
+        if (!(Test-Online)) { throw 'Lost the server during the page load' }
+        Write-Host "Cycle $cycle rendered v$version in Chrome after CMD exit. Started $($status.startedAt)"
+        Stop-Dashboard
+    }
+    Write-Host 'PASSED: launched twice with the same database, verified saved data and stopped twice.'
+} finally {
+    Pop-Location
+    foreach ($log in 'startup.log','repair.log') {
+        $path = Join-Path $env:LOCALAPPDATA "InishmoreOS\$log"
+        if (Test-Path $path) { Get-Content $path -Tail 10 }
+    }
+}

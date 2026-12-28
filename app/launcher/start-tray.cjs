@@ -3,18 +3,44 @@ const {spawn} = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
 
+// libuv puts direct Windows children in a kill-on-exit job. Its job allows
+// grandchildren to break away. Use .NET to start the actual supervisor with
+// no console and private pipes, then exit this helper on the readiness line.
+// Pass the installation path as data, including on shares with spaces or &.
+const relay = `
+$ErrorActionPreference = 'Stop'
+$info = [Diagnostics.ProcessStartInfo]::new()
+$info.FileName = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+$info.Arguments = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass '
+if ($env:OS -eq 'Windows_NT') { $info.Arguments += '-STA ' }
+$info.Arguments += '-File ' + [char]34 + $env:INISHMORE_TRAY_SCRIPT + [char]34
+$info.UseShellExecute = $false
+$info.CreateNoWindow = $true
+$info.RedirectStandardInput = $true
+$info.RedirectStandardOutput = $true
+$info.RedirectStandardError = $true
+$child = [Diagnostics.Process]::Start($info)
+try {
+    $errors = $child.StandardError.ReadToEndAsync()
+    while ($null -ne ($line = $child.StandardOutput.ReadLine())) {
+        [Console]::Out.WriteLine($line)
+        if ($line -ceq 'INISHMORE_READY') { exit 0 }
+    }
+    [Console]::Error.Write($errors.GetAwaiter().GetResult())
+    exit 1
+} finally { $child.Dispose() }
+`;
+
 // Keep CMD alive until the supervisor has a running host or has heard back
 // from the existing launcher. Never pass the terminal's handles to PowerShell.
 function startTray(spawnProcess = spawn, env = process.env, timeout = 120000) {
   return new Promise((resolve, reject) => {
     const shell = path.join(env.SystemRoot, 'System32','WindowsPowerShell','v1.0','powershell.exe');
-    // On Windows, libuv kills non-detached children when this bootstrap
-    // exits. unref() alone only lets the event loop finish. Keep PowerShell
-    // independent of CMD, but keep the server supervised by PowerShell.
     const tray = spawnProcess(shell, [
       '-NoLogo', '-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy','Bypass',
-      '-File', path.join(__dirname, 'Start-Inishmore.ps1')
-    ], {detached:true, windowsHide:true, stdio:['ignore','pipe','pipe'], env:{...env, INISHMORE_BOOTSTRAP:'1'}});
+      '-Command', relay
+    ], {windowsHide:true, stdio:['ignore','pipe','pipe'],
+      env:{...env, INISHMORE_BOOTSTRAP:'1', INISHMORE_TRAY_SCRIPT:path.join(__dirname,'Start-Inishmore.ps1')}});
     let output = '', errors = '', done = false;
     const timer = setTimeout(() => finish(Error('No response from the launcher. Check the tray and the installation folder.')), timeout);
     function finish(error) {

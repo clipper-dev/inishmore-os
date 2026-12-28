@@ -74,10 +74,10 @@ test('CMD waits for a complete ready signal before closing its pipes',async ()=>
   const result = start((file,args,options)=>{
     assert.match(file,/powershell\.exe$/i);
     assert.equal(options.windowsHide,true);
-    assert.equal(options.detached,true);
+    assert.ok(args.at(-1).includes("CreateNoWindow = $true"));
     assert.deepEqual(options.stdio,['ignore','pipe','pipe']);
     assert.equal(options.env.INISHMORE_BOOTSTRAP,'1');
-    assert.match(args.at(-1),/Start-Inishmore\.ps1$/);
+    assert.match(options.env.INISHMORE_TRAY_SCRIPT,/Start-Inishmore\.ps1$/);
     assert.ok(!args.includes('-ConsoleMode'));
     return child;
   },env);
