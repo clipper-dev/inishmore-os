@@ -264,15 +264,28 @@ Locate fan to see its side. Enlarge lets you scroll along a deck. Print / PDF
 shows both decks with the bow to the right. The supplied drawing marks E27?
 as uncertain. Check the identification onboard.
 
-11  GENERAL ARRANGEMENT AND JOB PINS
+Select a fan or a mooring drum and choose Add note or Edit notes. This shared
+text also appears in Ship directory. For an inspection or repair, choose New
+job, fill in the title, date, priority and any job notes, select a log book
+and tab, then choose Add to Chief’s Log Book. Open the linked title to edit
+the same job in the log. Use Back to return to the selected item. Jobs on
+archived tabs return when the tab is restored. Winch notes and jobs stay with
+the drum when ropes change. Use Rope diary for work on the rope itself.
+
+11  SHIP PLANS AND JOB PINS
 
 Open Ship plans and select a deck number, Double bottom, Port, Starboard or Bow.
 Scroll or use + and - to zoom. Drag to pan. Hide pins to read the linework.
-Download SVG includes visible sketches. Original PDF opens all four
-sheets. Use the approved onboard plans for safety decisions. These reference
-views are based on the 2 December 2022 general arrangement, not a current
-LSA/FFE register. GA 2022 markers indicate printed labels only. Verify
-positions, equipment identities and quantities onboard.
+Choose General arrangement (2 December 2022) or Fire & safety (31 January
+2023) for decks 1 to 11. Both views use the same deck pins and sketches.
+The margins around the fire plan show callouts. Place pins on the equipment
+itself within the deck drawing. Other ship views use the general arrangement.
+
+Download SVG includes visible sketches. Original PDF opens the selected
+source. The fire plan PDF includes the legend and quantities at the right.
+Fine symbols or labels may be unclear in the traced views. GA 2022 markers
+indicate printed labels only. Use approved onboard plans for safety decisions
+and verify positions, equipment identities and quantities onboard.
 
 Choose Pin to read the deck, nearest frame and distance from the centreline.
 PS means port and STBD means starboard. Distances are estimates in metres.

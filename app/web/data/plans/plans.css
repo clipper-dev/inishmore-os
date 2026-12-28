@@ -40,8 +40,9 @@
 .ship-viewport{width:100%;max-height:min(62vh,540px);overflow:auto;overscroll-behavior:contain;border:1px solid #a9bdb9;background:#f3f6f5;border-radius:6px;scroll-behavior:auto}
 .ship-dialog .ship-viewport{max-height:min(49vh,490px)}
 .ship-viewport.ship-panning,.ship-viewport.ship-panning *{cursor:grabbing}
-.ship-stage{display:block;position:relative;isolation:isolate;cursor:crosshair;background:white;box-sizing:border-box;min-width:100%;max-width:none;outline-offset:-3px!important}
-.ship-stage>img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none;position:absolute;inset:0}
+.ship-sheet{position:relative;background:white}
+.ship-stage{display:block;position:absolute;isolation:isolate;cursor:crosshair;box-sizing:border-box;max-width:none;outline-offset:-3px!important}
+.ship-sheet>img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none;position:absolute;inset:0}
 .ship-markers{position:absolute;inset:0;pointer-events:none}
 button.ship-marker,.atlas-legend i{color:white;background:#2b7369;box-sizing:border-box;display:inline-grid;place-items:center;font:700 .76rem/1 system-ui,sans-serif}
 button.ship-marker{position:absolute;pointer-events:auto;width:22px;height:22px;min-height:0;min-width:0;padding:0;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #283f41;transform:translate(-50%,-50%);cursor:pointer}
@@ -202,3 +203,9 @@ button.ship-tab[aria-pressed=true],button.ship-tab[aria-pressed=true]:hover{back
 @media (pointer:coarse) {
   .plan-bar button,.plan-edit button.ship-btn,.plan-options select,.plan-edit input:not([type=color]) {min-height:44px}
 }
+
+.atlas-title>div:first-child {flex:1 1 370px}
+.plan-sources{display:inline-flex;padding:3px;border-radius:9px;background:#e6eaf0;gap:2px}
+.plan-sources button{border:0;background:transparent;color:#475569;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer;border-radius:7px}
+.plan-sources [aria-pressed=true]{color:#172238;background:white;box-shadow:0 1px 3px #102e4c24}
+@media(max-width:420px){.plan-sources button{padding-inline:6px;font-size:12px}}

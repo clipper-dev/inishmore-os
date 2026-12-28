@@ -10,7 +10,7 @@ function singleLine(value, max, label) {
     throw fail(400,'Enter a valid '+label+' (up to '+max+' characters).');
   return value.trim().normalize('NFC');
 }
-function createShipCatalog(db, {stations=[], listPlanPins=()=>[]}={}) {
+function createShipCatalog(db, {stations=[], listPlanPins=()=>[],listEquipmentJobs=()=>[]}={}) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS ios_ship_locations (
       id INTEGER PRIMARY KEY, source_key TEXT UNIQUE, name TEXT NOT NULL, section_id TEXT,
@@ -60,6 +60,15 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[]}={}) {
       (id.startsWith('extra-aft-') || (number>=7 && number<=10))?'aft-mooring':null;
     return key ? keyLocation.get(key)?.id ?? null : null;
   }
+  // The key stays stable when an officer edits the display name or location.
+  // Keep the uncertain printed label separate from the machine identifier.
+  const fans = {
+    'deck-5':['E18','E19','E20','E21','E13','S39','S37','S40','S38'],
+    'deck-3':['E26','E22','E25','E29','E27?','E28','E23','E24']
+  };
+  const names = {'1':'1 AFT · PS','2':'1 FWD · PS','3':'3 · PS','4':'4 · STBD',
+    '5':'2 FWD · STBD','6':'2 AFT · STBD','7':'Yellow · PS','8':'Red · PS',
+    '9':'Blue · STBD','10':'Orange · STBD'};
   transaction(()=>{
     for(const row of seed.locations) {
       if(row.sectionId && !isSectionId(row.sectionId))throw Error('Unknown location drawing '+row.sectionId);
@@ -67,8 +76,19 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[]}={}) {
     }
     for(const row of seed.equipment)
       addEq.run(row.key,row.name,row.category,row.locationKey?keyLocation.get(row.locationKey).id:null,row.planPin?JSON.stringify(row.planPin):null);
-    for(const station of stations.filter(s=>/^\d+$/.test(s.id)))
-      addEq.run('winch-'+station.id,'Winch '+station.name,'Mooring winches',stationLocation(station.id),null);
+    const renameStock=db.prepare(`UPDATE ios_ship_equipment SET name=?,revision=revision+1
+      WHERE source_key=? AND revision=1 AND name=? AND category='Mooring winches'`);
+    for(const station of stations.filter(s=>names[s.id])){
+      const key='winch-'+station.id;
+      const name='Winch '+names[station.id]+' · '+station.name.replace(/^\d+ /,'');
+      addEq.run(key,name,'Mooring winches',stationLocation(station.id),null);
+      renameStock.run(name,key,'Winch '+station.name);
+    }
+    for(const [deck,labels] of Object.entries(fans)){
+      const locationId=keyLocation.get(deck).id;
+      for(const label of labels)
+        addEq.run('fan-'+label.replace('?',''),'Fan '+label+' · Deck '+deck.slice(5),'Car deck fans',locationId,null);
+    }
   });
 
   // Called inside the mooring transaction, so a new or reassigned rope is immediately linkable.
@@ -121,8 +141,17 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[]}={}) {
       return {equipment:toGear(gear.get(id))};
     });
   }
+  // Include jobs without plan pins. A schematic identifies equipment, not
+  // a surveyed position, and a rope can move independently of the winch.
+  const bySymbol=db.prepare('SELECT '+eqFields+' FROM ios_ship_equipment WHERE source_key=?');
   async function handle(req,res,url,{readJson,sendJson}) {
     if(!url.pathname.startsWith('/api/ship/'))return false;
+    const schematic=/^\/api\/ship\/schematic\/(winch-\d+|fan-[ES]\d+)$/.exec(url.pathname);
+    if(schematic && req.method==='GET'){
+      const equipment=toGear(bySymbol.get(schematic[1]));
+      if(!equipment)throw fail(404,'This symbol is not in the ship directory.');
+      sendJson(res,200,{equipment,jobs:listEquipmentJobs(equipment.id)});return true;
+    }
     if(url.pathname==='/api/ship/catalog' && req.method==='GET'){
       const locations=allLocations.all(),equipment=allEquipment.all().map(toGear);
       sendJson(res,200,{locations,equipment}); return true;

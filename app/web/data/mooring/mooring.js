@@ -98,13 +98,14 @@
     ['3','3 · PS'],['4','4 · STBD'],
     ['7','Yellow · PS'],['10','Orange · STBD'],['8','Red · PS'],['9','Blue · STBD']
   ]);
-  let position='2';
+  const restored=window.history?.state?.station;
+  let position=positionLabels.has(restored)?restored:'2';
   const assignedAt=id=>data.ropes.find(r=>r.stationId===id);
   const drums=document.querySelectorAll('#winches [data-station]');
   for(const drum of drums){
     const select=()=>{
       selectPosition(drum.dataset.station);
-      if(window.matchMedia('(max-width: 930px)').matches) $('position-detail').scrollIntoView({block:'nearest'});
+      if(window.matchMedia('(max-width: 930px)').matches) document.querySelector('.winch-board .equipment-work').scrollIntoView({block:'center'});
     };
     drum.addEventListener('click',select);
     drum.addEventListener('keydown',e=>{
@@ -125,6 +126,8 @@
   }
   function selectPosition(id){
     position=id;
+    window.history?.replaceState({...window.history.state,station:id},'');
+    window.IOSEquipmentWork?.select('winch-'+id,'Winch '+positionLabels.get(id));
     for(const drum of drums){
       const key=drum.dataset.station,rope=assignedAt(key);
       drum.classList.toggle('assigned',!!rope);
@@ -215,7 +218,7 @@
   function tab(to){
     if(to!=='inspections' && !discardSheet())return;
     $('mooring-hint').textContent={
-      winches:'Select a drum to view or assign a rope.',
+      winches:'Select a drum for rope assignments, notes and jobs.',
       register:'Select a rope for its diary or a winch position to locate it on the plan.',
       inspections:'Open a dated sheet to record the weekly inspection.'
     }[to];

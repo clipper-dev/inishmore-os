@@ -136,7 +136,7 @@ function createApp({
     const services = {readJson, sendJson};
     const {createMooring, STATIONS} = require('./server/mooring');
     const ship = require('./server/ship-catalog').createShipCatalog(store.db,{
-      stations:STATIONS, listPlanPins:()=>store.listPlanPins()
+      stations:STATIONS, listEquipmentJobs:store.listEquipmentJobs, listPlanPins:()=>store.listPlanPins()
     });
     const mooring = createMooring(store.db,{syncEquipment:ship.syncEquipment});
     const inventory = require('./server/inventory').createInventory(store.db);

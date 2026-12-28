@@ -52,6 +52,11 @@ The `--os-*` properties in shell.css are the source of truth. Use them in new to
 
 [Mooring winches with sample assignments](images/mooring-winches.png) · [Car deck fans](images/car-deck-fans.png)
 
+[Fan notes and a sample job](images/fan-work.png) · [Deck 7 fire plan](images/fire-deck-7.png)
+
+- Use the selected equipment's permanent key to resolve its directory record. Display shared notes and link to the original Chief’s Log Book job. Keep rope work separate from winch work.
+- When switching plan sources, preserve the coordinate system for the deck. Check the original PDF link, SVG export and off-hull callouts for each source.
+
 ## Status and safety
 
 - Use plain text alongside colour. Preserve the meaning of safety colours, port and starboard markings, deadlines and plan symbols. Keep drawing dates and reference-only notices visible. Leave official drawings and print geometry intact.

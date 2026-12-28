@@ -140,6 +140,10 @@ function createLogStore(file) {
   const entrySelect = `SELECT e.id,e.tab_id AS tabId,t.workbook_id AS workbookId,e.date,e.type,e.title,e.notes,e.priority,e.progress,
       e.extra_description AS extraDescription,e.checklist,e.equipment_id AS equipmentId,e.location_id AS locationId,e.plan_pin AS planPin,
       e.revision,e.created_at AS createdAt,e.updated_at AS updatedAt FROM co_entries e JOIN co_tabs t ON t.id=e.tab_id`;
+  const equipmentJobs=db.prepare(`SELECT e.id,e.title,e.date,e.progress,e.priority,t.name AS tab,w.name AS workbook
+    FROM co_entries e JOIN co_tabs t ON t.id=e.tab_id JOIN co_workbooks w ON w.id=t.workbook_id
+    WHERE e.type='job' AND e.equipment_id=? AND t.archived=0 AND w.archived=0
+    ORDER BY e.progress='done',e.date DESC,e.id DESC`);
   const getRawEntry = db.prepare(entrySelect + ' WHERE e.id=?');
   const tabSelect='SELECT id,workbook_id AS workbookId,name,position,archived,revision FROM co_tabs';
   const bookSelect='SELECT id,name,position,archived,revision FROM co_workbooks';
@@ -343,7 +347,7 @@ function createLogStore(file) {
   }
 
   return {db, close: () => db.close(), setAttachments: a => { attachments = a; }, requireEntry: getEntry, getEntry,
-    catalog, listEntries, listPlanPins:()=>listPlanPins(db), createWorkbook, createTab, rename, createEntry, updateEntry, deleteEntry, transaction};
+    catalog, listEntries, listEquipmentJobs:id=>equipmentJobs.all(id), listPlanPins:()=>listPlanPins(db), createWorkbook, createTab, rename, createEntry, updateEntry, deleteEntry, transaction};
 }
 
 async function routeLog(req,res,url,store,{readJson,sendJson}) {

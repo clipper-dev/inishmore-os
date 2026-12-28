@@ -6,6 +6,7 @@
 <title>Ship plans · Inishmore OS</title>
 <link rel="stylesheet" href="plans/plans.css"><script defer src="columns.js"></script>
 <script defer src="plans/sections.js"></script><script defer src="plans/geometry.js"></script>
+<script defer src="plans/fire-frames.js"></script>
 <script defer src="plans/picker.js"></script><script defer src="plans/planning.js"></script>
 <script defer src="plans/atlas.js"></script>
 <link rel="stylesheet" href="shell.css">
@@ -21,10 +22,14 @@
 </header>
 <main id="app-main" tabindex="-1" class="atlas-wrap">
   <div class="atlas-title">
-    <div><h1>Ship plans</h1><p>General arrangement · 2 Dec 2022 · Reference only</p></div>
+    <div><h1>Ship plans</h1><p id="plan-source">General arrangement · 2 Dec 2022 · Reference only</p></div>
     <div class="ship-actions">
+      <div class="plan-sources" role="group" aria-label="Drawing source">
+        <button type="button" id="show-ga" aria-pressed="true">General arrangement</button>
+        <button type="button" id="show-fire" aria-pressed="false">Fire &amp; safety</button>
+      </div>
       <a class="ship-btn" id="download-svg" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download SVG</a>
-      <a class="ship-btn" href="plans/assets/general-arrangement.pdf" target="_blank" rel="noopener">Original PDF<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a class="ship-btn" id="source-pdf" href="plans/assets/general-arrangement.pdf" target="_blank" rel="noopener">Original PDF<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </div>
   </div>
   <section class="atlas-board atlas-viewer" aria-label="General arrangement viewer">

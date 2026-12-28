@@ -95,6 +95,25 @@ async function check() {
       await page.emulateMedia({media: 'screen'});
       console.log('Checked', new URL(url).pathname);
     }
+    async function checkWork(name,symbol) {
+      const pane=page.locator('.equipment-work'),editor=page.locator('.work-editor');
+      await pane.getByText('Add note').click();
+      await editor.locator('textarea').fill(name+' note');
+      await editor.getByText('Save notes').click();
+      await pane.getByText(name+' note').waitFor();
+      await pane.getByText('New job').click();
+      await editor.locator('[type=text]').fill(name+' test');
+      await editor.locator('[type=submit]').click();
+      await pane.locator('a').getByText(name+' test').click();
+      await page.locator('#editor[open]').waitFor();
+      assert.equal(await page.locator('#etitleinput').inputValue(),name+' test');
+      await page.locator('#etitleinput').fill(name+' updated');
+      await page.locator('#esave').click();
+      await page.locator('#editor').waitFor({state:'hidden'});
+      await page.goBack();
+      await pane.getByText(name+' updated').waitFor();
+      assert.equal(await page.locator(symbol).getAttribute('aria-pressed'),'true');
+    }
     await page.goto(origin+'/data/car-deck-fans.html');
     assert.equal(await page.locator('.fan').count(),17);
     await page.locator('#fan-picker').selectOption('E27?');
@@ -103,6 +122,7 @@ async function check() {
     await page.locator('[data-fan="S40"]').press('Enter');
     assert.match(await page.locator('#fan-selection').innerText(),/S40 .*Deck 5 .*Starboard/);
 
+    await checkWork('S40','[data-fan="S40"]');
     await page.goto(origin+'/data/mooring.html');
     await page.waitForSelector('.position-row');
     const drums=page.locator('#winches [data-station]');
@@ -110,6 +130,7 @@ async function check() {
     await page.locator('#winches [data-station="8"]').click();
     const detail=page.locator('#position-detail');
     assert.match(await detail.innerText(),/Red .*PS/);
+    await checkWork('Red drum','#winches [data-station="8"]');
     await detail.getByText('Add rope').click();
     assert.equal(await page.locator('#r-stationId').inputValue(),'8');
     await page.locator('#r-name').fill('Browser test rope');
@@ -191,6 +212,21 @@ async function check() {
     assert.equal(await shapes.count(),0);
     await page.locator('[data-section="deck-7"]').click();
     assert.equal(await shapes.count(),4);
+    await page.locator('#show-fire').click();
+    assert.equal(await shapes.count(),4);
+    assert.match(await page.locator('#source-pdf').getAttribute('href'),/fire-control.pdf/);
+    const [fire]=await Promise.all([page.waitForEvent('download'),page.locator('#download-svg').click()]);
+    const traced=require('node:fs').readFileSync(await fire.path(),'utf8');
+    assert.match(traced,/id="fire-control"/);
+    assert.match(traced,/id="planning-option"/);
+    for(let i=1;i<=11;i++){
+      await page.locator('[data-section="deck-'+i+'"]').click();
+      const img=page.locator('.ship-sheet img');
+      await img.evaluate(el=>el.decode());
+      assert.equal(await img.getAttribute('src'),'plans/assets/fire-'+i+'.svg');
+    }
+    await page.locator('#show-ga').click();
+    assert.equal(await page.locator('.ship-sheet img').getAttribute('src'),'plans/assets/deck-11.svg');
     console.log('Checked position, drawing tools, history, SVG export and option persistence');
     assert.deepEqual(errors, []);
   } finally {

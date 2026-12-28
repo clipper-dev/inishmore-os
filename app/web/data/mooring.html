@@ -2,7 +2,9 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f7f9"><link rel="icon" type="image/svg+xml" href="mark.svg">
+<meta name="theme-color" content="#f6f7f9"><link rel="stylesheet" href="equipment-work.css">
+<script defer src="equipment-work.js"></script>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
 <title>Mooring winches · Inishmore OS</title>
 <link rel="stylesheet" href="inventory/inventory.css"><link rel="stylesheet" href="mooring/mooring.css">
 <script defer src="columns.js"></script><script defer src="mooring/mooring.js"></script>
@@ -19,12 +21,13 @@
   </div>
 </header>
 <main id="app-main" tabindex="-1" class="wrap">
-<div class="page-head"><div><h1>Mooring winches</h1><p id="mooring-hint">Select a drum to view or assign a rope.</p></div><button id="refresh-data" class="quiet" type="button">Refresh</button></div>
+<div class="page-head"><div><h1>Mooring winches</h1><p id="mooring-hint">Select a drum for rope assignments, notes and jobs.</p></div><button id="refresh-data" class="quiet" type="button">Refresh</button></div>
 <div id="status" role="status" aria-live="polite">Loading mooring records…</div>
 <div class="surface">
 <nav class="categories" aria-label="Mooring views"><button type="button" id="go-winches" class="category-tab" aria-pressed="true">Winch plan</button><button type="button" id="go-register" class="category-tab" aria-pressed="false">Rope register</button><button type="button" id="go-inspections" class="category-tab" aria-pressed="false">Weekly inspections</button></nav>
 <section id="winches" aria-label="Winch plan">
 <div class="winch-layout">
+<div class="winch-board">
 <div class="winch-plans">
 <figure>
 <figcaption>FWD moorings</figcaption>
@@ -91,6 +94,8 @@
   </g>
 </svg>
 </figure>
+</div>
+<section class="equipment-work" hidden aria-label="Winch notes and jobs"></section>
 </div>
 <aside id="position-panel" aria-label="Rope assignment">
   <h2>Rope assignments</h2>

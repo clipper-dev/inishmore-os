@@ -29,12 +29,13 @@
     const term=filter.value.trim().toLocaleLowerCase('en-GB');
     return !term || [row.name,row.category,row.original?.notes,row.locationName,tools.sectionById(row.sectionId)?.label].join(' ').toLocaleLowerCase('en-GB').includes(term);
   }
-  const map=tools.mapView(byId('drawing'),{atlas:true,initialSection:q.get('section'),initialPoint:initial,
+  const map=tools.mapView(byId('drawing'),{atlas:true,fire:q.get('plan')==='fire',initialSection:q.get('section'),initialPoint:initial,
     markers:id=>rows.filter(r=>r.sectionId===id && tools.point(r) && mapMatches(r)),
     onSection:()=>{updateDownload();page=0;},
     onChange:pin=>{
       if(location.protocol!=='file:'){
         const params=new URLSearchParams({section:map.sectionId});
+        if(map.fire)params.set('plan','fire');
         if(pin){params.set('x',pin.x);params.set('y',pin.y);}
         history.replaceState(null,'','?'+params);
       }
@@ -44,9 +45,20 @@
   });
   function updateDownload(){
     const download=byId('download-svg');
-    download.href=tools.sectionById(map.sectionId).src;
-    download.download='Inishmore-'+map.sectionId+'.svg';
+    download.href=map.source;
+    download.download='Inishmore-'+(map.fire?'fire-':'')+map.sectionId+'.svg';
+    byId('show-ga').setAttribute('aria-pressed',String(!map.fire));
+    byId('show-fire').setAttribute('aria-pressed',String(map.fire));
+    byId('source-pdf').href='plans/assets/'+(map.fire?'fire-control':'general-arrangement')+'.pdf';
+    byId('plan-source').textContent=map.fire?'Fire control & safety · 31 Jan 2023 · Traced reference only. Verify against the approved plan.':'General arrangement · 2 Dec 2022 · Reference only';
   }
+  for(const name of ['ga','fire'])byId('show-'+name).onclick=()=>{
+    map.setFire(name==='fire');
+    const url=new URL(location.href);
+    if(map.fire)url.searchParams.set('plan','fire');
+    else url.searchParams.delete('plan');
+    if(location.protocol!=='file:')history.replaceState(null,'',url);
+  };
   updateDownload();
   function rebuildRows(){
     const locations=new Map(directory.locations.map(l=>[l.id,l]));

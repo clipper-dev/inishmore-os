@@ -68,7 +68,7 @@ window.IOSShipPicker = (() => {
   }
 
   // All map calculations are in fractions of the image element itself, even while the viewport scrolls.
-  function mapView(host,{atlas=false,initialSection,initialPoint=null,markers=()=>[],onChange=()=>{},onMark=()=>{},onSection=()=>{}}={}) {
+  function mapView(host,{atlas=false,fire=false,initialSection,initialPoint=null,markers=()=>[],onChange=()=>{},onMark=()=>{},onSection=()=>{}}={}) {
     const list=sections(),held=point(initialPoint);
     let section=sectionById(held?.sectionId || initialSection) || list[0];
     let pin=held, percent=100, scrollEpoch=0, pan=null, showPins=true, dragged=false;
@@ -102,7 +102,12 @@ window.IOSShipPicker = (() => {
     const img=el('img'), layer=el('div',undefined,'ship-markers');
     img.draggable=false;stage.tabIndex=0;stage.setAttribute('role','group');
     stage.setAttribute('aria-label','Drawing. Click to place a pin. With the drawing focused, press Enter to place a pin and use the arrow keys to adjust it.');
-    stage.append(img,layer);view.append(stage);
+    // Extra margins in the fire plan hold off-hull symbols. Keep the
+    // interactive stage exactly in the original GA coordinate system.
+    const sheet=el('div',undefined,'ship-sheet');
+    sheet.append(img,stage);stage.append(layer);view.append(sheet);
+    function fireFrame(){return fire && window.IOSFireFrames?.[section.id];}
+    function source(){return fireFrame()?section.src.replace('/deck-','/fire-'):section.src;}
     const hint=el('p',matchMedia('(pointer:coarse)').matches ?
       'Use + or − to zoom · Swipe to pan · Tap to place a pin' :
       'Scroll to zoom · Drag to pan · Click to place a pin','ship-help');
@@ -148,7 +153,7 @@ window.IOSShipPicker = (() => {
     function applyZoom() {
       minus.disabled=percent<=zoomLevels[0];
       plus.disabled=percent>=zoomLevels.at(-1);
-      stage.style.width=percent+'%';
+      sheet.style.width=percent+'%';
       customZoom.textContent=Math.round(percent)+'%';
       zoom.value=zoomLevels.includes(percent)?String(percent):customZoom.value;
     }
@@ -156,19 +161,26 @@ window.IOSShipPicker = (() => {
       pin=point(pin);
       error.textContent='';
       if(!section){error.textContent='The drawing list could not be loaded. Extract the complete Inishmore OS folder.';return;}
-      selector.value=section.id;stage.style.aspectRatio=section.width+' / '+section.height;
+      selector.value=section.id;
+      const frame=fireFrame();
+      const [x,y,w,h]=frame || [0,0,section.width,section.height];
+      sheet.style.aspectRatio=w+' / '+h;
+      stage.style.width=section.width*100/w+'%';
+      stage.style.height=section.height*100/h+'%';
+      stage.style.left=-x*100/w+'%';
+      stage.style.top=-y*100/h+'%';
       for(const tab of tabs.querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.section===section.id));
       viewName.textContent=section.label;
-      img.alt=section.label+' · Isle of Inishmore general arrangement';
-      img.src=section.src;applyZoom();planner?.setSection(section);
+      img.alt=section.label+' · Isle of Inishmore '+(frame?'fire control and safety':'general arrangement');
+      img.src=source();applyZoom();planner?.setSection(section);
       drawMarks();
     }
     function center(focus) {
       const epoch=++scrollEpoch;
       requestAnimationFrame(()=>{
         if(epoch!==scrollEpoch || !stage.isConnected)return;
-        view.scrollLeft=stage.offsetWidth*focus.x-view.clientWidth/2;
-        view.scrollTop=stage.offsetHeight*focus.y-view.clientHeight/2;
+        view.scrollLeft=stage.offsetLeft+stage.offsetWidth*focus.x-view.clientWidth/2;
+        view.scrollTop=stage.offsetTop+stage.offsetHeight*focus.y-view.clientHeight/2;
       });
     }
     function selectPoint(p,reveal=false) {
@@ -181,6 +193,7 @@ window.IOSShipPicker = (() => {
       const next=sectionById(id); if(!next)return;
       const changed=section?.id!==next.id;
       section=next;pin=point(p);
+      if(section.kind!=='deck')fire=false;
       if(changed){percent=100;view.scrollTop=0;view.scrollLeft=0;scrollEpoch++;}
       drawSection();
       if(!changed)planner?.exit();
@@ -191,7 +204,7 @@ window.IOSShipPicker = (() => {
     selector.addEventListener('change',()=>switchSection(selector.value));
     function changeZoom(next){
       if(!next)return;
-      const anchor=(!planner?.editing() && pin) || {x:(view.scrollLeft+view.clientWidth/2)/stage.offsetWidth,y:(view.scrollTop+view.clientHeight/2)/stage.offsetHeight};
+      const anchor=(!planner?.editing() && pin) || {x:(view.scrollLeft-stage.offsetLeft+view.clientWidth/2)/stage.offsetWidth,y:(view.scrollTop-stage.offsetTop+view.clientHeight/2)/stage.offsetHeight};
       percent=next;applyZoom();center(anchor);
     }
     zoom.addEventListener('change',()=>changeZoom(Number(zoom.value)));
@@ -219,7 +232,7 @@ window.IOSShipPicker = (() => {
     view.addEventListener('pointerdown',event=>{
       dragged=false;
       if(!section || pan || ![0,1].includes(event.button) || event.pointerType==='touch' ||
-        event.target.closest('button') || !stage.contains(event.target))return;
+        event.target.closest('button') || !sheet.contains(event.target))return;
       if(event.button===1)event.preventDefault();
       pan={id:event.pointerId,x:event.clientX,y:event.clientY};
     });
@@ -259,7 +272,15 @@ window.IOSShipPicker = (() => {
       selectPoint({x:p.x+dx,y:p.y+dy},true);
     });
     drawSection();
-    return {get sectionId(){return section?.id || '';},get pin(){return pin?{...pin}:null;},select:switchSection,refresh:drawMarks};
+    return {get fire(){return !!fireFrame();},get source(){return source();},
+      setFire(next){
+        fire=next;
+        if(fire && section.kind!=='deck'){switchSection('deck-1');return;}
+        const anchor={x:(view.scrollLeft-stage.offsetLeft+view.clientWidth/2)/stage.offsetWidth,
+          y:(view.scrollTop-stage.offsetTop+view.clientHeight/2)/stage.offsetHeight};
+        drawSection();center(anchor);onSection(section.id);
+      },
+      get sectionId(){return section?.id || '';},get pin(){return pin?{...pin}:null;},select:switchSection,refresh:drawMarks};
   }
 
   function dialog(title,wide=false) {

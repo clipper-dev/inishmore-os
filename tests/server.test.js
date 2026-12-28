@@ -296,6 +296,67 @@ test('crew and LSA shared records enforce their saved revisions', async t => {
   assert.equal(workbook.mapped.FRC.cells.get(workbook.launchCol).text, original.mapped.FRC.cells.get(original.launchCol).text);
 });
 
+test('the 11 registered fire views are standalone SVGs with the source sheet included',async t=>{
+  const {request,close}=await start();
+  t.after(close);
+  const framesText=await (await request('/data/plans/fire-frames.js',200)).text();
+  const frames=JSON.parse(framesText.split(' = ')[1].split(';')[0]);
+  for(const s of sections.filter(s=>s.kind==='deck')){
+    const box=frames[s.id];
+    assert.ok(box[0]<=0 && box[1]<=0 && box[0]+box[2]>=s.width && box[1]+box[3]>=s.height);
+    const svg=await (await request('/data/'+s.src.replace('/deck-','/fire-'),200)).text();
+    assert.ok(svg.includes('viewBox="'+box.join(' ')+'"'));
+    assert.match(svg,/id="fire-control"/);
+    assert.match(svg,/data-layer="ink-2"/);
+    assert.doesNotMatch(svg,/<(?:image|script|foreignObject)\b|data:image/i);
+  }
+  assert.match((await request('/data/plans/assets/fire-control.pdf',200,{method:'HEAD'})).headers.get('content-type'),/^application\/pdf/);
+});
+
+test('each schematic item has a stable record with shared notes and live log jobs',async t=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'inis-schematic-'));
+  const dbPath=path.join(dir,'host.db');
+  let host=await start({dbPath});
+  t.after(async()=>{await host.close();await rm(dir,{recursive:true,force:true});});
+  const get=key=>host.json('/api/ship/schematic/'+key,200);
+  const ids=new Set();
+  for(const file of ['car-deck-fans','mooring']){
+    const html=await (await host.request('/data/'+file+'.html',200)).text();
+    for(const [,kind,value] of html.matchAll(/data-(fan|station)="([^"]+)"/g)){
+      const key=kind==='fan'?'fan-'+value.replace('?',''):'winch-'+value;
+      const {equipment}=await get(key);
+      if(kind==='fan')assert.ok(equipment.name.includes(value));
+      assert.ok(equipment.locationId);
+      ids.add(equipment.id);
+    }
+  }
+  assert.equal(ids.size,27);
+  await host.request('/api/ship/schematic/fan-E99',404);
+  const {equipment}=await get('winch-8');
+  const route='/api/ship/equipment/'+equipment.id;
+  const patch=notes=>({method:'PATCH',body:{revision:equipment.revision,name:'Aft drum',notes}});
+  await host.json(route,200,patch('Check lining'));
+  await host.json(route,409,patch('Old copy'));
+  const {workbooks}=await host.json('/api/workbooks',200);
+  const tabId=workbooks[0].tabs[0].id;
+  const {entry}=await host.json('/api/entries',201,{method:'POST',body:{
+    tabId,type:'job',date:'2026-03-01',title:'Inspect brake',equipmentId:equipment.id
+  }});
+  await host.close();
+  host=await start({dbPath});
+  const drum=await get('winch-8');
+  assert.equal(drum.equipment.id,equipment.id);
+  assert.equal(drum.equipment.name,'Aft drum');
+  assert.equal(drum.equipment.notes,'Check lining');
+  assert.deepEqual(drum.jobs.map(j=>j.id),[entry.id]);
+  assert.deepEqual((await get('winch-7')).jobs,[]);
+  await host.json('/api/entries/'+entry.id,200,{method:'PATCH',body:{
+    revision:entry.revision,equipmentId:(await get('fan-E19')).equipment.id,progress:'done'
+  }});
+  assert.deepEqual((await get('winch-8')).jobs,[]);
+  assert.equal((await get('fan-E19')).jobs[0].progress,'done');
+});
+
 test('all 15 GA views are local vector drawings in the legacy pin coordinate frames', async t => {
   const {request,close}=await start();
   t.after(close);

@@ -1,0 +1,53 @@
+.equipment-work,.work-editor {color:var(--os-ink);font-size:14px;overflow-wrap:anywhere;min-width:0}
+.equipment-work[hidden] {display:none}
+.equipment-work small,.work-editor small {display:block;color:var(--os-muted);font-size:13px}
+.equipment-work {background:white;padding:16px 20px;margin-top:14px;border:1px solid var(--os-line);border-radius:14px}
+.winch-board {display:flex;flex-direction:column;min-width:0}
+.winch-board .winch-plans {flex:1}
+.winch-board .equipment-work {margin:0 18px 16px;background:#f7f9fc}
+.work-heading,.work-actions,.work-list a {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.work-heading {margin-bottom:8px}
+.work-actions {justify-content:flex-end}
+.work-actions button,.equipment-work button {
+  min-height:34px;background:white;border-radius:8px;color:#075fc4;border:1px solid var(--os-control);
+  padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer
+}
+.work-actions button.work-primary {background:#0567db;border-color:#0567db;color:white}
+.work-actions button:hover {filter:brightness(.94)}
+.work-actions button:disabled {opacity:.55;cursor:default}
+.work-notes,.work-list {max-height:150px;overflow:auto}
+.work-notes {white-space:pre-wrap;line-height:1.55}
+.work-list {margin-top:8px}
+.work-list a {border-top:1px solid var(--os-line);padding:9px 0;text-decoration:none;color:#075fc4;font-weight:600}
+.work-list a:hover span {text-decoration:underline}
+.work-list small {font-weight:400}
+dialog.work-editor {
+  box-sizing:border-box;width:min(470px,calc(100vw - 24px));max-height:90dvh;border:0;
+  padding:0;border-radius:16px;background:white;box-shadow:0 12px 48px #13223842
+}
+dialog.work-editor::backdrop {background:#14213a60;backdrop-filter:blur(4px)}
+.work-editor form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px}
+.work-editor form>* {grid-column:1/-1;margin:0}
+.work-editor h2 {font-size:22px;letter-spacing:-.03em}
+.work-editor h2+p {font-weight:650;color:#075fc4}
+.work-editor label {display:grid;gap:5px;font-weight:600;min-width:0}
+.work-editor label:has([type=date]),.work-editor label:has([type=date])+label {grid-column:span 1}
+.work-editor :is(input,textarea,select) {
+  box-sizing:border-box;font:inherit;font-weight:400;width:100%;min-width:0;min-height:38px;
+  padding:8px;border:1px solid var(--os-control);border-radius:8px;color:inherit;background:white
+}
+.work-editor textarea {resize:vertical;line-height:1.45}
+.work-error {color:#b42318}
+.work-error:empty {display:none}
+.fan-plans:has(+.equipment-work:not([hidden]))~.fan-info #fan-selection {display:none}
+@media(max-width:930px){
+  .winch-board .equipment-work {margin:0 10px 12px;padding:12px}
+  .fan-plans .fan {scroll-margin-bottom:30vh}
+  .fan-plans+.equipment-work {position:sticky;bottom:8px;z-index:2;box-shadow:0 4px 20px #17375119}
+  .fan-plans+.equipment-work :is(.work-notes,.work-list) {max-height:12vh}
+}
+@media(max-width:480px){
+  .work-editor form {padding:16px}
+  .work-actions button {min-height:40px;padding-inline:9px;font-size:13px}
+}
+@media print {.equipment-work,.work-editor {display:none!important}}

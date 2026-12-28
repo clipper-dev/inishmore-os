@@ -95,6 +95,13 @@ From PowerShell in this folder, make a backup to a fresh filename.
 
 Use the same database setting as the running host. In Fire doors, use **Save inspection file** to back up an inspection from the browser.
 
+## Equipment notes and jobs
+
+Select a car deck fan or a mooring drum under **Equipment**. Use **Add note**
+or **Edit notes** for the shared ship directory notes. **New job** files a job
+in the chosen Chief’s Log Book tab. Open its title to edit it in the log.
+Each winch position keeps its own history even if the rope changes.
+
 ## Ship plans
 
 Open **Ship plans** to switch between 11 decks, the double bottom, both
@@ -104,9 +111,15 @@ a linked diary entry. The 2022 general arrangement is a reference drawing.
 Confirm the location and identity of safety equipment against the approved
 onboard LSA/FFE plans before relying on any markers.
 
+Choose **Fire & safety** for the post-scrubber fire plan dated 31 January
+2023. The 11 deck SVGs trace the scanned sheet and include its surrounding
+callouts. **Original PDF** opens the selected source, including the fire
+symbol legend. Fine details and lettering may be lost in tracing. The symbols
+are reference graphics. They do not establish verified equipment records.
+
 Use Line, Arc, Polygon and Reach circle to compare planning options.
 Select a pin first to start a shape from an exact saved position. Each
-view has independent options stored in this browser. Download SVG exports
+deck shares its options between both drawings in this browser. Download SVG exports
 the visible layout. Hide sketches with the eye to download the base SVG.
 See [the operating guide](docs/Operating%20guide.txt) for editing controls.
 
@@ -118,7 +131,11 @@ are for planning only. Reach circles ignore obstructions and elevation.
 
 The app serves standalone SVG files. To regenerate them from the bundled
 PDF, run `python scripts/export-plans.py` with PyMuPDF 1.26.6, Pillow and
-fonttools installed. No Python dependencies are needed onboard. Retain the
+fonttools installed. Run `python scripts/export-fire.py` with PyMuPDF and
+NumPy to rebuild the post-scrubber deck SVGs and `plans/fire-frames.js`.
+The larger paper margins in the fire drawings surround the same interactive
+GA area. Check frame ticks, centrelines and symbol callouts against the
+source after rebuilding. No Python dependencies are needed onboard. Retain the
 section IDs, original crop origins and viewBox dimensions when editing
 drawings so saved pins keep their positions.
 

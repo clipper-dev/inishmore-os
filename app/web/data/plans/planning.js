@@ -388,9 +388,9 @@ window.IOSPlanning = (() => {
     download.addEventListener('click',async e=>{
       if(!visible||!shapes().length)return;
       e.preventDefault();
-      const drawing=section,option=copy(current());
+      const drawing=section,option=copy(current()),name=download.download.slice(0,-4);
       try{
-        const response=await fetch(drawing.src);
+        const response=await fetch(download.href);
         if(!response.ok)throw Error();
         const doc=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
         if(doc.documentElement.localName!=='svg')throw Error();
@@ -401,7 +401,7 @@ window.IOSPlanning = (() => {
         const data=new XMLSerializer().serializeToString(doc);
         const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml'}));
         const link=document.createElement('a');
-        link.href=url;link.download='Inishmore-'+drawing.id+'-'+option.name.replace(/[^\w-]+/g,'-')+'.svg';
+        link.href=url;link.download=name+'-'+option.name.replace(/[^\w-]+/g,'-')+'.svg';
         link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
       }catch{report('Could not export this option. Open Ship plans on the host and retry.');}
     });
