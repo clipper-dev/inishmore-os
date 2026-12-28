@@ -86,7 +86,10 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[],listEquipmentJo
       addEq.run(row.key,row.name,row.category,row.locationKey?keyLocation.get(row.locationKey).id:null,row.planPin?JSON.stringify(row.planPin):null);
     // Callouts may be outside the hull. Only a crew-assigned pin should
     // attach a physical position to the symbol or to its log entries.
-    for(const {key,name,code,category,sectionId} of symbols) {
+    const renameDrencher=db.prepare(`UPDATE ios_ship_equipment SET name=?,revision=revision+1
+      WHERE source_key=? AND revision=1 AND name=? AND category='Fire-fighting equipment'`);
+    for(const {key,name,code,category,sectionId,type} of symbols) {
+      if(type==='dc')renameDrencher.run(name+' · '+code,key,'Drenching protection · '+code);
       if(key.startsWith('fire-'))
         addEq.run(key,name+' · '+code,category,keyLocation.get(sectionId).id,null);
     }
@@ -160,6 +163,26 @@ function createShipCatalog(db, {stations=[], listPlanPins=()=>[],listEquipmentJo
   const bySymbol=db.prepare('SELECT '+eqFields+' FROM ios_ship_equipment WHERE source_key=?');
   async function handle(req,res,url,{readJson,sendJson}) {
     if(!url.pathname.startsWith('/api/ship/'))return false;
+    if(url.pathname==='/api/ship/work-status' && req.method==='GET'){
+      // One snapshot of the active log. Keep note contents and job details
+      // on the individual equipment route. Completed jobs remain in history.
+      const items={};
+      const summary=db.prepare(`WITH outstanding AS (
+          SELECT e.equipment_id AS id,count(*) AS jobs
+          FROM co_entries e JOIN co_tabs t ON t.id=e.tab_id
+          JOIN co_workbooks w ON w.id=t.workbook_id
+          WHERE e.type='job' AND e.progress!='done' AND e.equipment_id IS NOT NULL
+            AND t.archived=0 AND w.archived=0 GROUP BY e.equipment_id
+        ) SELECT s.source_key AS key,s.notes,o.jobs
+          FROM ios_ship_equipment s LEFT JOIN outstanding o ON s.id=o.id
+          WHERE s.source_key IS NOT NULL AND (s.notes!='' OR o.jobs>0)`);
+      for(const row of summary.all()){
+        if(!fireByKey.has(row.key) && !/^(?:fan-[ES]\d+|winch-\d+)$/.test(row.key))continue;
+        const note=!!row.notes.trim();
+        if(note || row.jobs)items[row.key]={note,jobs:row.jobs || 0};
+      }
+      sendJson(res,200,{items});return true;
+    }
     const schematic=/^\/api\/ship\/schematic\/(winch-\d+|fan-[ES]\d+|fire-D\d{1,2}-\d{3}|lsa-lb[1-6]|lsa-frc|lsa-rc|ga-emergency-generator)$/.exec(url.pathname);
     if(schematic && req.method==='GET'){
       const equipment=toGear(bySymbol.get(schematic[1]));

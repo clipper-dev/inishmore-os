@@ -307,6 +307,13 @@ test('the 11 registered fire views are standalone SVGs with the source sheet inc
     const svg=await (await request('/data/'+s.src.replace('/deck-','/fire-'),200)).text();
     assert.ok(svg.includes('viewBox="'+box.join(' ')+'"'));
     assert.match(svg,/id="fire-control"/);
+    assert.match(svg,/id="imo-signs"/);
+    for(const [,id] of svg.matchAll(/<use href="#(imo-[a-z0-9]+)"/g))
+      assert.ok(svg.includes('<symbol id="'+id+'"'),id);
+    if(s.id==='deck-7'){
+      assert.match(svg,/id="imo-bl" data-source="A.1116/);
+      assert.match(svg,/id="imo-hose" data-source="A.952/);
+    }
     assert.match(svg,/data-layer="ink-2"/);
     assert.doesNotMatch(svg,/<(?:image|script|foreignObject)\b|data:image/i);
   }
@@ -362,6 +369,46 @@ test('fire symbols have unique, persistent equipment and independent log histori
     assert.equal(e.name,'Revised '+key);
     assert.deepEqual(jobs.map(j=>j.id),[entryId]);
   }
+});
+
+test('schematics count active jobs and nonempty notes, without leaking contents',async t=>{
+  const host=await start();
+  t.after(host.close);
+  const status=async()=> (await host.json('/api/ship/work-status',200)).items;
+  const get=async key=>(await host.json('/api/ship/schematic/'+key,200)).equipment;
+  const fan=await get('fan-E19'),drum=await get('winch-8'),section=await get('fire-D5-055');
+  assert.match(section.name,/Drencher section 4/);
+  const symbols=require('../app/web/data/plans/fire-symbols');
+  for(const deck of [3,4,5,6]){
+    const sections=symbols.filter(s=>s.sectionId==='deck-'+deck && s.section);
+    assert.deepEqual(sections.map(s=>s.section),deck<5?[13,12,11,10,9,8,7]:[6,5,4,3,2,1]);
+    assert.ok(sections.every(s=>s.type==='dc'));
+  }
+  const save=(gear,notes)=>host.json('/api/ship/equipment/'+gear.id,200,{method:'PATCH',
+    body:{revision:gear.revision,notes}});
+  await save(fan,'Private text');
+  await save(section,'Check section');
+  const book=(await host.json('/api/workbooks',200)).workbooks[0];
+  const {tab}=await host.json('/api/workbooks/'+book.id+'/tabs',201,{method:'POST',body:{name:'Rounds'}});
+  const create=async (gear,progress)=>(await host.json('/api/entries',201,{method:'POST',body:{
+    tabId:tab.id,type:'job',date:'2026-03-01',title:'Private job',equipmentId:gear.id,progress
+  }})).entry;
+  const change=(e,fields)=>host.json('/api/entries/'+e.id,200,{method:'PATCH',body:{revision:e.revision,...fields}});
+  const a=await create(fan,'planned'),b=await create(fan,'blocked');
+  await create(drum,'done');
+  const c=await create(section,'in-progress');
+  assert.deepEqual(await status(),{'fan-E19':{jobs:2,note:true},'fire-D5-055':{jobs:1,note:true}});
+  await change(a,{equipmentId:drum.id});
+  await change(b,{progress:'done'});
+  await save(await get('fan-E19'),'   ');
+  await host.request('/api/entries/'+c.id,204,{method:'DELETE',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({revision:c.revision})});
+  assert.deepEqual(await status(),{'winch-8':{jobs:1,note:false},'fire-D5-055':{jobs:0,note:true}});
+  const archive=(revision,archived)=>host.json('/api/tabs/'+tab.id,200,{method:'PATCH',body:{revision,archived}});
+  const changed=await archive(tab.revision,true);
+  assert.deepEqual(await status(),{'fire-D5-055':{jobs:0,note:true}});
+  await archive(changed.tab.revision,false);
+  assert.equal((await status())['winch-8'].jobs,1);
 });
 
 test('each schematic item has a stable record with shared notes and live log jobs',async t=>{

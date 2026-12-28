@@ -10,7 +10,8 @@ window.IOSFireWork = map => {
   const layer=document.createElement('div');
   layer.className='fire-targets';
   sheet.append(layer);
-  sheet.parentElement.before(tools);
+  const status=document.querySelector('.work-status');
+  sheet.parentElement.before(tools,status);
   const targets=new Map();
   let active;
   function remember(code){
@@ -43,7 +44,7 @@ window.IOSFireWork = map => {
     targets.get(code).setAttribute('aria-pressed','true');
     find.value=code;
     remember(code);
-    const title=targets.get(code).title;
+    const title=targets.get(code).getAttribute('aria-label');
     window.IOSEquipmentWork.select(item.key,title).then(()=>{
       if(active===item)panel.scrollIntoView({block:'nearest'});
     });
@@ -67,6 +68,7 @@ window.IOSFireWork = map => {
     const target=document.createElement('button');
     target.type='button';
     target.className='fire-target';
+    target.dataset.workKey=item.key;
     target.tabIndex=-1; // The deck picker provides keyboard access.
     target.title=item.name+' · '+item.code;
     const {x,y}=bounds;
@@ -81,7 +83,7 @@ window.IOSFireWork = map => {
     targets.clear();
     layer.replaceChildren();
     tools.hidden=!map.fire;
-    if(!map.fire)return;
+    if(!map.fire){window.IOSWorkStatus.draw();return;}
     const [,,width,height]=window.IOSFireFrames[map.sectionId];
     for(const [boat,x,y,w,h] of boats[map.sectionId] || []){
       const item=items.find(s=>s.key==='lsa-'+boat);
@@ -108,6 +110,7 @@ window.IOSFireWork = map => {
       targets.set(code,target);
       groups.get(category).append(new Option(target.title,code));
     }
+    window.IOSWorkStatus.draw();
   }
   find.onchange=()=>open(find.value);
   highlight.onclick=()=>{

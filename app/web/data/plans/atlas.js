@@ -66,6 +66,7 @@
   updateDownload();
   if(map.fire && q.has('symbol'))fireWork.open(q.get('symbol'));
   window.addEventListener('equipmentworksaved',load);
+  byId('reload-directory').addEventListener('click',window.IOSWorkStatus.refresh);
   function rebuildRows(){
     const locations=new Map(directory.locations.map(l=>[l.id,l]));
     rows=directory.locations.map(l=>({...l,name:l.name,type:'location',locationName:l.name,category:'',original:l}));

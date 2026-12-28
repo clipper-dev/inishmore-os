@@ -102,6 +102,21 @@ or **Edit notes** for the shared ship directory notes. **New job** files a job
 in the chosen Chief’s Log Book tab. Open its title to edit it in the log.
 Each winch position keeps its own history even if the rope changes.
 
+## Outstanding jobs and equipment notes
+
+On the fire plan, winches, fans and drencher system an amber exclamation
+mark identifies outstanding jobs and a blue note marks shared equipment
+notes. Expand **items with work** to jump to a marked item. The fire plan
+also marks deck tabs. Completed jobs stay in history. Archived books and
+tabs are excluded until restored. Markers refresh on save, on return to
+the page and every 30 seconds while visible. A connection error is shown
+if the host cannot provide a current summary.
+
+Open **Crew & safety → Drencher system** for numbered sections, pumps,
+controls, the grouped section valves and water curtains. The same deck
+callouts own the notes and jobs in both views. The diagram shows the
+order of sections only. It cannot establish plumbing, actuation or coverage.
+
 ## Ship plans
 
 Open **Ship plans** to switch between 11 decks, the double bottom, both
@@ -121,6 +136,16 @@ In Pin mode, click a safety symbol or choose it in **Find equipment**.
 equipment notes. **New job** creates a linked job in the Chief’s Log Book.
 A callout showing several items has one shared history. Check the original
 plan and verify the identity and quantity onboard before recording work.
+
+The fire SVGs use locally traced graphics from IMO
+[A.952(23)](https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/AssemblyDocuments/A.952%2823%29.pdf)
+and [A.1116(30)](https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/AssemblyDocuments/A.1116%2830%29.pdf).
+Some use vessel-specific qualifiers, including pump type and extinguisher charge.
+The ship's original symbols remain where the tables lack an unambiguous
+equivalent, including horns, alarm bells, water mist points and dampers of
+unspecified class. Check the original PDF and approved onboard documentation.
+The downloaded SVG embeds its own graphics. Live work indicators are shown
+in the app only.
 
 The symbol register in `app/web/data/plans/fire-symbols.js` uses coordinates
 relative to the full fire sheet. A reference such as D7-091 identifies a
@@ -143,8 +168,14 @@ are for planning only. Reach circles ignore obstructions and elevation.
 
 The app serves standalone SVG files. To regenerate them from the bundled
 PDF, run `python scripts/export-plans.py` with PyMuPDF 1.26.6, Pillow and
-fonttools installed. Run `python scripts/export-fire.py` with PyMuPDF and
-NumPy to rebuild the post-scrubber deck SVGs and `plans/fire-frames.js`.
+fonttools installed. Run `python scripts/export-fire.py` with PyMuPDF,
+NumPy and Node to rebuild the post-scrubber SVGs and `plans/fire-frames.js`.
+It runs `node scripts/mark-fire.cjs` to apply the checked-in sign library.
+To rebuild that library, run `python scripts/trace-imo.py "A.952(23).pdf" "A.1116(30).pdf"`
+using the archive editions above and Potrace 1.16, then run the marking
+script again. Each library symbol identifies its resolution, one-based
+PDF page and zero-based graphic index. Check the source editions and
+image order before updating the hash checks or the mapping.
 The larger paper margins in the fire drawings surround the same interactive
 GA area. Check frame ticks, centrelines and symbol callouts against the
 source after rebuilding. No Python dependencies are needed onboard. Retain the

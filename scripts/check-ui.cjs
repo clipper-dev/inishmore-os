@@ -101,9 +101,11 @@ async function check() {
       await editor.locator('textarea').fill(name+' note');
       await editor.getByText('Save notes').click();
       await pane.getByText(name+' note').waitFor();
+      await page.locator(symbol+' .work-note').waitFor();
       await pane.getByText('New job').click();
       await editor.locator('[type=text]').fill(name+' test');
       await editor.locator('[type=submit]').click();
+      await page.locator(symbol+' .work-job').waitFor();
       await pane.locator('a').getByText(name+' test').click();
       await page.locator('#editor[open]').waitFor();
       assert.equal(await page.locator('#etitleinput').inputValue(),name+' test');
@@ -112,6 +114,8 @@ async function check() {
       await page.locator('#editor').waitFor({state:'hidden'});
       await page.goBack();
       await pane.getByText(name+' updated').waitFor();
+      await page.locator(symbol+' .work-job').waitFor();
+      await page.locator(symbol+' .work-note').waitFor();
       assert.equal(await page.locator(symbol).getAttribute('aria-pressed'),'true');
     }
     await page.goto(origin+'/data/car-deck-fans.html');
@@ -257,6 +261,19 @@ async function check() {
     await page.locator('[data-section="deck-8"]').click();
     assert.equal(await page.locator('.equipment-work').isVisible(),false);
     assert.equal(new URL(page.url()).searchParams.has('symbol'),false);
+    await page.goto(origin+'/data/drencher.html');
+    assert.equal(await page.locator('#zones button').count(),26);
+    assert.equal(await page.locator('#fittings button').count(),10);
+    await page.locator('[data-symbol="D5-055"]').click();
+    await checkWork('Drencher','[data-symbol="D5-055"]');
+    await page.locator('#dr-link').click();
+    await page.locator('[data-symbol="D5-055"] .work-job').waitFor();
+    await page.locator('.equipment-work').getByText('Drencher updated').waitFor();
+    await page.locator('[data-section="deck-4"]').click();
+    await page.locator('[data-section="deck-5"]').click();
+    await page.locator('.work-index summary').click();
+    await page.locator('.work-jump').filter({hasText:'D5-055'}).click();
+    await page.locator('.equipment-work').getByText('Drencher note').waitFor();
     console.log('Checked fire plan targets, desktop and mobile notes and log jobs');
     console.log('Checked position, drawing tools, history, SVG export and option persistence');
     assert.deepEqual(errors, []);

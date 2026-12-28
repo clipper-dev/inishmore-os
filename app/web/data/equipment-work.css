@@ -51,3 +51,40 @@ dialog.work-editor::backdrop {background:#14213a60;backdrop-filter:blur(4px)}
   .work-actions button {min-height:40px;padding-inline:9px;font-size:13px}
 }
 @media print {.equipment-work,.work-editor {display:none!important}}
+
+.work-status {
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;
+  color:var(--os-muted);font:500 13px/1.45 var(--os-font);margin:0 0 14px
+}
+.work-status[hidden],.is-planning .work-status {display:none}
+.winch-board .work-status,.ship-map .work-status,.drencher-board .work-status {
+  padding:10px 18px;margin:0;border-bottom:1px solid var(--os-line)
+}
+.work-status>span {display:flex;align-items:center;gap:7px}
+.work-legend-job:before,.work-legend-note:before {
+  content:"!";display:inline-grid;place-items:center;background:#bd5100;color:#fff;
+  height:15px;width:15px;font:bold 12px/1 Arial;border-radius:50%
+}
+.work-legend-note:before {content:"=";background:#0362ca;border-radius:3px}
+.work-index {margin-left:auto;max-width:100%}
+.work-index summary {color:var(--os-blue);cursor:pointer}
+.work-index[open] {width:100%;margin-left:0;max-height:172px;overflow:auto}
+.work-index button.work-jump {
+  display:block;text-align:left;background:transparent;border:none;color:var(--os-ink);
+  font-size:13px;font-weight:500;cursor:pointer;padding:7px 4px;line-height:1.35
+}
+.work-index button.work-jump:hover {color:var(--os-blue)}
+.work-badges,.winch-plans g.work-badges {pointer-events:none}
+.work-badges path {stroke:white;stroke-width:2px;paint-order:stroke;fill:#bd5100}
+.work-badges path.work-note {fill:#0362ca}
+button>.work-badges {position:absolute;top:-9px;right:-9px;overflow:visible}
+.fire-target>.work-badges {top:-13px;right:50%;transform:translateX(50%)}
+.ship-map .ship-tab {position:relative}
+.ship-map .ship-tab.has-work-job:before,.ship-map .ship-tab.has-work-note:after {
+  content:"";position:absolute;top:-3px;right:2px;width:7px;height:7px;
+  border-radius:50%;background:#bd5100;border:1px solid white
+}
+.ship-map .ship-tab.has-work-note:after {right:10px;background:#0362ca;border-radius:2px}
+@media screen and (max-width:720px){
+  .fan-plans:not(.enlarged) .fan .work-badges {transform:translate(24px,26px) rotate(90deg) scale(1.45)}
+}

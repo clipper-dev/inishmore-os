@@ -1060,15 +1060,25 @@
       [62, "ep", 5146, 1452, 99, 101],
     ],
   };
+  // The repeated section numbers describe separate printed deck callouts.
+  // Never infer common actuation from their numbering.
+  const sections = {
+    6: [1,14,27,34,46,47], 5: [25,38,55,64,80,92],
+    4: [1,2,3,6,7,10,11], 3: [13,28,41,52,62,80,96]
+  };
   const symbols = Object.entries(decks).flatMap(([deck, rows]) =>
     rows.map(([ref, type, x, y, width, height, existing]) => {
       const code = 'D' + deck + '-' + String(ref).padStart(3, '0');
-      const name = existing?.startsWith('lsa-lb') ? 'Lifeboat ' + existing.slice(-1)
+      const index = sections[deck]?.indexOf(ref) ?? -1;
+      const section = index < 0 ? null : (Number(deck) >= 5 ? 6 : 13) - index;
+      const name = section ? 'Drencher section ' + section
+        : type === 'dc' && deck === '7' ? 'Water curtain'
+        : existing?.startsWith('lsa-lb') ? 'Lifeboat ' + existing.slice(-1)
         : existing === 'lsa-frc' ? 'FRC Papa' : existing === 'lsa-rc' ? 'RC Sierra'
         : lsa[type] || ffe[type];
       const category = lsa[type] ? 'Life-saving appliances' : 'Fire-fighting equipment';
       const key = existing || 'fire-' + code;
-      return {key, code, name, category, x, y, width, height, sectionId: 'deck-' + deck};
+      return {key, code, name, type, section, category, x, y, width, height, sectionId: 'deck-' + deck};
     })
   );
   if (typeof module !== 'undefined') module.exports = symbols;

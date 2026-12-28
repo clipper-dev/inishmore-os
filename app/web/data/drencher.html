@@ -5,7 +5,13 @@
 <title>Drencher system · Inishmore OS</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="equipment-work.css">
+<link rel="stylesheet" href="drencher.css">
 <script defer src="shell.js"></script>
+<script defer src="plans/fire-symbols.js"></script>
+<script defer src="equipment-work.js"></script>
+<script defer src="work-status.js"></script>
+<script defer src="drencher.js"></script>
 </head>
 <body>
 <header class="app-shell">
@@ -16,7 +22,27 @@
   </div>
 </header>
 <main id="app-main" tabindex="-1" class="wrap">
-<div class="page-head"><h1>Drencher system</h1></div>
+<div class="page-head">
+  <div><h1>Drencher system</h1><p>13 numbered sections · Select a deck section or fitting for notes and jobs.</p></div>
+  <a href="plans/assets/fire-control.pdf" target="_blank" rel="noopener">Original fire plan ↗</a>
+</div>
+<section class="surface drencher-board" aria-label="Drencher layout">
+  <div class="work-status" hidden></div>
+  <div class="zone-layout">
+    <div class="zone-head"><h2>Car deck sections</h2><span>Aft to forward →</span></div>
+    <div id="zones"></div>
+    <p>Each row follows the section numbers printed on that deck. Select the deck where the work is required.</p>
+  </div>
+  <div class="zone-layout">
+    <h2>Pumps, controls and water curtains</h2>
+    <div id="fittings"></div>
+  </div>
+  <div class="dr-selection" hidden>
+    <a id="dr-link">Locate on fire plan →</a>
+    <section class="equipment-work" hidden aria-label="Drencher notes and jobs" aria-live="polite"></section>
+  </div>
+</section>
+<p class="dr-source">Isle of Inishmore · Fire control and safety plan, 31 January 2023. Schematic for maintenance only. Verify coverage and valve arrangements against the approved onboard plans.</p>
 </main>
 </body>
 </html>

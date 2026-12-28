@@ -1,0 +1,41 @@
+* {box-sizing:border-box}
+.drencher-board {overflow:hidden}
+.zone-layout {padding:18px 22px;border-bottom:1px solid var(--os-line)}
+.zone-head,.dr-row {display:flex;align-items:center;gap:12px}
+.zone-head {justify-content:space-between}
+.zone-layout h2 {margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
+.zone-layout p,.dr-source,.zone-head span {font-size:13px;color:var(--os-muted);line-height:1.55}
+.zone-layout p {margin:14px 0 0}
+.dr-source {margin:16px 2px}
+.dr-row {margin-top:12px;font-size:14px}
+.dr-row strong {font-weight:600;min-width:60px}
+.dr-row>div {display:flex;flex:1;gap:8px;min-width:0}
+.dr-row button {
+  position:relative;cursor:pointer;border:1px solid var(--os-control);border-radius:8px;
+  padding:7px 12px;color:#21324a;background:white;min-height:36px
+}
+#zones .dr-row:nth-child(3){margin-top:20px}
+.dr-strip {padding:5px 16px 5px 6px;border-radius:10px 40px 40px 10px;
+  border:1.5px solid #899eb3;background:#f9fbfe}
+.dr-strip button {
+  flex:1;background:#deeeff;color:#174e8a;border-color:#c3ddfa;
+  height:42px;font-size:16px;font-weight:650;padding:0;min-width:0
+}
+.dr-strip button:last-child {border-radius:8px 26px 26px 8px}
+#zones .dr-row:nth-child(n+3) button:not([aria-pressed=true]) {background:#ddf4ef;border-color:#b9e6da;color:#116459}
+#fittings .dr-row>div {flex-wrap:wrap}
+.dr-row button:hover {outline:1px solid var(--os-blue)}
+.dr-row button[aria-pressed=true] {background:var(--os-blue);color:white;border-color:var(--os-blue)}
+.dr-selection {padding:14px 20px;scroll-margin-block:14px}
+.dr-selection .equipment-work {margin-top:10px;background:#f7f9fc}
+.dr-selection a,.page-head a {font-size:14px;font-weight:550;color:var(--os-blue);text-decoration:none}
+.dr-selection a:hover,.page-head a:hover {text-decoration:underline}
+@media(max-width:680px){
+  .zone-layout,.dr-selection {padding:12px}
+  .dr-row {display:block}
+  .dr-row>div {margin-top:6px;gap:4px}
+  #fittings .dr-row>div {gap:10px}
+  .dr-strip {padding-right:7px}
+  .zone-layout h2 {font-size:15px}
+  .zone-head span {font-size:12px;white-space:nowrap}
+}

@@ -272,6 +272,30 @@ the same job in the log. Use Back to return to the selected item. Jobs on
 archived tabs return when the tab is restored. Winch notes and jobs stay with
 the drum when ropes change. Use Rope diary for work on the rope itself.
 
+Outstanding jobs and shared notes
+
+On the fire plan, fans, winches and drencher system look for an amber
+exclamation mark for outstanding jobs or a blue note for shared equipment
+notes. Both marks can appear together. The green dot on a winch still
+means a rope is assigned. Expand “items with work” to see a list and jump
+to an item. On the fire plan the totals cover the current deck. Small marks
+on the deck buttons show where else there is work.
+
+Planned, in-progress and blocked jobs count until completed, deleted or
+archived. The markers refresh after saving, on returning to the page and
+every 30 seconds while visible. If work status is unavailable, check the
+host before assuming the list is clear.
+
+Drencher system
+
+Under Crew & safety, select Drencher system. Sections 1–6 are shown on
+Decks 5 and 6. Sections 7–13 are shown on Decks 3 and 4. Choose the correct
+deck as well as the section number. Below the sections, select pumps,
+controls, the grouped section valve symbol or a Deck 7 water curtain.
+Use Locate on fire plan to see that callout. Both views share notes and
+Chief’s Log Book jobs. This diagram is for maintenance planning only.
+Consult approved onboard instructions for operation and actual coverage.
+
 11  SHIP PLANS AND JOB PINS
 
 Open Ship plans and select a deck number, Double bottom, Port, Starboard or Bow.
@@ -297,6 +321,9 @@ to avoid duplicating a record.
 
 Download SVG includes visible sketches. Original PDF opens the selected
 source. The fire plan PDF includes the legend and quantities at the right.
+The app uses graphics adapted from IMO A.952(23) and A.1116(30) where
+the equipment matches. Some ship-specific markings retain their original
+appearance. Live work badges are only visible in the app.
 Fine symbols or labels may be unclear in the traced views. GA 2022 markers
 indicate printed labels only. Use approved onboard plans for safety decisions
 and verify positions, equipment identities and quantities onboard.
